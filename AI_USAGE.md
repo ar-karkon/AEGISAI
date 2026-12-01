@@ -23,3 +23,4 @@
 | ۱۴۰۵-۰۹-۱۱ | WS3 | Claude Code | راهنمای استقرار آروان (`docs/DEPLOY.md`)، اسکریپت پشتیبان شبانه (`deploy/backup.sh`)، `PIP_INDEX_URL` در build، انتشار فقط پورت ۴۴۳ |
 | ۱۴۰۵-۰۹-۱۱ | WS3 | Claude Code | `make demo` (`app/demo.py`): بازتولید داده دمو، بارگذاری سناریوها در دیتابیس، seederها، ممیزی؛ مهاجرت 0002؛ رفع mount پوشه sim در compose؛ تست‌ها |
 | ۱۴۰۵-۰۹-۱۱ | WS3 | Claude Code | ثبت مسیر واقعی `GET /rulesets/{id}` (دیتابیس + قاعده‌نامه دمو WS1)، `RuleSet.to_schema/from_schema`، تست مسیرهای WS1 |
+| ۱۴۰۵-۰۹-۱۱ | WS3 | Claude Code | بررسی ثبت مسیرهای WS4، رفع `make api-mock`/`worker`/`demo` محلی (PYTHONPATH برای `sim`)، `AEGIS_DEMO` در `.env.example`، تست احراز همه مسیرها |
