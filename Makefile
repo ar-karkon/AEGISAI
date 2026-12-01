@@ -1,4 +1,7 @@
 # Targets named in docs/PLAN.md. A target whose owner has not built it yet says so.
+# Code under api/ imports the repo's sim/ (rehearsal, oracle), so targets that run it from api/ put the
+# repo root on PYTHONPATH, like pytest does (pyproject: pythonpath = [".", ".."]) and compose (/srv).
+API_ENV = PYTHONPATH=$(CURDIR)/api:$(CURDIR)
 .PHONY: setup fixtures test api-mock up down logs backup migrate worker seed bench demo demo-status
 
 setup:            ## local dev deps
@@ -11,13 +14,13 @@ test:             ## all python tests (api, sim, bench)
 	cd api && python -m pytest -q
 
 api-mock:         ## API serving fixtures, for web development (WS5)
-	cd api && AEGIS_MOCK=1 uvicorn app.main:app --reload --port 8000
+	cd api && $(API_ENV) AEGIS_MOCK=1 uvicorn app.main:app --reload --port 8000
 
 migrate:          ## apply database migrations (DATABASE_URL)
 	cd api && alembic upgrade head
 
 worker:           ## run the job worker locally
-	cd api && python -m app.worker
+	cd api && $(API_ENV) python -m app.worker
 
 up:               ## whole stack on the server
 	docker compose up -d --build
@@ -43,12 +46,12 @@ demo:             ## reset to the demo start state — WIPES the database (in co
 	@if docker compose ps --status running -q api 2>/dev/null | grep -q .; then \
 		docker compose exec -T api python -m app.demo reset --yes && docker compose restart api worker; \
 	else \
-		cd api && python -m app.demo reset --yes; \
+		cd api && $(API_ENV) python -m app.demo reset --yes; \
 	fi
 
 demo-status:      ## what the demo database holds now
 	@if docker compose ps --status running -q api 2>/dev/null | grep -q .; then \
 		docker compose exec -T api python -m app.demo status; \
 	else \
-		cd api && python -m app.demo status; \
+		cd api && $(API_ENV) python -m app.demo status; \
 	fi
