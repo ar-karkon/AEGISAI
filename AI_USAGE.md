@@ -17,3 +17,4 @@
 | ۱۴۰۵-۰۹-۱۰ | WS4 | Claude Code | پایش (`api/app/immune/`): ingestion، بازپخش، oracle موقت، robust z، خوشه شکایت، ادغام هشدار، endpointها و تست‌ها |
 | ۱۴۰۵-۰۹-۱۰ | WS4 | Claude Code | پنل تزریق خطا (`api/app/faults.py`) و هدف قابل انتخاب در مولد |
 | ۱۴۰۵-۰۹-۱۰ | WS4 | Claude Code | رانر بنچمارک (`bench/run.py`، `make bench`)، قالب مجموعه کور، تست‌ها |
+| ۱۴۰۵-۰۹-۱۰ | WS1 | Claude Code | ارزیاب DSL و whitelist فیلدها، کلیدهای F1..F5، شبیه‌ساز فروش سه‌نسخه‌ای، oracle مستقل، تولید ۱۷۰۴ تست و رانر پیش‌آزمون، مسیرهای rehearsals، تست‌ها |
