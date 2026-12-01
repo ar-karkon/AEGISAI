@@ -22,7 +22,7 @@ from datetime import UTC, datetime
 from typing import Any, Protocol
 
 from .. import llm
-from ..schemas import Document, Incident, IncidentState, TestCase
+from ..schemas import Document, Incident, IncidentState, RuleSet, TestCase
 
 log = logging.getLogger("aegis.memory")
 _HUMAN = re.compile(r"^human:[\w.\-/]+$")
@@ -49,8 +49,11 @@ def _confirmable(inc: Incident, rank: int) -> None:
 
 
 class Store(Protocol):
-    def save_document(self, doc: Document, text: str) -> None: ...
+    def save_document(self, doc: Document, text: str) -> None: ...  # text "" keeps the stored text
     def get_document(self, doc_id: str) -> Document | None: ...
+    def save_ruleset(self, rs: RuleSet) -> None: ...
+    def get_ruleset(self, ruleset_id: str) -> RuleSet | None: ...
+    def next_ruleset_version(self, document_id: str) -> int: ...
     def save_incident(self, inc: Incident, payloads: dict[str, list[dict]] | None = None) -> Incident: ...
     def get_incident(self, incident_id: str) -> Incident | None: ...
     def confirmed_incidents(self) -> list[Incident]: ...
@@ -69,18 +72,35 @@ class MemoryStore:
     def __init__(self) -> None:
         self._lock = threading.RLock()
         self.documents: dict[str, tuple[Document, str]] = {}
+        self.rulesets: dict[str, RuleSet] = {}
         self.incidents: dict[str, Incident] = {}
         self.tests: dict[str, tuple[TestCase, int, int]] = {}  # test_id -> (test, attempts, insertion order)
         self._n = 0
 
     def save_document(self, doc: Document, text: str) -> None:
         with self._lock:
-            self.documents[doc.id] = (doc.model_copy(deep=True), text)
+            old = self.documents.get(doc.id)
+            self.documents[doc.id] = (doc.model_copy(deep=True), text or (old[1] if old else ""))
 
     def get_document(self, doc_id: str) -> Document | None:
         with self._lock:
             d = self.documents.get(doc_id)
             return d[0].model_copy(deep=True) if d else None
+
+    def save_ruleset(self, rs: RuleSet) -> None:
+        with self._lock:
+            if rs.id in self.rulesets and self.rulesets[rs.id].locked:
+                raise StateError(f"{rs.id} is locked")
+            self.rulesets[rs.id] = rs.model_copy(deep=True)
+
+    def get_ruleset(self, ruleset_id: str) -> RuleSet | None:
+        with self._lock:
+            r = self.rulesets.get(ruleset_id)
+            return r.model_copy(deep=True) if r else None
+
+    def next_ruleset_version(self, document_id: str) -> int:
+        with self._lock:
+            return 1 + max((r.version for r in self.rulesets.values() if r.document_id == document_id), default=0)
 
     def save_incident(self, inc: Incident, payloads: dict[str, list[dict]] | None = None) -> Incident:
         with self._lock:
@@ -173,6 +193,7 @@ class DbStore:
         with self.db.get_session() as s:
             row = s.get(m.Document, doc.id)
             if row is not None:
+                text = text or row.text  # empty text = keep the stored one (clauses updated only)
                 s.delete(row)
                 s.flush()
             s.add(m.Document(id=doc.id, title=doc.title, sha256=doc.sha256, text=text, uploaded_at=doc.uploaded_at,
@@ -189,6 +210,32 @@ class DbStore:
                 "clauses": [{"no": c.no, "text": c.text, "start_offset": c.start_offset, "end_offset": c.end_offset,
                              "ambiguous_terms": c.ambiguous_terms or []} for c in row.clauses],
             })
+
+    def save_ruleset(self, rs: RuleSet) -> None:
+        m = self.m
+        with self.db.get_session() as s:
+            row = s.get(m.RuleSet, rs.id, with_for_update=True)
+            if row is not None and row.locked:
+                raise StateError(f"{rs.id} is locked")
+            if row is not None:
+                s.delete(row)
+                s.flush()
+            s.add(m.RuleSet(id=rs.id, document_id=rs.document_id, version=rs.version, locked=rs.locked, locked_by=rs.locked_by,
+                            locked_at=rs.locked_at, rules=[m.Rule.from_schema(rs.id, r) for r in rs.rules]))
+
+    def get_ruleset(self, ruleset_id: str) -> RuleSet | None:
+        with self.db.get_session() as s:
+            row = s.get(self.m.RuleSet, ruleset_id)
+            if row is None:
+                return None
+            return RuleSet(id=row.id, document_id=row.document_id, version=row.version, rules=[r.to_schema() for r in row.rules],
+                           locked=row.locked, locked_by=row.locked_by, locked_at=row.locked_at)
+
+    def next_ruleset_version(self, document_id: str) -> int:
+        from sqlalchemy import func, select
+
+        with self.db.get_session() as s:
+            return 1 + (s.scalar(select(func.max(self.m.RuleSet.version)).where(self.m.RuleSet.document_id == document_id)) or 0)
 
     def save_incident(self, inc: Incident, payloads: dict[str, list[dict]] | None = None) -> Incident:
         m = self.m
