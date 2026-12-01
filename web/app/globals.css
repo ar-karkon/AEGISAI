@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+/* Design tokens from docs/DESIGN.md. Colour carries meaning; use each only for its meaning:
+   ok (turquoise)  = healthy, approved, passed
+   stop (red)      = stopped, failed, critical alert — nothing else
+   warn (amber)    = medium alert, ambiguity, unknown
+   ai (violet)     = agent / model output ("پیشنهاد — نیازمند تأیید")
+   info (blue)     = information, link, identifier */
+:root {
+  --bg: #f5f7fa;
+  --card: #ffffff;
+  --line: #e3e8ef;
+  --ink: #0b1b2b;
+  --ink-2: #33475b;
+  --muted: #5b6b7c;
+  --muted-2: #7a8898;
+  --brand: #0a2540;
+
+  --ok: #12c9a8;
+  --ok-ink: #065e4f;
+  --ok-soft: #eaf8f4;
+  --stop: #e5484d;
+  --stop-ink: #c4262b;
+  --stop-soft: #fde8e8;
+  --warn: #f5b83d;
+  --warn-ink: #8a5a00;
+  --warn-soft: #fff7e6;
+  --ai: #6e56cf;
+  --ai-ink: #5239b5;
+  --ai-soft: #f1eefc;
+  --info: #1e73e8;
+  --info-ink: #1e5bb8;
+  --info-soft: #eef4fe;
+
+  /* shadcn/ui variable names mapped onto the same tokens */
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --primary: var(--brand);
+  --primary-foreground: #ffffff;
+  --border: var(--line);
+  --ring: var(--info);
+  --radius: 18px;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-muted-2: var(--muted-2);
+  --color-brand: var(--brand);
+  --color-ok: var(--ok);
+  --color-ok-ink: var(--ok-ink);
+  --color-ok-soft: var(--ok-soft);
+  --color-stop: var(--stop);
+  --color-stop-ink: var(--stop-ink);
+  --color-stop-soft: var(--stop-soft);
+  --color-warn: var(--warn);
+  --color-warn-ink: var(--warn-ink);
+  --color-warn-soft: var(--warn-soft);
+  --color-ai: var(--ai);
+  --color-ai-ink: var(--ai-ink);
+  --color-ai-soft: var(--ai-soft);
+  --color-info: var(--info);
+  --color-info-ink: var(--info-ink);
+  --color-info-soft: var(--info-soft);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+
+  --radius-card: 18px;
+  --font-sans: "Vazirmatn Variable", Vazirmatn, Tahoma, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+
+  --animate-card-in: card-in 0.5s ease-out both;
+  --animate-alert-pulse: alert-pulse 1.6s ease-in-out infinite;
+
+  @keyframes card-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes alert-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgb(229 72 77 / 0.45); }
+    50% { box-shadow: 0 0 0 6px rgb(229 72 77 / 0); }
+  }
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+/* code, ids and paths read left-to-right inside the RTL page */
+.ltr-code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: var(--font-mono);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
