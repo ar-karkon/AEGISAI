@@ -1,5 +1,5 @@
 # Targets named in docs/PLAN.md. A target whose owner has not built it yet says so.
-.PHONY: setup fixtures test api-mock up down logs backup migrate worker seed bench demo
+.PHONY: setup fixtures test api-mock up down logs backup migrate worker seed bench demo demo-status
 
 setup:            ## local dev deps
 	cd api && pip install -e ".[dev]"
@@ -39,6 +39,16 @@ bench:            ## numbers for slides 5 and 6 (WS4)
 	@test -f bench/run.py || (echo "bench/run.py not built yet — owner WS4"; exit 1)
 	python -m bench.run
 
-demo:             ## reset to the demo start state (WS3)
-	@test -f api/app/demo.py || (echo "api/app/demo.py not built yet — owner WS3"; exit 1)
-	cd api && python -m app.demo reset
+demo:             ## reset to the demo start state — WIPES the database (in compose if the stack runs, else locally)
+	@if docker compose ps --status running -q api 2>/dev/null | grep -q .; then \
+		docker compose exec -T api python -m app.demo reset --yes && docker compose restart api worker; \
+	else \
+		cd api && python -m app.demo reset --yes; \
+	fi
+
+demo-status:      ## what the demo database holds now
+	@if docker compose ps --status running -q api 2>/dev/null | grep -q .; then \
+		docker compose exec -T api python -m app.demo status; \
+	else \
+		cd api && python -m app.demo status; \
+	fi

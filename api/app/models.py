@@ -150,14 +150,17 @@ class Rule(Base):
 
 
 # ---------------------------------------------------------------- catalog & tariff (WS4 seeds, WS1 reads)
+# Every scenario has its own world (an F2 scenario's registry misses a service), so these tables carry
+# `dataset` like events and tickets: "demo/F2", "bench/S07", ...
 
 class CatalogItem(Base):
     """One version of a package. A price change is a new row with version+1 and a later valid_from."""
 
     __tablename__ = "catalog_items"
-    __table_args__ = (Index(None, "sku", "valid_from"),)
+    __table_args__ = (Index(None, "dataset", "sku", "valid_from"),)
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    dataset: Mapped[str] = mapped_column(String(64), default="demo")
     sku: Mapped[str] = mapped_column(String(64))
     operator: Mapped[str] = mapped_column(String(32))
     name_fa: Mapped[str] = mapped_column(Text)
@@ -179,6 +182,7 @@ class CatalogItem(Base):
 class TariffBand(Base):
     __tablename__ = "tariff_bands"
 
+    dataset: Mapped[str] = mapped_column(String(64), primary_key=True, default="demo")
     band_id: Mapped[str] = mapped_column(String(64), primary_key=True)
     floor_per_gb_irr: Mapped[int] = mapped_column(BigInteger)
     ceiling_per_gb_irr: Mapped[int] = mapped_column(BigInteger)
@@ -188,6 +192,7 @@ class TariffBand(Base):
 class DomesticService(Base):
     __tablename__ = "domestic_services"
 
+    dataset: Mapped[str] = mapped_column(String(64), primary_key=True, default="demo")
     service_id: Mapped[str] = mapped_column(String(64), primary_key=True)
     name_fa: Mapped[str] = mapped_column(Text)
     rate_ratio: Mapped[str] = mapped_column(String(8))  # "1/3" | "1/2" | "1/1"
