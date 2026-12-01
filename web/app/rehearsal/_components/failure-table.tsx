@@ -62,7 +62,7 @@ export function FailureTable({ failures }: { failures: TestResult[] }) {
                 </td>
                 <td className="px-2 py-3">
                   {f.trace_id ? (
-                    <Link href={`/traces?trace=${encodeURIComponent(f.trace_id)}`} className="ltr-code inline-flex min-h-11 items-center text-xs text-info-ink hover:underline">
+                    <Link href={`/traces?object=${encodeURIComponent(f.trace_id)}`} className="ltr-code inline-flex min-h-11 items-center text-xs text-info-ink hover:underline">
                       trace
                     </Link>
                   ) : null}

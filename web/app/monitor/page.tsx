@@ -1,5 +1,11 @@
-import { ComingSoon } from "@/components/ui/coming-soon";
+import { Suspense } from "react";
+import { Loading } from "@/components/ui/api-status";
+import { MonitorView } from "./_components/monitor-view";
 
 export default function Page() {
-  return <ComingSoon design="Monitor.dc.html" endpoints={["POST /replay", "GET /alerts", "GET /complaint-clusters"]} />;
+  return (
+    <Suspense fallback={<Loading />}>
+      <MonitorView />
+    </Suspense>
+  );
 }

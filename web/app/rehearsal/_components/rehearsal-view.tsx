@@ -8,7 +8,7 @@ import { CompareVersions } from "./compare-versions";
 import { FailureTable } from "./failure-table";
 import { FailuresByRule } from "./failures-by-rule";
 import { JobProgress } from "./job-progress";
-import { PendingCard } from "./pending-card";
+import { PendingCard } from "@/components/ui/pending-card";
 import { ReadinessReport } from "./readiness-report";
 import { RunPanel } from "./run-panel";
 import type { Family, Report, Version } from "./types";

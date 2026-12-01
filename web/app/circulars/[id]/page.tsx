@@ -1,5 +1,12 @@
-import { ComingSoon } from "@/components/ui/coming-soon";
+import { Suspense } from "react";
+import { Loading } from "@/components/ui/api-status";
+import { CircularView } from "./_components/circular-view";
 
-export default function Page() {
-  return <ComingSoon design="Circulars.dc.html" endpoints={["GET /documents/{id}", "GET /rulesets/{id}", "POST /rulesets/{id}/approve"]} />;
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return (
+    <Suspense fallback={<Loading />}>
+      <CircularView id={decodeURIComponent(id)} />
+    </Suspense>
+  );
 }

@@ -26,3 +26,4 @@
 | ۱۴۰۵-۰۹-۱۱ | WS3 | Claude Code | بررسی ثبت مسیرهای WS4، رفع `make api-mock`/`worker`/`demo` محلی (PYTHONPATH برای `sim`)، `AEGIS_DEMO` در `.env.example`، تست احراز همه مسیرها |
 | ۱۴۰۵-۰۹-۱۰ | WS5 | Claude Code | اسکلت `web/` (Next.js 15، Tailwind v4، فونت محلی)، توکن‌های طراحی، نوع‌ها از OpenAPI، لایه `lib/api.ts` و polling job، Sidebar و Topbar، Dockerfile، صفحه‌های جای‌نگهدار |
 | ۱۴۰۵-۰۹-۱۰ | WS5 | Claude Code | صفحه پیش‌آزمون (`web/app/rehearsal`): اجرا و polling job، حکم متوقف/آماده، نمودار شکست به تفکیک قاعده، جدول شکست، مقایسه سه نسخه، گزارش آمادگی |
+| ۱۴۰۵-۰۹-۱۰ | WS5 | Claude Code | صفحه‌های پرونده حادثه، حافظه تست‌ها، پایش، بخشنامه و قواعد، پیشخوان، آزمایشگاه خطا، ردپا، ارزیابی، تنظیمات؛ هوک `useJob`؛ آزمون مرورگری مسیر دمو روی API واقعی |

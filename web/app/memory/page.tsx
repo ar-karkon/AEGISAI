@@ -1,5 +1,11 @@
-import { ComingSoon } from "@/components/ui/coming-soon";
+import { Suspense } from "react";
+import { Loading } from "@/components/ui/api-status";
+import { MemoryView } from "./_components/memory-view";
 
 export default function Page() {
-  return <ComingSoon design="Memory.dc.html" endpoints={["POST /incidents/{id}/propose-test", "GET /incidents/{id}/proposed-test", "POST /tests/{id}/approve"]} />;
+  return (
+    <Suspense fallback={<Loading />}>
+      <MemoryView />
+    </Suspense>
+  );
 }
