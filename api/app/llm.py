@@ -96,6 +96,9 @@ class _MemoryAudit:
 memory_audit = _MemoryAudit()
 
 
+_warned: list[bool] = []
+
+
 def _db_audit(**kw: Any) -> Any:
     """WS3's hash-chained audit table; falls back to memory when there is no database (dev, tests)."""
     try:
@@ -103,7 +106,9 @@ def _db_audit(**kw: Any) -> Any:
 
         return audit.write(**kw)
     except Exception as e:  # noqa: BLE001 - no DB must not lose the record
-        log.warning("audit.write unavailable (%s); keeping llm.call in memory", type(e).__name__)
+        if not _warned:
+            log.warning("audit.write unavailable (%s); keeping audit records in memory", type(e).__name__)
+            _warned.append(True)
         return memory_audit(**kw)
 
 
@@ -363,6 +368,15 @@ def set_client(client: Any | None) -> None:
 
 def set_audit_sink(sink: AuditSink | None) -> None:
     _default._sink = sink
+
+
+def write_audit(*, actor: str, action: str, object_ref: str, detail: dict | None = None) -> None:
+    """Audit record without tokens (agent tool calls etc.) through the same sink as llm.call."""
+    sink = _default._sink or _default_sink()
+    try:
+        sink(actor=actor, action=action, object_ref=object_ref, detail=detail or {}, tokens_in=0, tokens_out=0, cost_irr=0)
+    except Exception:
+        log.exception("audit write failed for %s %s", action, object_ref)
 
 
 def complete_json_with_usage[T: BaseModel](task: str, messages: list[dict], schema: type[T], *, role: Role = "main") -> LLMResult[T]:
