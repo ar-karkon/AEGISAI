@@ -24,3 +24,4 @@
 | ۱۴۰۵-۰۹-۱۱ | WS3 | Claude Code | `make demo` (`app/demo.py`): بازتولید داده دمو، بارگذاری سناریوها در دیتابیس، seederها، ممیزی؛ مهاجرت 0002؛ رفع mount پوشه sim در compose؛ تست‌ها |
 | ۱۴۰۵-۰۹-۱۱ | WS3 | Claude Code | ثبت مسیر واقعی `GET /rulesets/{id}` (دیتابیس + قاعده‌نامه دمو WS1)، `RuleSet.to_schema/from_schema`، تست مسیرهای WS1 |
 | ۱۴۰۵-۰۹-۱۰ | WS5 | Claude Code | اسکلت `web/` (Next.js 15، Tailwind v4، فونت محلی)، توکن‌های طراحی، نوع‌ها از OpenAPI، لایه `lib/api.ts` و polling job، Sidebar و Topbar، Dockerfile، صفحه‌های جای‌نگهدار |
+| ۱۴۰۵-۰۹-۱۰ | WS5 | Claude Code | صفحه پیش‌آزمون (`web/app/rehearsal`): اجرا و polling job، حکم متوقف/آماده، نمودار شکست به تفکیک قاعده، جدول شکست، مقایسه سه نسخه، گزارش آمادگی |

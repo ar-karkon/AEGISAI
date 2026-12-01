@@ -1,5 +1,11 @@
-import { ComingSoon } from "@/components/ui/coming-soon";
+import { Suspense } from "react";
+import { Loading } from "@/components/ui/api-status";
+import { RehearsalView } from "./_components/rehearsal-view";
 
 export default function Page() {
-  return <ComingSoon design="Rehearsal.dc.html" endpoints={["POST /rehearsals", "GET /jobs/{id}", "GET /rehearsals/{id}/report"]} />;
+  return (
+    <Suspense fallback={<Loading />}>
+      <RehearsalView />
+    </Suspense>
+  );
 }

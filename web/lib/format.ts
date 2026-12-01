@@ -34,3 +34,8 @@ export function faDateTime(iso: string | null | undefined): string {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? DASH : dt.format(d);
 }
+
+/** Latin digits in an id-like string (e.g. clause "3") → Persian digits, for display only. */
+export function faDigits(s: string): string {
+  return s.replace(/[0-9]/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
+}
