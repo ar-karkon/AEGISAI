@@ -1,5 +1,5 @@
 # Targets named in docs/PLAN.md. A target whose owner has not built it yet says so.
-.PHONY: setup fixtures test api-mock up down seed bench demo
+.PHONY: setup fixtures test api-mock up down migrate worker seed bench demo
 
 setup:            ## local dev deps
 	cd api && pip install -e ".[dev]"
@@ -12,6 +12,12 @@ test:             ## all python tests (api, sim, bench)
 
 api-mock:         ## API serving fixtures, for web development (WS5)
 	cd api && AEGIS_MOCK=1 uvicorn app.main:app --reload --port 8000
+
+migrate:          ## apply database migrations (DATABASE_URL)
+	cd api && alembic upgrade head
+
+worker:           ## run the job worker locally
+	cd api && python -m app.worker
 
 up:               ## whole stack on the server
 	docker compose up -d --build

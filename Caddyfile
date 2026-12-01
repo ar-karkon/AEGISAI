@@ -4,8 +4,11 @@
 	# basic_auth {
 	#	{$DEMO_USER} {$DEMO_PASS_HASH}
 	# }
+	# the browser never holds the API key: Caddy adds it after Basic Auth
 	handle /api/* {
-		reverse_proxy api:8000
+		reverse_proxy api:8000 {
+			header_up X-API-Key {$AEGIS_API_KEY}
+		}
 	}
 	handle {
 		reverse_proxy web:3000

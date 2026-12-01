@@ -4,25 +4,48 @@ Until a route is implemented it answers 501. With AEGIS_MOCK=1 every listed GET 
 serves its fixture from contracts/fixtures/, so the web app (WS5) can be built before
 the backend is finished. Owners replace the stubs with real handlers; the response
 model must stay the contract in app/schemas.py.
+
+Auth: every /api/ route except /api/v1/health needs `X-API-Key: $AEGIS_API_KEY`. In production Caddy adds
+the header after Basic Auth, so the key never reaches the browser. An empty AEGIS_API_KEY disables the
+check (local development only; compose refuses to start the API without one).
 """
 
 from __future__ import annotations
 
+import hmac
 import json
+import time
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Request
+import httpx
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
-from . import __version__
+from . import __version__, audit, db, worker
 from .faults import router as faults_router
 from .immune.api import router as immune_router
-from .schemas import Health, ServiceHealth
+from .schemas import AuditEvent, Health, Job, ServiceHealth
 from .settings import settings
 
 FIXTURES = Path(__file__).resolve().parents[2] / "contracts" / "fixtures"
 
 app = FastAPI(title="AEGIS AI", version=__version__)
+OPEN_PATHS = {"/api/v1/health"}
+
+
+@app.middleware("http")
+async def require_api_key(request: Request, call_next):
+    path = request.url.path
+    key = settings.api_key
+    if key and path.startswith("/api/") and path not in OPEN_PATHS and request.method != "OPTIONS":
+        given = request.headers.get("x-api-key", "")
+        if not hmac.compare_digest(given.encode(), key.encode()):
+            return JSONResponse({"detail": "missing or wrong X-API-Key"}, status_code=401)
+    return await call_next(request)
+
+
+# added after the auth middleware so it runs first and CORS preflights never need the key
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000"], allow_methods=["*"], allow_headers=["*"])
 
 
@@ -37,10 +60,77 @@ def _todo(owner: str):
     raise HTTPException(501, f"not implemented yet (owner: {owner}, see docs/TEAM.md)")
 
 
+def _timed(fn) -> tuple[bool, str, int]:
+    t0 = time.perf_counter()
+    try:
+        detail = fn() or ""
+        ok = True
+    except Exception as e:  # noqa: BLE001 - health reports, never raises
+        ok, detail = False, f"{type(e).__name__}: {str(e).splitlines()[0][:200] if str(e) else ''}"
+    return ok, detail, int((time.perf_counter() - t0) * 1000)
+
+
+def check_db() -> ServiceHealth:
+    ok, detail, ms = _timed(db.ping)
+    return ServiceHealth(name="db", ok=ok, detail=detail, latency_ms=ms)
+
+
+def check_gateway() -> ServiceHealth:
+    """GET {ARVAN_BASE_URL}/models with the key. Only the status code is reported; the key never leaves this function."""
+    if not settings.arvan_base_url or not settings.arvan_api_key:
+        return ServiceHealth(name="arvan_gateway", ok=False, detail="ARVAN_BASE_URL or ARVAN_API_KEY not set")
+
+    t0 = time.perf_counter()
+    try:
+        r = httpx.get(settings.arvan_base_url.rstrip("/") + "/models", timeout=5,
+                      headers={"Authorization": f"Bearer {settings.arvan_api_key}"})
+        ok, detail = r.status_code == 200, "" if r.status_code == 200 else f"HTTP {r.status_code}"
+    except Exception as e:  # noqa: BLE001 - only the exception type: its text may carry the URL
+        ok, detail = False, type(e).__name__
+    ms = int((time.perf_counter() - t0) * 1000)
+    return ServiceHealth(name="arvan_gateway", ok=ok, detail=detail, latency_ms=ms)
+
+
 @app.get("/api/v1/health", response_model=Health)
 def health() -> Health:
-    services = [ServiceHealth(name="api", ok=True)]
-    return Health(ok=True, services=services, version=__version__)
+    if settings.mock:
+        return Health.model_validate(_fixture("health"))
+    services = [ServiceHealth(name="api", ok=True), check_db(), check_gateway()]
+    return Health(ok=all(s.ok for s in services), services=services, version=__version__)
+
+
+# ---------------------------------------------------------------- jobs & audit (WS3)
+
+@app.get("/api/v1/jobs", response_model=list[Job])
+def get_jobs(limit: int = Query(50, ge=1, le=500), type: str | None = None) -> list[Job]:
+    if settings.mock:
+        return _fixture("jobs")
+    return worker.list_jobs(limit, type)
+
+
+@app.get("/api/v1/jobs/{job_id}", response_model=Job)
+def get_job(job_id: str) -> Job:
+    if settings.mock:
+        return Job.model_validate(_fixture("jobs")[0] | {"job_id": job_id})
+    job = worker.get_job(job_id)
+    if job is None:
+        raise HTTPException(404, f"job {job_id} not found")
+    return job
+
+
+@app.get("/api/v1/audit", response_model=list[AuditEvent])
+def get_audit(limit: int = Query(100, ge=1, le=1000), action: str | None = None, object_ref: str | None = None) -> list[AuditEvent]:
+    """Newest first."""
+    if settings.mock:
+        return _fixture("audit")
+    return audit.recent(limit, action, object_ref)
+
+
+@app.get("/api/v1/audit/verify")
+def get_audit_verify() -> dict:
+    """Recompute the hash chain: {"ok": bool, "entries": n, "first_bad_seq": ..., "reason": ...}."""
+    r = audit.verify()
+    return {"ok": r.ok, "entries": r.entries, "first_bad_seq": r.first_bad_seq, "reason": r.reason}
 
 
 # route -> (fixture name, owning workstream). Replace each with a real handler.
@@ -50,8 +140,6 @@ _MOCK_GET = {
     "/api/v1/rehearsals/{rehearsal_id}/report": ("rehearsal_report_buggy", "WS1"),
     "/api/v1/incidents/{incident_id}": ("incident", "WS2"),
     "/api/v1/incidents/{incident_id}/proposed-test": ("proposed_test", "WS2"),
-    "/api/v1/audit": ("audit", "WS3"),
-    "/api/v1/jobs": ("jobs", "WS3"),
 }
 
 

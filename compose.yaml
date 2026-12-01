@@ -13,14 +13,26 @@ services:
       retries: 20
     # no published port: only reachable inside the compose network
 
-  api:
+  migrate:             # one-shot: alembic upgrade head, then api and worker start
     build: ./api
+    command: ["alembic", "upgrade", "head"]
     env_file: .env
     environment:
       DATABASE_URL: postgresql+psycopg://aegis:${POSTGRES_PASSWORD:-aegis}@db:5432/aegis
     depends_on:
       db: {condition: service_healthy}
+    restart: "no"
+
+  api:
+    build: ./api
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://aegis:${POSTGRES_PASSWORD:-aegis}@db:5432/aegis
+      AEGIS_API_KEY: ${AEGIS_API_KEY:?set AEGIS_API_KEY in .env (openssl rand -hex 32)}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
     volumes: ["./contracts:/srv/contracts:ro", "./data:/srv/data:ro"]
+    restart: unless-stopped
 
   worker:
     build: ./api
@@ -29,9 +41,9 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://aegis:${POSTGRES_PASSWORD:-aegis}@db:5432/aegis
     depends_on:
-      db: {condition: service_healthy}
+      migrate: {condition: service_completed_successfully}
     volumes: ["./data:/srv/data:ro"]
-    profiles: ["full"]   # enabled once app/worker.py exists (WS3)
+    restart: unless-stopped
 
   web:
     build: ./web
@@ -47,6 +59,7 @@ services:
       AEGIS_DOMAIN: ${AEGIS_DOMAIN:-localhost}
       DEMO_USER: ${DEMO_USER:-demo}
       DEMO_PASS_HASH: ${DEMO_PASS_HASH:-}
+      AEGIS_API_KEY: ${AEGIS_API_KEY:?set AEGIS_API_KEY in .env}
     depends_on: [api]
 
 volumes:
