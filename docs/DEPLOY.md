@@ -344,6 +344,8 @@ make up
 - `make logs`: لاگ همه سرویس‌ها. لاگ یک سرویس: `docker compose logs -f api`.
 - `make backup AEGIS_BACKUP_REMOTE=arvan:aegis-backups`: پشتیبان فوری، مثل cron با `sudo` اجرا می‌شود (پوشه پشتیبان و تنظیم rclone مال root است) و رمز sudo را می‌پرسد.
 - `make down`: توقف. volume دیتابیس می‌ماند.
+- `make demo`: **کل دیتابیس را پاک می‌کند** و وضعیت اول دمو را می‌سازد: داده مصنوعی seed ۴۲ (normal و F1 تا F5)، بارگذاری در دیتابیس، seederهای WSها، و راه‌اندازی دوباره `api` و `worker`. حدود ۲۰ ثانیه طول می‌کشد. پیش از ضبط ویدیو اجرا کن. اگر داده‌ای ارزش نگه‌داشتن دارد، اول `make backup`.
+- `make demo-status`: شمار ردیف‌های هر جدول، رخدادهای هر سناریو و سلامت زنجیره ممیزی.
 - `docker compose --profile full up -d --build`: وقتی فرانت WS5 آماده شد، `web` را هم بالا می‌آورد.
 
 **هرگز `docker compose down -v` روی سرور نزن.** دیتابیس را پاک می‌کند.

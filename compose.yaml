@@ -31,9 +31,15 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://aegis:${POSTGRES_PASSWORD:-aegis}@db:5432/aegis
       AEGIS_API_KEY: ${AEGIS_API_KEY:?set AEGIS_API_KEY in .env (openssl rand -hex 32)}
+      PYTHONPATH: /srv/api:/srv   # /srv/sim is the repo's sim/ (rehearsal and oracle import it)
     depends_on:
       migrate: {condition: service_completed_successfully}
-    volumes: ["./contracts:/srv/contracts:ro", "./data:/srv/data:ro"]
+    # sim/ is imported by the fault panel and `make demo`; data/generated is written by both (everything else read-only)
+    volumes: &app_volumes
+      - "./contracts:/srv/contracts:ro"
+      - "./sim:/srv/sim:ro"
+      - "./data:/srv/data:ro"
+      - "./data/generated:/srv/data/generated"
     restart: unless-stopped
 
   worker:
@@ -42,9 +48,10 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: postgresql+psycopg://aegis:${POSTGRES_PASSWORD:-aegis}@db:5432/aegis
+      PYTHONPATH: /srv/api:/srv
     depends_on:
       migrate: {condition: service_completed_successfully}
-    volumes: ["./data:/srv/data:ro"]
+    volumes: *app_volumes
     restart: unless-stopped
 
   web:
