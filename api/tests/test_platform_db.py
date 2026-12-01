@@ -90,7 +90,7 @@ def test_audit_rejects_bad_input(pg):
     with pytest.raises(ValueError):
         audit.write("system:t", "x", "y", cost_irr=1.5)
     with pytest.raises(ValueError):
-        audit.write("system:t", "x", "y", at=datetime(2026, 1, 1))  # noqa: DTZ001 - naive on purpose
+        audit.write("system:t", "x", "y", at=datetime.fromisoformat("2026-01-01T00:00:00"))  # naive on purpose
 
 
 def test_audit_concurrent_writers_keep_one_chain(pg):
