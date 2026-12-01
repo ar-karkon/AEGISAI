@@ -104,7 +104,7 @@ export interface paths {
         };
         /**
          * Get Ruleset
-         * @description From the database; WS1's demo ruleset (RS-07-DEMO) is served from code until a seeder stores it.
+         * @description WS2's store (extracted and reviewed rulesets), then the database; the demo ruleset is served from code if not stored.
          */
         get: operations["get_ruleset_api_v1_rulesets__ruleset_id__get"];
         put?: never;
@@ -254,51 +254,35 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/documents/{doc_id}": {
+    "/api/v1/rulesets/{ruleset_id}/rules/{rule_id}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get Document */
-        get: operations["get_document_api_v1_documents__doc_id__get"];
+        /** Get Rule */
+        get: operations["get_rule_api_v1_rulesets__ruleset_id__rules__rule_id__get"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** Patch Rule */
+        patch: operations["patch_rule_api_v1_rulesets__ruleset_id__rules__rule_id__patch"];
         trace?: never;
     };
-    "/api/v1/incidents/{incident_id}": {
+    "/api/v1/rulesets/{ruleset_id}/approve": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get Incident */
-        get: operations["get_incident_api_v1_incidents__incident_id__get"];
+        get?: never;
         put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/incidents/{incident_id}/proposed-test": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Proposed Test */
-        get: operations["get_proposed_test_api_v1_incidents__incident_id__proposed_test_get"];
-        put?: never;
-        post?: never;
+        /** Approve Ruleset */
+        post: operations["approve_ruleset_api_v1_rulesets__ruleset_id__approve_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -316,6 +300,23 @@ export interface paths {
         put?: never;
         /** Post Document */
         post: operations["post_document_api_v1_documents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents/{doc_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Document */
+        get: operations["get_document_api_v1_documents__doc_id__get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -373,6 +374,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/incidents/{incident_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Incident */
+        get: operations["get_incident_api_v1_incidents__incident_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/incidents/{incident_id}/confirm": {
         parameters: {
             query?: never;
@@ -401,6 +419,23 @@ export interface paths {
         put?: never;
         /** Post Propose Test */
         post: operations["post_propose_test_api_v1_incidents__incident_id__propose_test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/incidents/{incident_id}/proposed-test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Proposed Test */
+        get: operations["get_proposed_test_api_v1_incidents__incident_id__proposed_test_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -503,14 +538,6 @@ export interface components {
          * @enum {string}
          */
         AlertState: "open" | "investigating" | "closed";
-        /** ApproveIn */
-        ApproveIn: {
-            /**
-             * By
-             * @default sales_expert
-             */
-            by: string;
-        };
         /** AuditEvent */
         AuditEvent: {
             /**
@@ -964,6 +991,22 @@ export interface components {
              */
             proposed_by: "model" | "human";
         };
+        /** RulePatch */
+        RulePatch: {
+            /** Actor */
+            actor: string;
+            /** Description */
+            description?: string | null;
+            when?: components["schemas"]["Cond-Input"] | null;
+            /**
+             * Clear When
+             * @default false
+             */
+            clear_when: boolean;
+            assert?: components["schemas"]["Cond-Input"] | null;
+            severity?: components["schemas"]["Severity"] | null;
+            status?: components["schemas"]["RuleStatus"] | null;
+        };
         /** RuleSet */
         "RuleSet-Input": {
             /** Id */
@@ -1143,6 +1186,21 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** ApproveIn */
+        app__agent__api__ApproveIn: {
+            /**
+             * By
+             * @default sales_expert
+             */
+            by: string;
+        };
+        /** ApproveIn */
+        app__rules__api__ApproveIn: {
+            /** Actor */
+            actor: string;
+            /** Rule Ids */
+            rule_ids?: string[] | null;
         };
     };
     responses: never;
@@ -1570,12 +1628,13 @@ export interface operations {
             };
         };
     };
-    get_document_api_v1_documents__doc_id__get: {
+    get_rule_api_v1_rulesets__ruleset_id__rules__rule_id__get: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                doc_id: string;
+                ruleset_id: string;
+                rule_id: string;
             };
             cookie?: never;
         };
@@ -1587,7 +1646,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Document"];
+                    "application/json": components["schemas"]["Rule-Output"];
                 };
             };
             /** @description Validation Error */
@@ -1601,16 +1660,21 @@ export interface operations {
             };
         };
     };
-    get_incident_api_v1_incidents__incident_id__get: {
+    patch_rule_api_v1_rulesets__ruleset_id__rules__rule_id__patch: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                incident_id: string;
+                ruleset_id: string;
+                rule_id: string;
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RulePatch"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -1618,7 +1682,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Incident"];
+                    "application/json": components["schemas"]["Rule-Output"];
                 };
             };
             /** @description Validation Error */
@@ -1632,16 +1696,20 @@ export interface operations {
             };
         };
     };
-    get_proposed_test_api_v1_incidents__incident_id__proposed_test_get: {
+    approve_ruleset_api_v1_rulesets__ruleset_id__approve_post: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                incident_id: string;
+                ruleset_id: string;
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__rules__api__ApproveIn"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -1649,7 +1717,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProposedTest"];
+                    "application/json": components["schemas"]["RuleSet-Output"];
                 };
             };
             /** @description Validation Error */
@@ -1678,6 +1746,37 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Document"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_document_api_v1_documents__doc_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                doc_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1789,6 +1888,37 @@ export interface operations {
             };
         };
     };
+    get_incident_api_v1_incidents__incident_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                incident_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Incident"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     post_confirm_api_v1_incidents__incident_id__confirm_post: {
         parameters: {
             query?: never;
@@ -1855,6 +1985,37 @@ export interface operations {
             };
         };
     };
+    get_proposed_test_api_v1_incidents__incident_id__proposed_test_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                incident_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposedTest"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     post_approve_test_api_v1_tests__test_id__approve_post: {
         parameters: {
             query?: never;
@@ -1866,7 +2027,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ApproveIn"];
+                "application/json": components["schemas"]["app__agent__api__ApproveIn"];
             };
         };
         responses: {

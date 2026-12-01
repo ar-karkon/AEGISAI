@@ -227,7 +227,7 @@
   "/api/v1/rulesets/{ruleset_id}": {
    "get": {
     "summary": "Get Ruleset",
-    "description": "From the database; WS1's demo ruleset (RS-07-DEMO) is served from code until a seeder stores it.",
+    "description": "WS2's store (extracted and reviewed rulesets), then the database; the demo ruleset is served from code if not stored.",
     "operationId": "get_ruleset_api_v1_rulesets__ruleset_id__get",
     "parameters": [
      {
@@ -651,21 +651,30 @@
     }
    }
   },
-  "/api/v1/documents/{doc_id}": {
+  "/api/v1/rulesets/{ruleset_id}/rules/{rule_id}": {
    "get": {
     "tags": [
-     "ws2"
+     "rules"
     ],
-    "summary": "Get Document",
-    "operationId": "get_document_api_v1_documents__doc_id__get",
+    "summary": "Get Rule",
+    "operationId": "get_rule_api_v1_rulesets__ruleset_id__rules__rule_id__get",
     "parameters": [
      {
-      "name": "doc_id",
+      "name": "ruleset_id",
       "in": "path",
       "required": true,
       "schema": {
        "type": "string",
-       "title": "Doc Id"
+       "title": "Ruleset Id"
+      }
+     },
+     {
+      "name": "rule_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Rule Id"
       }
      }
     ],
@@ -675,7 +684,66 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/Document"
+         "$ref": "#/components/schemas/Rule-Output"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "rules"
+    ],
+    "summary": "Patch Rule",
+    "operationId": "patch_rule_api_v1_rulesets__ruleset_id__rules__rule_id__patch",
+    "parameters": [
+     {
+      "name": "ruleset_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Ruleset Id"
+      }
+     },
+     {
+      "name": "rule_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Rule Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RulePatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Rule-Output"
         }
        }
       }
@@ -693,73 +761,41 @@
     }
    }
   },
-  "/api/v1/incidents/{incident_id}": {
-   "get": {
+  "/api/v1/rulesets/{ruleset_id}/approve": {
+   "post": {
     "tags": [
-     "ws2"
+     "rules"
     ],
-    "summary": "Get Incident",
-    "operationId": "get_incident_api_v1_incidents__incident_id__get",
+    "summary": "Approve Ruleset",
+    "operationId": "approve_ruleset_api_v1_rulesets__ruleset_id__approve_post",
     "parameters": [
      {
-      "name": "incident_id",
+      "name": "ruleset_id",
       "in": "path",
       "required": true,
       "schema": {
        "type": "string",
-       "title": "Incident Id"
+       "title": "Ruleset Id"
       }
      }
     ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/app__rules__api__ApproveIn"
+       }
+      }
+     }
+    },
     "responses": {
      "200": {
       "description": "Successful Response",
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/Incident"
-        }
-       }
-      }
-     },
-     "422": {
-      "description": "Validation Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "/api/v1/incidents/{incident_id}/proposed-test": {
-   "get": {
-    "tags": [
-     "ws2"
-    ],
-    "summary": "Get Proposed Test",
-    "operationId": "get_proposed_test_api_v1_incidents__incident_id__proposed_test_get",
-    "parameters": [
-     {
-      "name": "incident_id",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "title": "Incident Id"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ProposedTest"
+         "$ref": "#/components/schemas/RuleSet-Output"
         }
        }
       }
@@ -796,6 +832,48 @@
     },
     "responses": {
      "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Document"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/documents/{doc_id}": {
+   "get": {
+    "tags": [
+     "ws2"
+    ],
+    "summary": "Get Document",
+    "operationId": "get_document_api_v1_documents__doc_id__get",
+    "parameters": [
+     {
+      "name": "doc_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Doc Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
       "description": "Successful Response",
       "content": {
        "application/json": {
@@ -944,6 +1022,48 @@
     }
    }
   },
+  "/api/v1/incidents/{incident_id}": {
+   "get": {
+    "tags": [
+     "ws2"
+    ],
+    "summary": "Get Incident",
+    "operationId": "get_incident_api_v1_incidents__incident_id__get",
+    "parameters": [
+     {
+      "name": "incident_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Incident Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Incident"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/incidents/{incident_id}/confirm": {
    "post": {
     "tags": [
@@ -1038,6 +1158,48 @@
     }
    }
   },
+  "/api/v1/incidents/{incident_id}/proposed-test": {
+   "get": {
+    "tags": [
+     "ws2"
+    ],
+    "summary": "Get Proposed Test",
+    "operationId": "get_proposed_test_api_v1_incidents__incident_id__proposed_test_get",
+    "parameters": [
+     {
+      "name": "incident_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Incident Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProposedTest"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/tests/{test_id}/approve": {
    "post": {
     "tags": [
@@ -1061,7 +1223,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/ApproveIn"
+        "$ref": "#/components/schemas/app__agent__api__ApproveIn"
        }
       }
      }
@@ -1248,19 +1410,6 @@
      "closed"
     ],
     "title": "AlertState"
-   },
-   "ApproveIn": {
-    "properties": {
-     "by": {
-      "type": "string",
-      "pattern": "^[a-z][a-z0-9_]{1,31}$",
-      "title": "By",
-      "default": "sales_expert"
-     }
-    },
-    "additionalProperties": false,
-    "type": "object",
-    "title": "ApproveIn"
    },
    "AuditEvent": {
     "properties": {
@@ -2805,6 +2954,76 @@
     ],
     "title": "Rule"
    },
+   "RulePatch": {
+    "properties": {
+     "actor": {
+      "type": "string",
+      "title": "Actor"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "when": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Cond-Input"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "clear_when": {
+      "type": "boolean",
+      "title": "Clear When",
+      "default": false
+     },
+     "assert": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Cond-Input"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "severity": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Severity"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "status": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RuleStatus"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "actor"
+    ],
+    "title": "RulePatch"
+   },
    "RuleSet-Input": {
     "properties": {
      "id": {
@@ -3305,6 +3524,47 @@
      "type"
     ],
     "title": "ValidationError"
+   },
+   "app__agent__api__ApproveIn": {
+    "properties": {
+     "by": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,31}$",
+      "title": "By",
+      "default": "sales_expert"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "ApproveIn"
+   },
+   "app__rules__api__ApproveIn": {
+    "properties": {
+     "actor": {
+      "type": "string",
+      "title": "Actor"
+     },
+     "rule_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rule Ids"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "actor"
+    ],
+    "title": "ApproveIn"
    }
   }
  }

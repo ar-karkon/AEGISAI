@@ -9,7 +9,7 @@ import { Empty, Section } from "@/components/ui/section";
 import { useApi } from "@/hooks/use-api";
 import { JobStatus } from "@/components/ui/job-status";
 import { useJob } from "@/hooks/use-job";
-import { ApiError, get, type Schema } from "@/lib/api";
+import { ApiError, get, patch, post, type Schema } from "@/lib/api";
 import { faDateTime, faDigits, faNum } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { ClauseText } from "./clause-text";
@@ -18,6 +18,9 @@ import { RuleCard } from "./rule-card";
 type Document = Schema<"Document">;
 type RuleSet = Schema<"RuleSet-Output">;
 type Extraction = Schema<"ExtractionOut">;
+type Rule = Schema<"Rule-Output">;
+
+const ACTOR = "human:sales_expert";
 
 interface Loaded {
   ruleset: RuleSet;
@@ -57,6 +60,38 @@ export function CircularView({ id }: { id: string }) {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [rsError, setRsError] = useState<ApiError | null>(null);
   const [clause, setClause] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null); // "approve" or a rule id being changed
+  const [actError, setActError] = useState<ApiError | null>(null);
+
+  // human decisions only (actor human:<role>); the server refuses anything else and locks on approval
+  async function act<T>(key: string, fn: () => Promise<T>, apply: (x: T) => void) {
+    setBusy(key);
+    setActError(null);
+    try {
+      apply(await fn());
+    } catch (e) {
+      setActError(e instanceof ApiError ? e : new ApiError(0, key, String(e)));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const approve = () =>
+    loaded &&
+    act(
+      "approve",
+      () => post<RuleSet>(`/rulesets/${encodeURIComponent(loaded.ruleset.id)}/approve`, { actor: ACTOR }),
+      (rs) => setLoaded((l) => (l ? { ...l, ruleset: rs } : l)),
+    );
+
+  const setStatus = (ruleId: string, status: Rule["status"]) =>
+    loaded &&
+    act(
+      ruleId,
+      () => patch<Rule>(`/rulesets/${encodeURIComponent(loaded.ruleset.id)}/rules/${encodeURIComponent(ruleId)}`, { actor: ACTOR, status }),
+      (rule) =>
+        setLoaded((l) => (l ? { ...l, ruleset: { ...l.ruleset, rules: l.ruleset.rules.map((r) => (r.rule_id === rule.rule_id ? rule : r)) } } : l)),
+    );
 
   useEffect(() => {
     if (!rsParam) return;
@@ -112,14 +147,16 @@ export function CircularView({ id }: { id: string }) {
           </Button>
           <Button
             variant="secondary"
-            disabled
-            title="endpoint تأیید قاعده‌نامه (POST /rulesets/{id}/approve) هنوز در API نیست"
+            onClick={approve}
+            disabled={!loaded || loaded.ruleset.locked || busy !== null || !loaded.ruleset.rules.some((r) => r.status === "draft" || r.status === "approved")}
+            title="همه قواعد پیش‌نویس تأیید و نسخه قفل می‌شود؛ قواعد مبهم و ردشده بیرون می‌مانند"
           >
-            {loaded?.ruleset.locked ? "قفل‌شده" : "تأیید و قفل قاعده‌نامه"}
+            {loaded?.ruleset.locked ? "قفل‌شده" : busy === "approve" ? "در حال ثبت…" : "تأیید و قفل قاعده‌نامه — تصمیم شما"}
           </Button>
         </div>
       </section>
       <JobStatus job={job.job} running={job.running} />
+      {actError && <ApiErrorBox error={actError} />}
       {job.error && <ApiErrorBox error={job.error} />}
       {rsError && <ApiErrorBox error={rsError} />}
       {loaded?.ruleset.locked && (
@@ -186,7 +223,13 @@ export function CircularView({ id }: { id: string }) {
           ) : (
             <div className="flex flex-col gap-3">
               {shown.map((r) => (
-                <RuleCard key={r.rule_id} rule={r} />
+                <RuleCard
+                  key={r.rule_id}
+                  rule={r}
+                  locked={loaded?.ruleset.locked ?? true}
+                  busy={busy === r.rule_id}
+                  onStatus={(st) => setStatus(r.rule_id, st)}
+                />
               ))}
             </div>
           )}

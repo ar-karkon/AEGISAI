@@ -12,7 +12,28 @@ const STATUS: Record<Rule["status"], { label: string; tone: Tone }> = {
   unresolved: { label: "مبهم — نیازمند پاسخ کارشناس", tone: "warn" },
 };
 
-export function RuleCard({ rule }: { rule: Rule }) {
+// what a reviewer can do to one rule before the version is locked (PATCH status)
+const ACTIONS: Partial<Record<Rule["status"], { to: Rule["status"]; label: string }[]>> = {
+  draft: [{ to: "rejected", label: "رد قاعده" }],
+  rejected: [{ to: "draft", label: "بازگرداندن به پیش‌نویس" }],
+  unresolved: [
+    { to: "draft", label: "ابهام بررسی شد — پیش‌نویس" },
+    { to: "rejected", label: "رد قاعده" },
+  ],
+};
+
+export function RuleCard({
+  rule,
+  locked = true,
+  busy = false,
+  onStatus,
+}: {
+  rule: Rule;
+  locked?: boolean;
+  busy?: boolean;
+  onStatus?: (s: Rule["status"]) => void;
+}) {
+  const actions = !locked && onStatus ? (ACTIONS[rule.status] ?? []) : [];
   const st = STATUS[rule.status];
   const isProposal = rule.proposed_by === "model" && rule.status !== "approved";
   return (
@@ -38,6 +59,21 @@ export function RuleCard({ rule }: { rule: Rule }) {
           {JSON.stringify(compact({ when: rule.when, assert: rule.assert }), null, 2)}
         </pre>
       </details>
+      {actions.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {actions.map((a) => (
+            <button
+              key={a.to}
+              type="button"
+              disabled={busy}
+              onClick={() => onStatus?.(a.to)}
+              className="inline-flex min-h-11 items-center rounded-xl border border-line px-4 text-[13px] font-semibold text-ink-2 hover:bg-bg disabled:opacity-50"
+            >
+              {busy ? "…" : a.label}
+            </button>
+          ))}
+        </div>
+      )}
     </article>
   );
 }
