@@ -58,6 +58,17 @@ class ScenarioSource:
         if self.dataset is None or self.result is None:
             raise LookupError("no replay loaded: POST /api/v1/replay first")
 
+    @classmethod
+    def replayed(cls, dataset: str, until: datetime | None, **kw) -> ScenarioSource:
+        """Re-run the monitor's replay in this process without touching the served state (the worker has
+        no API memory). Deterministic: same files + same `until` give the same alerts."""
+        result, _, _ = service.replay(dataset, until, store=False)
+        return cls(dataset=dataset, result=result, **kw)
+
+    def replay_key(self) -> tuple[str, datetime | None]:
+        """(dataset, replay clock): enough for `replayed()` to rebuild exactly this view."""
+        return self.dataset, self.result.clock  # type: ignore[return-value,union-attr]
+
     # ------------------------------------------------------------- files
     @cached_property
     def path(self) -> Path:

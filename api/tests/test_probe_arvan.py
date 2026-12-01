@@ -63,3 +63,13 @@ def test_persian_rule_checks_value_and_language():
     wrong = dict(RULE, value=115_000)
     r = probe.probe_persian_rule(FakeClient(NS(content=json.dumps(wrong), tool_calls=None)), "m")
     assert not r.ok
+
+
+def test_embed_probe_checks_paraphrase_is_closer():
+    class E:
+        def __init__(self, vecs):
+            self.embeddings = NS(create=lambda **kw: NS(data=[NS(index=i, embedding=v) for i, v in enumerate(vecs)],
+                                                        usage=NS(prompt_tokens=30)))
+
+    assert probe.probe_embed(E([[1, 0], [0.9, 0.1], [0, 1]]), "bge-m3").ok
+    assert not probe.probe_embed(E([[1, 0], [0, 1], [0.9, 0.1]]), "bge-m3").ok
