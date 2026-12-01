@@ -5,12 +5,20 @@ on:
 jobs:
   python:
     runs-on: ubuntu-latest
+    services:
+      postgres:   # same image as compose.yaml; tests in api/tests/test_platform_db.py need it
+        image: pgvector/pgvector:pg16
+        env: {POSTGRES_USER: aegis, POSTGRES_PASSWORD: aegis, POSTGRES_DB: aegis_test}
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U aegis" --health-interval 5s --health-retries 20
+    env:
+      AEGIS_TEST_DATABASE_URL: postgresql+psycopg://aegis:aegis@localhost:5432/aegis_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: cd api && pip install -e ".[dev]"
-      - run: cd api && ruff check app scripts tests
+      - run: cd api && ruff check app scripts tests migrations
       - name: fixtures are up to date with contracts
         run: make fixtures && git diff --exit-code contracts/fixtures
       - run: make test

@@ -8,6 +8,7 @@ __pycache__/
 node_modules/
 .next/
 dist/
+build/
 # blind fault set: written by the WS4 owner, kept OUT of the repo so the dev team never sees it
 data/blind/
 # generated synthetic data (reproducible with `make seed`)
