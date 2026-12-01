@@ -15,3 +15,4 @@ data/generated/
 bench/out/
 *.sqlite
 .DS_Store
+*.egg-info/
