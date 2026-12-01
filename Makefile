@@ -28,8 +28,8 @@ down:
 logs:             ## follow logs of the running stack
 	docker compose logs -f --tail=100
 
-backup:           ## pg_dump now (nightly via cron, see docs/DEPLOY.md)
-	deploy/backup.sh
+backup:           ## pg_dump now, as root like the nightly cron (docs/DEPLOY.md step 9)
+	sudo AEGIS_BACKUP_REMOTE="$(AEGIS_BACKUP_REMOTE)" deploy/backup.sh
 
 seed:             ## synthetic data, seed 42 (WS4)
 	@test -f sim/generate.py || (echo "sim/generate.py not built yet — owner WS4 (docs/TEAM.md)"; exit 1)

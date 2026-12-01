@@ -342,7 +342,7 @@ make up
 دستورهای مفید:
 
 - `make logs`: لاگ همه سرویس‌ها. لاگ یک سرویس: `docker compose logs -f api`.
-- `make backup`: پشتیبان فوری.
+- `make backup AEGIS_BACKUP_REMOTE=arvan:aegis-backups`: پشتیبان فوری، مثل cron با `sudo` اجرا می‌شود (پوشه پشتیبان و تنظیم rclone مال root است) و رمز sudo را می‌پرسد.
 - `make down`: توقف. volume دیتابیس می‌ماند.
 - `docker compose --profile full up -d --build`: وقتی فرانت WS5 آماده شد، `web` را هم بالا می‌آورد.
 
