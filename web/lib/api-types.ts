@@ -237,6 +237,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/rehearsals/{rehearsal_id}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Results */
+        get: operations["get_results_api_v1_rehearsals__rehearsal_id__results_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/documents/{doc_id}": {
         parameters: {
             query?: never;
@@ -889,6 +906,11 @@ export interface components {
             sut_version: components["schemas"]["SutVersion"];
             /** Faults */
             faults?: components["schemas"]["FaultFamily"][] | null;
+            /**
+             * Queue
+             * @default false
+             */
+            queue: boolean;
         };
         /** ReplayRequest */
         ReplayRequest: {
@@ -1499,6 +1521,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RehearsalReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_results_api_v1_rehearsals__rehearsal_id__results_get: {
+        parameters: {
+            query?: {
+                outcome?: components["schemas"]["TestOutcome"] | null;
+                rule_id?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                rehearsal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestResult"][];
                 };
             };
             /** @description Validation Error */
