@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "services": [
+    {
+      "name": "api",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "db",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "arvan_gateway",
+      "ok": true,
+      "detail": "",
+      "latency_ms": 412
+    }
+  ],
+  "version": "0.1.0"
+}

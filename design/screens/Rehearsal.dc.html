@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>AEGIS AI — پیش‌آزمون</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F7FA}
+a{color:#1E5BB8;text-decoration:none}a:hover{color:#0A2540}
+button{font-family:inherit;cursor:pointer}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(229,72,77,.5)}100%{box-shadow:0 0 0 14px rgba(229,72,77,0)}}
+.rise{animation:rise .5s ease-out both}
+.pop{animation:pop .5s cubic-bezier(.2,.8,.2,1) both}
+.pulse{animation:pulse 1.5s ease-out infinite}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;direction:ltr;unicode-bidi:isolate}
+</style>
+</helmet>
+<div dir="rtl" style="min-height: 100vh; background: #F5F7FA; color: #0B1B2B; font-family: Vazirmatn, Tahoma, sans-serif; display: flex; flex-wrap: wrap; align-items: stretch">
+<div style="flex: 1 1 248px; max-width: 100%; display: flex">
+<dc-import name="Sidebar" active="rehearsal" hint-size="248px,980px"></dc-import>
+</div>
+<main style="flex: 999 1 560px; min-width: 0; padding: 22px clamp(16px, 2.5vw, 36px) 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<dc-import name="Topbar" title="پیش‌آزمون" crumb="AEGIS / عملیات / پیش‌آزمون / CIRC-1405-07 · نسخه ۳ قواعد" stage="rehearsal" hint-size="100%,140px"></dc-import>
+
+<section class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 18px 22px; display: flex; flex-wrap: wrap; gap: 18px; align-items: center; justify-content: space-between">
+<div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: center">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #7A8898">کمپین
+<select style="font-family: inherit; font-size: 14px; font-weight: 700; border: 1px solid #E3E8EF; border-radius: 10px; padding: 9px 12px; background: #FFFFFF; min-height: 42px"><option>بسته ۴۸ گیگ شش‌ماهه · CIRC-1405-07</option><option>جشنواره پاییز · CIRC-1405-06</option></select>
+</label>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; color: #7A8898">نسخه سیستم فروش (شبیه‌ساز)</span>
+<div role="group" aria-label="نسخه" style="display: flex; gap: 4px; background: #F1F4F8; border-radius: 12px; padding: 4px">
+<sc-for list="{{versions}}" as="v" hint-placeholder-count="3">
+<button type="button" aria-pressed="{{v.on}}" onClick="{{v.pick}}" style="{{v.style}}">{{v.label}}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; color: #7A8898">منبع تست‌ها</span>
+<div style="display: flex; gap: 6px; font-size: 12.5px; font-weight: 700">
+<span style="background: #E8F1FD; color: #1E5BB8; border-radius: 999px; padding: 6px 12px">قواعد · ۱٬۱۸۰</span>
+<span style="background: #F0EDFB; color: #5239B5; border-radius: 999px; padding: 6px 12px">حافظه · ۶۸</span>
+</div>
+</div>
+</div>
+<button type="button" onClick="{{run}}" style="background: #0A2540; color: #FFFFFF; border: none; border-radius: 12px; padding: 13px 26px; font-size: 15px; font-weight: 800; min-height: 48px; display: flex; gap: 10px; align-items: center">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="#12C9A8"><path d="M6 4l14 8-14 8z"></path></svg>اجرای ۱٬۲۴۸ تست</button>
+</section>
+
+<sc-if value="{{running}}" hint-placeholder-val="{{ false }}">
+<section style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 700">در حال اجرا روی {{verName}}…</span><span class="mono">{{pct}}%</span></div>
+<div style="height: 12px; border-radius: 6px; background: #EEF1F5; overflow: hidden"><div style="{{progress}}"></div></div>
+<span class="mono" style="font-size: 12px; color: #7A8898; text-align: right">POST /api/v1/rehearsals → job_9131 · worker-1 · SKIP LOCKED</span>
+</section>
+</sc-if>
+
+<sc-if value="{{ran}}" hint-placeholder-val="{{ true }}">
+<section class="pop" style="{{verdictBox}}">
+<div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap">
+<span class="{{verdictDot}}" style="{{verdictIcon}}">{{verdictMark}}</span>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 34px; font-weight: 900; line-height: 1.1">{{verdict}}</span>
+<span style="font-size: 15px; line-height: 1.9; max-width: 720px">{{verdictNote}}</span>
+</div>
+</div>
+<div style="display: flex; gap: 28px; flex-wrap: wrap">
+<sc-for list="{{counts}}" as="c" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="{{c.style}}">{{c.n}}</span><span style="font-size: 12.5px; color: #5B6B7C">{{c.label}}</span></div>
+</sc-for>
+</div>
+</section>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr)); gap: 16px">
+<div class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">تست‌های مرزی R-PRICE-BAND</h2>
+<span style="font-size: 12.5px; color: #7A8898">قیمت هر گیگ · ریال · هر نقطه یک تست</span>
+</div>
+<div dir="ltr" style="position: relative; height: 150px; margin: 10px 8px 0">
+<div style="position: absolute; left: 32%; right: 22%; top: 40px; height: 54px; background: #E3F7F1; border: 1px dashed #12C9A8; border-radius: 10px"></div>
+<span style="position: absolute; left: 32%; top: 12px; font-size: 11.5px; color: #065E4F; font-weight: 700; transform: translateX(-50%)">کف ۲۰٬۰۰۰</span>
+<span style="position: absolute; right: 22%; top: 12px; font-size: 11.5px; color: #065E4F; font-weight: 700; transform: translateX(50%)">سقف ۳۰٬۰۰۰</span>
+<div style="position: absolute; left: 0; right: 0; top: 66px; height: 2px; background: #CBD5E1"></div>
+<sc-for list="{{points}}" as="p" hint-placeholder-count="12">
+<span style="{{p.style}}"></span>
+</sc-for>
+<sc-if value="{{bad}}" hint-placeholder-val="{{ true }}">
+<span class="pulse" style="position: absolute; left: 3%; top: 58px; width: 18px; height: 18px; border-radius: 9px; background: #E5484D; border: 3px solid #FFFFFF"></span>
+<span style="position: absolute; left: 0; top: 96px; font-size: 12px; font-weight: 800; color: #C4262B; background: #FDE8E8; border-radius: 8px; padding: 4px 8px; white-space: nowrap">۲٬۳۹۶ ریال/گیگ · بسته ۴۸ گیگ</span>
+</sc-if>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; font-size: 11px; color: #7A8898" class="mono"><span>0</span><span>10k</span><span>20k</span><span>30k</span><span>40k</span></div>
+</div>
+<div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: #5B6B7C">
+<span style="display: flex; gap: 6px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 5px; background: #12C9A8"></span>عبور</span>
+<span style="display: flex; gap: 6px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 2px; background: #1E73E8; transform: rotate(45deg)"></span>تست مرزی (قبل / لحظه / بعد آستانه)</span>
+<span style="display: flex; gap: 6px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 5px; background: #E5484D"></span>شکست</span>
+</div>
+</div>
+
+<div class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; overflow-x: auto">
+<div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">ماتریس پوشش · قاعده × خانواده محصول</h2>
+<span style="font-size: 12.5px; color: #7A8898">عدد = تعداد تست</span>
+</div>
+<div style="display: grid; grid-template-columns: 150px repeat(6, minmax(52px, 1fr)); gap: 4px; min-width: 560px; font-size: 12px">
+<span></span>
+<sc-for list="{{cols}}" as="c" hint-placeholder-count="6"><span style="text-align: center; color: #5B6B7C; font-weight: 600; padding-bottom: 4px">{{c}}</span></sc-for>
+<sc-for list="{{heat}}" as="h" hint-placeholder-count="42"><span style="{{h.style}}">{{h.t}}</span></sc-for>
+</div>
+</div>
+</section>
+
+<sc-if value="{{bad}}" hint-placeholder-val="{{ true }}">
+<section class="rise" style="background: #FFFFFF; border: 1px solid #F3C4C5; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; overflow-x: auto">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">تست‌های شکست‌خورده</h2>
+<table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 900px">
+<thead><tr style="text-align: right; color: #7A8898; font-size: 12.5px"><th style="padding: 8px; font-weight: 600">تست</th><th style="padding: 8px; font-weight: 600">قاعده</th><th style="padding: 8px; font-weight: 600">ورودی</th><th style="padding: 8px; font-weight: 600">مورد انتظار (مرجع)</th><th style="padding: 8px; font-weight: 600">واقعی (سیستم)</th><th style="padding: 8px; font-weight: 600">اختلاف هر فروش</th><th style="padding: 8px; font-weight: 600">بند</th><th style="padding: 8px; font-weight: 600"></th></tr></thead>
+<tbody>
+<tr style="border-top: 1px solid #EEF1F5; background: #FFF8F8">
+<td style="padding: 14px 8px"><span class="mono" style="color: #1E5BB8; font-weight: 600">T-R-PB-0412</span></td>
+<td style="padding: 14px 8px"><span class="mono" style="font-weight: 700">R-BUNDLE-PRICE</span></td>
+<td style="padding: 14px 8px">DATA-48G-180D · اپ</td>
+<td style="padding: 14px 8px; color: #065E4F; font-weight: 800">۱٬۱۵۰٬۰۰۰ ریال</td>
+<td style="padding: 14px 8px; color: #C4262B; font-weight: 800">۱۱۵٬۰۰۰ ریال</td>
+<td style="padding: 14px 8px; font-weight: 700">−۱٬۰۳۵٬۰۰۰ ریال</td>
+<td style="padding: 14px 8px; color: #5B6B7C">§۳</td>
+<td style="padding: 14px 8px"><a href="Traces.dc.html" style="font-size: 13px; font-weight: 700">trace</a></td>
+</tr>
+<tr style="border-top: 1px solid #EEF1F5">
+<td style="padding: 14px 8px"><span class="mono" style="color: #1E5BB8; font-weight: 600">T-0101</span></td>
+<td style="padding: 14px 8px"><span class="mono" style="font-weight: 700">R-PRICE-BAND</span> <span style="font-size: 11px; font-weight: 700; color: #5239B5; background: #F0EDFB; border-radius: 999px; padding: 2px 8px">از حافظه</span></td>
+<td style="padding: 14px 8px">DATA-48G-180D · همه کانال‌ها</td>
+<td style="padding: 14px 8px; color: #065E4F; font-weight: 800">۲۰٬۰۰۰ تا ۳۰٬۰۰۰ /گیگ</td>
+<td style="padding: 14px 8px; color: #C4262B; font-weight: 800">۲٬۳۹۶ /گیگ</td>
+<td style="padding: 14px 8px; font-weight: 700">—</td>
+<td style="padding: 14px 8px; color: #5B6B7C">§۲</td>
+<td style="padding: 14px 8px"><a href="Memory.dc.html" style="font-size: 13px; font-weight: 700">حادثه ۱۳۹۷</a></td>
+</tr>
+</tbody>
+</table>
+</section>
+</sc-if>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 16px">
+<div class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">سه نسخه، یک مجموعه تست</h2>
+<sc-for list="{{compare}}" as="c" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; font-size: 13.5px"><span style="font-weight: 700">{{c.name}}</span><span style="{{c.vs}}">{{c.v}}</span></div>
+<div style="display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: #EEF1F5">
+<div style="{{c.p}}"></div><div style="{{c.u}}"></div><div style="{{c.f}}"></div>
+</div>
+</div>
+</sc-for>
+</div>
+<div class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">گزارش آمادگی عرضه</h2>
+<sc-for list="{{report}}" as="r" hint-placeholder-count="5">
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid #EEF1F5; font-size: 14px">
+<span style="color: #33475B">{{r.k}}</span><span style="{{r.s}}">{{r.v}}</span>
+</div>
+</sc-for>
+<a href="Monitor.dc.html" style="align-self: flex-start; margin-top: 4px; font-size: 14px; font-weight: 700">پس از عرضه: پایش ←</a>
+</div>
+</section>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { ver: 'buggy', ran: true, running: false, pct: 0 }; }
+  componentWillUnmount() { clearInterval(this.t); }
+  renderVals() {
+    const s = this.state, fa = (n) => Number(n).toLocaleString('fa-IR');
+    const names = { normal: 'نسخه عادی', buggy: 'نسخه خطادار (F1)', fixed: 'نسخه اصلاح‌شده' };
+    const versions = [['normal', 'عادی'], ['buggy', 'خطادار · F1'], ['fixed', 'اصلاح‌شده']].map((v) => ({ label: v[1], on: s.ver === v[0] ? 'true' : 'false',
+      pick: () => this.setState({ ver: v[0], ran: false }),
+      style: 'border:none;border-radius:9px;padding:9px 16px;min-height:40px;font-size:13.5px;transition:all .2s;' + (s.ver === v[0] ? 'background:#FFFFFF;color:#0A2540;font-weight:800;box-shadow:0 1px 4px rgba(10,37,64,.12)' : 'background:none;color:#5B6B7C;font-weight:600') }));
+    const run = () => { clearInterval(this.t); this.setState({ running: true, ran: false, pct: 0 }); this.t = setInterval(() => { const p = Math.min(100, this.state.pct + 9); this.setState({ pct: p }); if (p >= 100) { clearInterval(this.t); this.setState({ running: false, ran: true }); } }, 110); };
+    const bad = s.ver === 'buggy';
+    const cnt = (n, label, c) => ({ n: fa(n), label, style: 'font-size:30px;font-weight:900;line-height:1.1;color:' + c });
+    const counts = [cnt(bad ? 1201 : 1202, 'عبور', '#065E4F'), cnt(bad ? 2 : 0, 'شکست', bad ? '#C4262B' : '#065E4F'), cnt(bad ? 43 : 44, 'نامعلوم', '#8A5A00'), cnt(2, 'خطای اجرا', '#5B6B7C')];
+    const pts = [[8, 'f'], [14, 'f'], [31, 'b'], [32, 'b'], [33, 'b'], [40, 'p'], [47, 'p'], [55, 'p'], [62, 'p'], [77, 'b'], [78, 'b'], [79, 'b'], [86, 'f'], [93, 'f']];
+    const points = pts.map((p) => ({ style: 'position:absolute;top:60px;left:' + p[0] + '%;width:12px;height:12px;margin-left:-6px;' + (p[1] === 'b' ? 'background:#1E73E8;border-radius:2px;transform:rotate(45deg)' : p[1] === 'p' ? 'background:#12C9A8;border-radius:6px' : 'background:#FFFFFF;border:2px solid #94A3B8;border-radius:6px;box-sizing:border-box') }));
+    const cols = ['داده ماهانه', 'داده ۶ماهه', 'شبانه', 'رومینگ', 'تمدید', 'پرداخت'];
+    const rows = [['R-PRICE-BAND', [64, 48, 40, 36, 0, 0], [0, 1, 0, 0, 0, 0]], ['R-BUNDLE-PRICE', [0, 24, 0, 0, 0, 0], [0, 1, 0, 0, 0, 0]], ['R-FIRST-PURCHASE', [30, 30, 22, 0, 44, 0], [0, 0, 0, 0, 0, 0]], ['R-DOMESTIC-RATE', [52, 52, 40, 0, 0, 0], [0, 0, 0, 0, 0, 0]], ['R-IDEMPOTENT-PAY', [0, 0, 0, 0, 0, 96], [0, 0, 0, 0, 0, 0]], ['R-ALL-CHANNELS', [36, 36, 30, 24, 18, 0], [0, 0, 0, 0, 0, 0]]];
+    const heat = [];
+    rows.forEach((r) => { heat.push({ t: r[0], style: 'font-family:JetBrains Mono,monospace;font-size:11.5px;font-weight:600;color:#33475B;display:flex;align-items:center;direction:ltr;justify-content:flex-end' });
+      r[1].forEach((n, i) => { const fail = bad && r[2][i]; heat.push({ t: n ? fa(n) : '—', style: 'height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;' + (fail ? 'background:#E5484D;color:#FFFFFF' : n ? 'background:rgba(18,201,168,' + (0.15 + n / 96 * 0.6).toFixed(2) + ');color:#06352C' : 'background:#F5F7FA;color:#B0BCCA') }); }); });
+    const bar = (w, c) => 'width:' + w + '%;background:' + c;
+    const compare = [['نسخه عادی', 96.3, 3.5, 0, 'آماده'], ['نسخه خطادار · F1', 96.2, 3.4, 0.4, 'متوقف'], ['نسخه اصلاح‌شده', 96.3, 3.5, 0, 'آماده']].map((c) => ({ name: c[0], v: c[4], vs: 'font-weight:800;color:' + (c[4] === 'متوقف' ? '#C4262B' : '#065E4F'), p: bar(c[1], '#12C9A8'), u: bar(c[2], '#F5B83D'), f: bar(c[3] * 4, '#E5484D') }));
+    const rep = (k, v, t) => ({ k, v, s: 'font-weight:800;color:' + ({ bad: '#C4262B', ok: '#065E4F', warn: '#8A5A00', n: '#0B1B2B' })[t] });
+    const report = [rep('قاعده مسدودکننده شکست‌خورده', bad ? '۲' : '۰', bad ? 'bad' : 'ok'), rep('قاعده بدون پوشش تست', '۰', 'ok'), rep('ابهام حل‌نشده', '۱ (§۷ — غیرمسدودکننده)', 'warn'), rep('مبلغ اختلاف برآوردی تا پایان کمپین', bad ? '۴٫۲ میلیارد ریال' : '۰', bad ? 'bad' : 'ok'), rep('زمان اجرا', '[measured]', 'n')];
+    return { versions, run, running: s.running, pct: String(s.pct), progress: 'height:100%;border-radius:6px;transition:width .1s;width:' + s.pct + '%;background:linear-gradient(to left,#12C9A8,#1E73E8)', verName: names[s.ver], ran: s.ran, bad,
+      verdictBox: 'border-radius:22px;padding:24px 28px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between;' + (bad ? 'background:#FFF1F1;border:2px solid #E5484D;color:#5C1013' : 'background:#ECFBF6;border:2px solid #12C9A8;color:#06352C'),
+      verdictIcon: 'width:64px;height:64px;border-radius:32px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#FFFFFF;background:' + (bad ? '#E5484D' : '#12C9A8'), verdictDot: bad ? 'pulse' : '', verdictMark: bad ? '!' : '✓',
+      verdict: bad ? 'متوقف — آماده عرضه نیست' : 'آماده عرضه',
+      verdictNote: bad ? 'قیمت «بسته ۴۸ گیگ شش‌ماهه» در سیستم ۱۱۵٬۰۰۰ ریال است؛ مرجع درستی ۱٬۱۵۰٬۰۰۰. یک صفر جا افتاده — همان خطای ایرانسل در مهر ۱۳۹۷، این بار پیش از اولین فروش. تست حافظه T-0101 هم همین را گرفت.' : 'همه قواعد مسدودکننده و ۶۸ تست حافظه عبور کردند. ۴۴ تست به‌دلیل داده ناقص «نامعلوم» ماند و مسدودکننده نیست.',
+      counts, points, cols, heat, compare, report };
+  }
+}
+</script>
+</body>
+</html>

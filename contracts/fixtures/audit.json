@@ -1,0 +1,28 @@
+[
+  {
+    "at": "2026-11-30T21:47:00Z",
+    "actor": "human:sales_expert",
+    "action": "incident.confirm",
+    "object_ref": "INC-0142",
+    "detail": {
+      "rank": 1
+    },
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "cost_irr": 0,
+    "prev_hash": "c41d",
+    "hash": "0a8f"
+  },
+  {
+    "at": "2026-11-30T21:43:00Z",
+    "actor": "model:qwen3-30b-a3b",
+    "action": "llm.call",
+    "object_ref": "investigate",
+    "detail": {},
+    "tokens_in": 15200,
+    "tokens_out": 3200,
+    "cost_irr": 86000,
+    "prev_hash": "72be",
+    "hash": "c41d"
+  }
+]

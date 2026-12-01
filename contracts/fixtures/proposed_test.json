@@ -1,0 +1,43 @@
+{
+  "incident_id": "INC-0142",
+  "test": {
+    "test_id": "T-1248",
+    "title": "هر سرویس داخلی جدید باید در فهرست ترجیحی باشد",
+    "given": {
+      "service.domestic": true,
+      "service.activated_before_event": true
+    },
+    "when": {
+      "event.kind": "usage"
+    },
+    "expect": {
+      "and": [
+        {
+          "in": [
+            "service.id",
+            "registry.domestic"
+          ]
+        },
+        {
+          "eq": [
+            "charge.rate",
+            "tariff.domestic_rate"
+          ]
+        }
+      ]
+    },
+    "origin": "incident",
+    "origin_ref": "INC-0142",
+    "scope": {
+      "product_family": "data"
+    },
+    "kind": "regression",
+    "status": "draft"
+  },
+  "validation": {
+    "buggy": "fail",
+    "fixed": "pass",
+    "normal": "pass",
+    "attempts": 2
+  }
+}

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>AEGIS AI — داده و تزریق خطا</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F7FA}
+a{color:#1E5BB8;text-decoration:none}a:hover{color:#0A2540}
+button,select{font-family:inherit}
+button{cursor:pointer}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+@keyframes scan{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.rise{animation:rise .45s ease-out both}
+.pop{animation:pop .45s cubic-bezier(.2,.8,.2,1) both}
+.scan{background:linear-gradient(90deg,#EEF1F5 0%,#DCE9FB 50%,#EEF1F5 100%);background-size:200% 100%;animation:scan 1.4s linear infinite}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;direction:ltr;unicode-bidi:isolate}
+</style>
+</helmet>
+<div dir="rtl" style="min-height: 100vh; background: #F5F7FA; color: #0B1B2B; font-family: Vazirmatn, Tahoma, sans-serif; display: flex; flex-wrap: wrap; align-items: stretch">
+<div style="flex: 1 1 248px; max-width: 100%; display: flex">
+<dc-import name="Sidebar" active="datalab" hint-size="248px,980px"></dc-import>
+</div>
+<main style="flex: 999 1 560px; min-width: 0; padding: 22px clamp(16px, 2.5vw, 36px) 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<dc-import name="Topbar" title="داده و تزریق خطا" crumb="AEGIS / کیفیت / آزمایشگاه داده" stage="none" hint-size="100%,140px"></dc-import>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 14px">
+<sc-for list="{{layers}}" as="l" hint-placeholder-count="3">
+<div class="rise" style="{{l.box}}">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="{{l.num}}">{{l.n}}</span><span style="{{l.chipS}}">{{l.chip}}</span></div>
+<span style="font-size: 17px; font-weight: 900">{{l.title}}</span>
+<span style="font-size: 13px; color: #5B6B7C; line-height: 1.9">{{l.body}}</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{l.tags}}" as="t" hint-placeholder-count="3"><span style="font-size: 11.5px; font-weight: 600; background: #F1F4F8; color: #33475B; border-radius: 999px; padding: 3px 9px">{{t}}</span></sc-for>
+</div>
+</div>
+</sc-for>
+</section>
+
+<section class="rise" style="background: #FFFFFF; border: 2px solid #0A2540; border-radius: 22px; overflow: hidden; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr))">
+<div style="padding: 22px 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12.5px; font-weight: 800; color: #C4262B">آزمون کور</span>
+<h2 style="margin: 0; font-size: 22px; font-weight: 900">خطا را خودتان بسازید</h2>
+<span style="font-size: 13.5px; color: #5B6B7C; line-height: 1.9">یک خطا در شبیه‌ساز بگذارید. AEGIS نمی‌داند چه کرده‌اید و باید خودش پیدایش کند.</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{faults}}" as="f" hint-placeholder-count="6">
+<button type="button" aria-pressed="{{f.on}}" onClick="{{f.pick}}" style="{{f.style}}">
+<span style="font-size: 14px; font-weight: 800">{{f.t}}</span>
+<span style="font-size: 12px; color: #5B6B7C; line-height: 1.7">{{f.d}}</span>
+</button>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 10px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #7A8898">هدف<select style="font-size: 13.5px; font-weight: 600; border: 1px solid #E3E8EF; border-radius: 10px; padding: 9px 10px; background: #FFFFFF; min-height: 42px"><option>{{targetLabel}}</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #7A8898">زمان اعمال<select style="font-size: 13.5px; font-weight: 600; border: 1px solid #E3E8EF; border-radius: 10px; padding: 9px 10px; background: #FFFFFF; min-height: 42px"><option>پیش از عرضه (در نسخه)</option><option>پس از عرضه (در بازپخش)</option></select></label>
+</div>
+<button type="button" onClick="{{inject}}" style="align-self: flex-start; background: #C4262B; color: #FFFFFF; border: none; border-radius: 12px; padding: 13px 24px; font-size: 15px; font-weight: 800; min-height: 48px">تزریق خطا و اجرای AEGIS</button>
+</div>
+<div style="background: #F8FAFC; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; border-right: 1px solid #E3E8EF">
+<span style="font-size: 15px; font-weight: 800">نتیجه</span>
+<sc-if value="{{idle}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #7A8898; text-align: center; min-height: 220px">
+<svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#B0BCCA" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"></path></svg>
+<span style="font-size: 14px">یک خطا انتخاب کنید و تزریق کنید</span>
+</div>
+</sc-if>
+<sc-if value="{{active}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 0">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+<div style="display: flex; gap: 12px">
+<div style="display: flex; flex-direction: column; align-items: center; flex: 0 0 26px"><span class="{{s.cls}}" style="{{s.dot}}">{{s.m}}</span><span style="flex: 1; width: 2px; background: #E3E8EF; min-height: 10px"></span></div>
+<div style="display: flex; flex-direction: column; gap: 2px; padding-bottom: 14px"><span style="{{s.ts}}">{{s.t}}</span><span style="font-size: 12.5px; color: #5B6B7C">{{s.n}}</span></div>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{done}}" hint-placeholder-val="{{ true }}">
+<div class="pop" style="background: #ECFBF6; border: 2px solid #12C9A8; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 16px; font-weight: 900; color: #065E4F">{{resultTitle}}</span>
+<span style="font-size: 13px; color: #33475B; line-height: 1.8">{{resultNote}}</span>
+</div>
+</sc-if>
+</sc-if>
+</div>
+</section>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 16px">
+<div class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">مجموعه خطای کور</h2>
+<span style="font-size: 12px; color: #7A8898">نوشته‌شده خارج از تیم توسعه · تیم آن را نمی‌بیند</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{blind}}" as="b" hint-placeholder-count="10"><div style="{{b.s}}"><span class="mono" style="font-size: 11px; font-weight: 700">{{b.id}}</span><span style="font-size: 12px; font-weight: 800">{{b.r}}</span></div></sc-for>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #EEF1F5; padding-top: 12px; flex-wrap: wrap; gap: 8px">
+<span style="font-size: 13.5px">کشف‌شده: <b>[run] از ۱۰</b> · علت درست: <b>[run]</b></span>
+<span style="font-size: 12px; font-weight: 700; background: #FFF4DC; color: #8A5A00; border-radius: 999px; padding: 4px 10px">عدد اصلی اسلاید ۶</span>
+</div>
+</div>
+<div class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">بنچمارک حوادث واقعی</h2>
+<span style="font-size: 12px; color: #7A8898">هر حادثه عمومی = یک سناریوی قابل اجرا</span>
+</div>
+<sc-for list="{{incidents}}" as="i" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid #EEF1F5">
+<span class="mono" style="font-size: 12px; font-weight: 800; color: #1E5BB8; background: #E8F1FD; border-radius: 8px; padding: 5px 0; text-align: center">{{i.f}}</span>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 14px; font-weight: 700">{{i.t}}</span><span style="font-size: 12px; color: #7A8898">{{i.src}}</span></div>
+<span style="font-size: 12px; font-weight: 700; color: #33475B">{{i.y}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; overflow-x: auto">
+<div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">کاتالوگ عمومی بسته‌ها · لایه ۱</h2>
+<div style="display: flex; gap: 6px; font-size: 12px; font-weight: 700"><span style="background: #E3F7F1; color: #065E4F; border-radius: 999px; padding: 4px 10px">هر ردیف با منبع و تاریخ</span><span style="background: #F1F4F8; color: #33475B; border-radius: 999px; padding: 4px 10px">از sheet جمع‌آوری</span></div>
+</div>
+<table style="width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 880px">
+<thead><tr style="text-align: right; color: #7A8898; font-size: 12px"><th style="padding: 8px; font-weight: 600">اپراتور</th><th style="padding: 8px; font-weight: 600">بسته</th><th style="padding: 8px; font-weight: 600">حجم</th><th style="padding: 8px; font-weight: 600">مدت</th><th style="padding: 8px; font-weight: 600">قیمت (تومان)</th><th style="padding: 8px; font-weight: 600">قیمت هر گیگ</th><th style="padding: 8px; font-weight: 600">منبع</th><th style="padding: 8px; font-weight: 600">تاریخ برداشت</th></tr></thead>
+<tbody>
+<tr style="border-top: 1px solid #EEF1F5"><td colspan="8" style="padding: 16px 8px; color: #7A8898; text-align: center">ردیف‌ها از sheet کاتالوگ عمومی پر می‌شوند · هیچ عدد دستی در این جدول نیست</td></tr>
+<sc-for list="{{skeleton}}" as="k" hint-placeholder-count="3"><tr style="border-top: 1px solid #EEF1F5"><sc-for list="{{k}}" as="c" hint-placeholder-count="8"><td style="padding: 12px 8px"><div class="scan" style="{{c}}"></div></td></sc-for></tr></sc-for>
+</tbody>
+</table>
+</section>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 16px">
+<div class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">شناسنامه داده</h2>
+<pre class="mono" style="margin: 0; font-size: 12px; line-height: 1.8; background: #F8FAFC; border: 1px solid #E3E8EF; border-radius: 12px; padding: 14px; white-space: pre-wrap; text-align: left; color: #33475B"># data/DATA_CARD.md
+catalog_items   layer=1  source=public operator sites/apps
+                fields: operator, sku, gb, days, price_irr,
+                        channel, source_url, retrieved_at
+tariff_bands    layer=1  source=regulator resolutions (CRA)
+events          layer=2  generator seed=42, calibrated to:
+                market share, diurnal curve, Iranian calendar
+tickets         layer=2  team-written Persian templates
+faults          layer=3  F1..F5 + blind set (hidden)
+PII             none · no real MSISDN / names</pre>
+</div>
+<div class="rise" style="background: #0A2540; color: #FFFFFF; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; justify-content: center">
+<span style="font-size: 12.5px; color: #7FDCC8; font-weight: 700">پل به داده واقعی همراه اول</span>
+<span style="font-size: 19px; font-weight: 900; line-height: 1.7">روز پایلوت، داده واقعی فقط باید به این قالب برسد.</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{schemas}}" as="s" hint-placeholder-count="5"><span class="mono" style="font-size: 12px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); border-radius: 8px; padding: 4px 10px">{{s}}</span></sc-for>
+</div>
+<span style="font-size: 13.5px; color: #C9D8E4; line-height: 1.9">adapter فقط‌خواندنی برای CSV و API · هدف راه‌اندازی روی محیط جدید: ۲ روز یا کمتر</span>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1750}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { fault: 'zero', phase: 0 }; }
+  componentWillUnmount() { clearInterval(this.iv); }
+  renderVals() {
+    const s = this.state;
+    const L = [['۱', 'واقعیِ عمومی', 'کاتالوگ بسته‌های سه اپراتور، کف و سقف تعرفه، قاعده تعرفه ترجیحی و آمار شکایت — از منابع عمومی، هر ردیف با لینک و تاریخ.', ['همراه اول', 'ایرانسل', 'رایتل', 'مصوبات رگولاتوری'], 'در حال جمع‌آوری', '#1E73E8'], ['۲', 'رفتاری کالیبره‌شده', 'مشترک، خرید، تمدید، مصرف، پرداخت و تیکت فارسی با seed ثابت؛ پارامترها از آمار عمومی، نه حدس.', ['سهم بازار', 'منحنی شبانه‌روزی', 'تقویم ایرانی', 'کانال فروش'], 'seed ۴۲', '#6E56CF'], ['۳', 'خطا', 'پنج خانواده F1 تا F5 از حوادث واقعی، به‌اضافه مجموعه کور که تیم توسعه نمی‌بیند.', ['بنچمارک حوادث', 'خطای کور', 'تزریق زنده'], '۵ + ۱۰ کور', '#C4262B']];
+    const layers = L.map((l) => ({ n: l[0], title: l[1], body: l[2], tags: l[3], chip: l[4], chipS: 'font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 10px;background:#F1F4F8;color:' + l[5], num: 'width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#FFFFFF;background:' + l[5], box: 'background:#FFFFFF;border:1px solid #E3E8EF;border-top:4px solid ' + l[5] + ';border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:10px' }));
+    const F = { zero: ['یک صفر را بردار', 'قیمت یک بسته ده برابر ارزان می‌شود', 'بسته ۴۸ گیگ شش‌ماهه', 'rehearsal', 'R-BUNDLE-PRICE + T-0101'], registry: ['سرویس را از فهرست حذف کن', 'ترافیک داخلی با تعرفه بین‌الملل', 'سرویس «پخش زنده ورزش»', 'monitor', 'کنترل قطعی + T-1248'], channel: ['تخفیف را در یک کانال خاموش کن', 'قیمت در USSD با اپ فرق می‌کند', 'کانال USSD', 'rehearsal', 'R-ALL-CHANNELS'], double: ['کسر دوباره در callback', 'هر پرداخت دو بار کسر می‌شود', 'درگاه پرداخت', 'rehearsal', 'R-IDEMPOTENT-PAY'], renew: ['تخفیف خرید اول در تمدید', 'تخفیف دوباره اعمال می‌شود', 'تمدید زودهنگام', 'monitor', 'R-FIRST-PURCHASE + T-0102'], band: ['سقف تعرفه را بالا ببر', 'قیمت بالاتر از سقف مصوب', 'بسته ماهانه ۱۰ گیگ', 'rehearsal', 'R-PRICE-BAND'] };
+    const faults = Object.keys(F).map((k) => ({ t: F[k][0], d: F[k][1], on: s.fault === k ? 'true' : 'false', pick: () => { clearInterval(this.iv); this.setState({ fault: k, phase: 0 }); },
+      style: 'text-align:right;display:flex;flex-direction:column;gap:4px;border-radius:12px;padding:12px 14px;min-height:72px;' + (s.fault === k ? 'background:#FFF1F1;border:2px solid #E5484D;color:#0B1B2B' : 'background:#FFFFFF;border:1px solid #E3E8EF;color:#0B1B2B') }));
+    const cur = F[s.fault];
+    const inject = () => { clearInterval(this.iv); this.setState({ phase: 1 }); this.iv = setInterval(() => { const p = this.state.phase + 1; this.setState({ phase: p }); if (p >= 5) clearInterval(this.iv); }, 700); };
+    const pre = cur[3] === 'rehearsal';
+    const SD = [['خطا تزریق شد', 'شناسه پنهان · AEGIS آن را نمی‌بیند'], [pre ? 'پیش‌آزمون اجرا شد' : 'بازپخش شروع شد', pre ? '۱٬۲۴۸ تست قاعده و حافظه' : 'کنترل قطعی و آمار مقاوم'], [pre ? 'شکست قاعده مسدودکننده' : 'هشدار با اثر مالی', cur[4]], ['تحقیق و پرونده', pre ? 'جدول مورد انتظار / واقعی با بند مرجع' : 'ایجنت · ۳ فرضیه با شاهد'], ['مقایسه با پاسخ پنهان', 'کشف و علت درست؟']];
+    const steps = SD.map((x, i) => { const st = s.phase > i + 1 ? 'done' : s.phase === i + 1 ? 'now' : 'wait';
+      return { t: x[0], n: x[1], m: st === 'done' ? '✓' : String(i + 1).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]), cls: st === 'now' ? 'pop' : '',
+        ts: 'font-size:14px;font-weight:' + (st === 'wait' ? '500;color:#7A8898' : '800;color:#0B1B2B'),
+        dot: 'width:26px;height:26px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;' + (st === 'done' ? 'background:#12C9A8;color:#FFFFFF' : st === 'now' ? 'background:#0A2540;color:#FFFFFF' : 'background:#EEF1F5;color:#7A8898') }; });
+    const blind = Array.from({ length: 10 }, (_, i) => ({ id: 'B-' + String(i + 1).padStart(2, '0'), r: '[run]', s: 'height:58px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#F5F7FA;border:1px dashed #CBD5E1;color:#5B6B7C' }));
+    const incidents = [['F1', 'بسته ۴۸ گیگ با یک صفر کمتر', 'ایرانسل · گجت‌نیوز و باشگاه خبرنگاران جوان', '۱۳۹۷'], ['F2', 'ترافیک داخلی با تعرفه بین‌الملل', 'سازمان تنظیم مقررات · زومیت', '۱۴۰۵'], ['F3', 'خطای صورتحساب پس از مهاجرت سامانه', 'Ofcom · جریمه Vodafone', '۲۰۱۶'], ['F5', 'تغییر تعرفه بدون آزمون پیش از اجرا', 'Ofcom · جریمه EE', '۲۰۱۷'], ['F3', 'انتقال نادرست داده CRM به صورتحساب', 'ACMA · بازپرداخت Telstra', '۲۰۲۳']].map((x) => ({ f: x[0], t: x[1], src: x[2], y: x[3] }));
+    const w = [70, 120, 60, 50, 80, 70, 140, 70];
+    const skeleton = [0, 1, 2].map(() => w.map((x) => 'height:12px;border-radius:6px;width:' + x + 'px;max-width:100%'));
+    return { layers, faults, targetLabel: cur[2], inject, idle: s.phase === 0, active: s.phase > 0, done: s.phase >= 5, steps,
+      resultTitle: pre ? 'کشف شد · پیش از عرضه' : 'کشف شد · پس از عرضه', resultNote: 'خطا «' + cur[0] + '» روی «' + cur[2] + '» بدون اطلاع قبلی پیدا شد. زمان و هزینه این اجرا در ردپا ثبت شد.',
+      blind, incidents, skeleton, schemas: ['catalog_items.json', 'tariff_bands.json', 'events.json', 'tickets.json', 'domestic_services.json'] };
+  }
+}
+</script>
+</body>
+</html>

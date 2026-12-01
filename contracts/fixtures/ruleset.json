@@ -1,0 +1,90 @@
+{
+  "id": "RS-07-v3",
+  "document_id": "CIRC-1405-07",
+  "version": 3,
+  "rules": [
+    {
+      "rule_id": "R-PRICE-BAND",
+      "description": "قیمت هر گیگ بسته داده در بازه مصوب",
+      "when": {
+        "eq": [
+          "item.kind",
+          "standard"
+        ]
+      },
+      "assert": {
+        "and": [
+          {
+            "gte": [
+              "item.price_per_gb_irr",
+              "band.floor_per_gb_irr"
+            ]
+          },
+          {
+            "lte": [
+              "item.price_per_gb_irr",
+              "band.ceiling_per_gb_irr"
+            ]
+          }
+        ]
+      },
+      "severity": "block",
+      "source": {
+        "document_id": "CIRC-1405-07",
+        "clause_no": "2"
+      },
+      "status": "approved",
+      "confidence_bp": 9600,
+      "proposed_by": "model"
+    },
+    {
+      "rule_id": "R-BUNDLE-PRICE",
+      "description": "قیمت بسته ۴۸ گیگ شش‌ماهه ۱٬۱۵۰٬۰۰۰ ریال",
+      "when": {
+        "eq": [
+          "item.sku",
+          "DATA-48G-180D"
+        ]
+      },
+      "assert": {
+        "eq": [
+          "item.price_irr",
+          1150000
+        ]
+      },
+      "severity": "block",
+      "source": {
+        "document_id": "CIRC-1405-07",
+        "clause_no": "3"
+      },
+      "status": "approved",
+      "confidence_bp": 9800,
+      "proposed_by": "model"
+    },
+    {
+      "rule_id": "R-DOMESTIC-RATE",
+      "description": "سرویس داخلی ثبت‌شده با ضریب داخلی",
+      "when": {
+        "in": [
+          "event.service_id",
+          "registry.domestic"
+        ]
+      },
+      "assert": {
+        "eq": [
+          "charge.rate",
+          "tariff.domestic_rate"
+        ]
+      },
+      "severity": "block",
+      "source": {
+        "document_id": "CIRC-1405-07",
+        "clause_no": "5"
+      },
+      "status": "draft",
+      "confidence_bp": 9300,
+      "proposed_by": "model"
+    }
+  ],
+  "locked": false
+}

@@ -1,0 +1,112 @@
+{
+  "incident_id": "INC-0142",
+  "alert_id": "ALR-0142",
+  "state": "investigating",
+  "hypotheses": [
+    {
+      "rank": 1,
+      "cause": "سرویس داخلی جدید در فهرست تعرفه ترجیحی ثبت نشده",
+      "supporting": [
+        "ev_12",
+        "ev_15",
+        "ev_19",
+        "ev_21"
+      ],
+      "contradicting": [],
+      "missing": [],
+      "verdict": "supported"
+    },
+    {
+      "rank": 2,
+      "cause": "خطای ضریب در یک کانال فروش",
+      "supporting": [],
+      "contradicting": [
+        "ev_07"
+      ],
+      "missing": [],
+      "verdict": "rejected"
+    },
+    {
+      "rank": 3,
+      "cause": "تأخیر در ثبت رخداد مصرف",
+      "supporting": [],
+      "contradicting": [],
+      "missing": [
+        "ev_03"
+      ],
+      "verdict": "insufficient"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ev_12",
+      "tool": "diff_expected_actual",
+      "summary": "ضریب بین‌الملل به‌جای داخلی؛ قیمت بسته درست",
+      "rows": 50
+    },
+    {
+      "evidence_id": "ev_15",
+      "tool": "domestic_service_registry",
+      "summary": "«ویدیو ایکس» در فهرست ترجیحی نیست",
+      "rows": 1
+    },
+    {
+      "evidence_id": "ev_19",
+      "tool": "catalog_changes",
+      "summary": "سرویس جدید ۲۱:۰۰ اضافه شد",
+      "rows": 1
+    },
+    {
+      "evidence_id": "ev_21",
+      "tool": "search_tickets",
+      "summary": "۱۶۸ تیکت در یک خوشه",
+      "rows": 12
+    },
+    {
+      "evidence_id": "ev_07",
+      "tool": "query_metric",
+      "summary": "نرخ مغایرت در همه کانال‌ها برابر",
+      "rows": 4
+    },
+    {
+      "evidence_id": "ev_03",
+      "tool": "query_metric",
+      "summary": "تأخیر ورود رخداد عادی",
+      "rows": 4
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "phase": "triage",
+      "call": "get_alert(\"ALR-0142\")",
+      "summary": "پنجره ۲۱:۱۵ به بعد، فقط ترافیک داخلی",
+      "latency_ms": 400,
+      "tokens": 0,
+      "evidence_ids": []
+    },
+    {
+      "n": 2,
+      "phase": "plan",
+      "call": "plan → 3 hypotheses",
+      "summary": "سه فرضیه اولیه",
+      "latency_ms": 6100,
+      "tokens": 2310,
+      "evidence_ids": []
+    },
+    {
+      "n": 3,
+      "phase": "tool",
+      "call": "diff_expected_actual(txn_ids[50])",
+      "summary": "اختلاف فقط در ضریب",
+      "latency_ms": 1200,
+      "tokens": 0,
+      "evidence_ids": [
+        "ev_12"
+      ]
+    }
+  ],
+  "tool_calls_used": 7,
+  "tool_calls_budget": 12,
+  "dropped_unsupported_claims": 0
+}

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>AEGIS — نوار بالا</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+</style>
+</helmet>
+<header dir="rtl" style="width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; font-family: Vazirmatn, Tahoma, sans-serif; color: #0B1B2B">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+<label style="display: flex; align-items: center; gap: 10px; flex: 0 1 380px; min-width: 220px; height: 42px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 12px; padding: 0 14px; color: #7A8898">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden">جست‌وجو</span>
+<input type="search" placeholder="جست‌وجوی کمپین، قاعده، هشدار، شاهد…" style="border: none; outline: none; background: none; font-family: inherit; font-size: 13.5px; flex: 1; color: #0B1B2B">
+<span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 11px; border: 1px solid #E3E8EF; border-radius: 6px; padding: 2px 6px">⌘K</span>
+</label>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12.5px">
+<span style="display: flex; align-items: center; gap: 6px; background: #FFF7E6; color: #8A5A00; border: 1px solid #F6DFAE; border-radius: 999px; padding: 6px 12px; font-weight: 600">داده نمونه مصنوعی · seed ۴۲</span>
+<span style="display: flex; align-items: center; gap: 6px; background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 999px; padding: 6px 12px; color: #33475B"><span style="width: 7px; height: 7px; border-radius: 4px; background: #12C9A8"></span>آروان · <span dir="ltr" style="font-family: 'JetBrains Mono', monospace">aegis-demo</span></span>
+<button type="button" aria-label="اعلان‌ها" style="position: relative; width: 42px; height: 42px; border-radius: 12px; border: 1px solid #E3E8EF; background: #FFFFFF; color: #33475B; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"></path></svg>
+<span style="position: absolute; top: 8px; right: 9px; width: 8px; height: 8px; border-radius: 4px; background: #E5484D; border: 2px solid #FFFFFF"></span>
+</button>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12.5px; color: #7A8898">{{crumb}}</span>
+<h1 style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.2px">{{title}}</h1>
+</div>
+<nav aria-label="چرخه AEGIS" style="display: flex; align-items: center; gap: 4px; background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 999px; padding: 4px">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="4">
+<a href="{{s.href}}" style="{{s.style}}"><span style="{{s.numStyle}}">{{s.num}}</span>{{s.label}}</a>
+</sc-for>
+</nav>
+</div>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"title":{"editor":null,"default":"پیشخوان"},"crumb":{"editor":null,"default":"AEGIS / عملیات"},"stage":{"editor":"enum","options":["none","rehearsal","monitor","investigation","memory"],"default":"none"},"$preview":{"width":1192,"height":140}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.props.stage ?? 'none';
+    const order = ['rehearsal', 'monitor', 'investigation', 'memory'];
+    const cur = order.indexOf(st);
+    const def = [['rehearsal', '۱', 'پیش‌آزمون', 'Rehearsal.dc.html'], ['monitor', '۲', 'پایش', 'Monitor.dc.html'], ['investigation', '۳', 'تحقیق', 'Investigation.dc.html'], ['memory', '۴', 'یادگیری', 'Memory.dc.html']];
+    const steps = def.map((d, i) => {
+      const on = d[0] === st, done = cur > i;
+      return { num: done ? '✓' : d[1], label: d[2], href: d[3],
+        style: 'display:flex;align-items:center;gap:8px;padding:7px 14px 7px 16px;border-radius:999px;font-size:13.5px;min-height:36px;box-sizing:border-box;transition:background .2s;' + (on ? 'background:#0A2540;color:#FFFFFF;font-weight:700' : done ? 'color:#065E4F;font-weight:600' : 'color:#5B6B7C'),
+        numStyle: 'width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;' + (on ? 'background:#12C9A8;color:#0A2540' : done ? 'background:#D7F5EE;color:#065E4F' : 'background:#EEF1F5;color:#5B6B7C') };
+    });
+    return { title: this.props.title ?? 'پیشخوان', crumb: this.props.crumb ?? 'AEGIS / عملیات', steps };
+  }
+}
+</script>
+</body>
+</html>

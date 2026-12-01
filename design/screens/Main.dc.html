@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>AEGIS AI — پیشخوان</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F7FA}
+a{color:#1E5BB8;text-decoration:none}a:hover{color:#0A2540}
+button{font-family:inherit;cursor:pointer}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes draw{from{stroke-dashoffset:1200}to{stroke-dashoffset:0}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(229,72,77,.45)}100%{box-shadow:0 0 0 12px rgba(229,72,77,0)}}
+.rise{animation:rise .6s ease-out both}
+.draw{stroke-dasharray:1200;animation:draw 1.8s ease-out both}
+.grow{transform-origin:right;animation:grow 1s cubic-bezier(.2,.8,.2,1) both}
+.pulse{animation:pulse 1.6s ease-out infinite}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;direction:ltr;unicode-bidi:isolate}
+</style>
+</helmet>
+<div dir="rtl" style="min-height: 100vh; background: #F5F7FA; color: #0B1B2B; font-family: Vazirmatn, Tahoma, sans-serif; display: flex; flex-wrap: wrap; align-items: stretch">
+<div style="flex: 1 1 248px; max-width: 100%; display: flex">
+<dc-import name="Sidebar" active="overview" hint-size="248px,980px"></dc-import>
+</div>
+<main style="flex: 999 1 560px; min-width: 0; padding: 22px clamp(16px, 2.5vw, 36px) 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px">
+<dc-import name="Topbar" title="پیشخوان" crumb="AEGIS / عملیات / نمای کلی" stage="none" hint-size="100%,140px"></dc-import>
+
+<section class="rise" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; overflow: hidden">
+<div style="padding: 26px 28px; display: flex; flex-direction: column; gap: 14px; justify-content: center">
+<span style="font-size: 13px; color: #7A8898">دوشنبه ۱۰ آذر ۱۴۰۵ · ۱۴:۳۰</span>
+<h2 style="margin: 0; font-size: 24px; line-height: 1.6; font-weight: 800; text-wrap: pretty">امروز یک کمپین <span style="color: #C4262B">پیش از عرضه متوقف شد</span> و یک حادثه پس از عرضه <span style="color: #065E4F">به تست دائمی تبدیل شد.</span></h2>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<a href="Rehearsal.dc.html" style="background: #0A2540; color: #FFFFFF; border-radius: 12px; padding: 11px 18px; font-size: 14px; font-weight: 700; min-height: 44px; box-sizing: border-box; display: flex; align-items: center">دیدن پیش‌آزمون متوقف‌شده</a>
+<a href="Monitor.dc.html" style="background: #FFFFFF; color: #0A2540; border: 1px solid #CBD5E1; border-radius: 12px; padding: 11px 18px; font-size: 14px; font-weight: 700; min-height: 44px; box-sizing: border-box; display: flex; align-items: center">هشدارهای باز</a>
+</div>
+</div>
+<div style="min-height: 200px; background: #061426">
+<img src="../assets/banner.jpg" alt="AEGIS AI — Predict, Prevent, Protect, Learn" style="width: 100%; height: 100%; object-fit: cover; display: block">
+</div>
+</section>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 14px">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="5">
+<div class="rise" style="{{k.box}}">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<span style="font-size: 13px; color: #5B6B7C; font-weight: 500">{{k.label}}</span>
+<span style="{{k.deltaStyle}}">{{k.delta}}</span>
+</div>
+<span style="font-size: 26px; font-weight: 800; line-height: 1.25; letter-spacing: -0.3px">{{k.value}}</span>
+<svg aria-hidden="true" viewBox="0 0 200 40" preserveAspectRatio="none" style="width: 100%; height: 40px; display: block">
+<path d="{{k.area}}" fill="{{k.fill}}" stroke="none"></path>
+<path class="draw" d="{{k.line}}" fill="none" stroke="{{k.color}}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"></path>
+</svg>
+<span style="font-size: 12px; color: #7A8898">{{k.note}}</span>
+</div>
+</sc-for>
+</section>
+
+<section class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; gap: 10px; overflow-x: auto">
+<div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: baseline">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">خط عرضه کمپین‌ها</h2>
+<span style="font-size: 13px; color: #7A8898">هر نقطه = جای فعلی کمپین · روی نقطه کلیک کنید</span>
+</div>
+<div style="min-width: 860px; position: relative; display: flex; flex-direction: column">
+<div aria-hidden="true" style="position: absolute; top: 34px; bottom: 6px; right: calc(200px + (100% - 200px) * 0.40909); width: 2px; background: repeating-linear-gradient(to bottom, #12C9A8 0 6px, transparent 6px 11px)"></div>
+<div style="display: grid; grid-template-columns: 200px minmax(0, 1fr); padding-bottom: 6px">
+<span></span>
+<div style="display: grid; grid-template-columns: 1fr 1fr 0.5fr 1fr 1fr 1fr; text-align: center; font-size: 13px; font-weight: 700; color: #33475B">
+<span>بخشنامه و قواعد</span><span>پیش‌آزمون</span><span style="color: #08806B; font-size: 12px">لحظه عرضه</span><span>پایش</span><span>تحقیق</span><span>یادگیری</span>
+</div>
+</div>
+<sc-for list="{{lanes}}" as="l" hint-placeholder-count="6">
+<div style="display: grid; grid-template-columns: 200px minmax(0, 1fr); align-items: center; border-top: 1px solid #EEF1F5">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 0">
+<span style="font-size: 14px; font-weight: 700">{{l.name}}</span>
+<span class="mono" style="font-size: 11px; color: #7A8898; text-align: right">{{l.code}}</span>
+</div>
+<div style="position: relative; display: grid; grid-template-columns: 1fr 1fr 0.5fr 1fr 1fr 1fr; align-items: center; height: 58px">
+<div aria-hidden="true" style="{{l.trail}}"></div>
+<a href="{{l.href}}" aria-label="{{l.aria}}" style="{{l.cell}}">
+<span class="{{l.dotCls}}" style="{{l.dot}}"></span>
+<span style="{{l.tagStyle}}">{{l.tag}}</span>
+</a>
+</div>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 16px">
+<div class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: baseline">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">نرخ مغایرت مبلغ · ۳۰ روز</h2>
+<div style="display: flex; gap: 14px; font-size: 12px; color: #5B6B7C">
+<span style="display: flex; gap: 6px; align-items: center"><span style="width: 14px; height: 8px; border-radius: 2px; background: #DCE9FB"></span>بازه مورد انتظار</span>
+<span style="display: flex; gap: 6px; align-items: center"><span style="width: 14px; height: 2px; background: #1E73E8"></span>مشاهده‌شده</span>
+<span style="display: flex; gap: 6px; align-items: center"><span style="width: 8px; height: 8px; border-radius: 4px; background: #E5484D"></span>هشدار</span>
+</div>
+</div>
+<div style="position: relative">
+<svg role="img" aria-label="نرخ مغایرت ۳۰ روز اخیر با بازه مورد انتظار؛ جهش در روزهای آخر" viewBox="0 0 600 200" preserveAspectRatio="none" style="width: 100%; height: 220px; display: block">
+<sc-for list="{{grid}}" as="g" hint-placeholder-count="4"><line x1="0" x2="600" y1="{{g}}" y2="{{g}}" stroke="#EEF1F5" stroke-width="1" vector-effect="non-scaling-stroke"></line></sc-for>
+<path d="{{band}}" fill="#DCE9FB"></path>
+<path class="draw" d="{{obs}}" fill="none" stroke="#1E73E8" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"></path>
+<path d="{{hot}}" fill="none" stroke="#E5484D" stroke-width="2.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"></path>
+</svg>
+<span class="pulse" style="position: absolute; top: 14px; left: 10%; width: 12px; height: 12px; border-radius: 6px; background: #E5484D"></span>
+<span style="position: absolute; top: 4px; left: calc(10% + 18px); font-size: 12px; font-weight: 700; color: #C4262B; background: #FFFFFF; padding: 2px 6px; border-radius: 6px">ALR-0142 · z = ۷٫۸</span>
+</div>
+<div dir="ltr" style="display: flex; justify-content: space-between; font-size: 11.5px; color: #7A8898"><span>۱۰ آبان</span><span>۲۰ آبان</span><span>امروز</span></div>
+</div>
+
+<div class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">آخرین پیش‌آزمون</h2>
+<a href="Rehearsal.dc.html" style="font-size: 13px; font-weight: 600">گزارش کامل</a>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: center">
+<div style="position: relative; width: 180px; height: 180px">
+<svg role="img" aria-label="نتیجه ۱۲۴۸ تست" viewBox="0 0 42 42" style="width: 180px; height: 180px; transform: rotate(-90deg)">
+<circle cx="21" cy="21" r="15.9" fill="none" stroke="#EEF1F5" stroke-width="5"></circle>
+<sc-for list="{{donut}}" as="d" hint-placeholder-count="4"><circle cx="21" cy="21" r="15.9" fill="none" stroke="{{d.color}}" stroke-width="5" stroke-dasharray="{{d.dash}}" stroke-dashoffset="{{d.offset}}"></circle></sc-for>
+</svg>
+<div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center">
+<span style="font-size: 26px; font-weight: 900; color: #C4262B">متوقف</span>
+<span style="font-size: 12px; color: #7A8898">۱٬۲۴۸ تست</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px; flex: 1; min-width: 200px">
+<sc-for list="{{donut}}" as="d" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="{{d.sw}}"></span>
+<span style="flex: 1; font-size: 14px">{{d.label}}</span>
+<span style="font-size: 15px; font-weight: 800">{{d.n}}</span>
+</div>
+</sc-for>
+<div style="border-top: 1px solid #EEF1F5; padding-top: 10px; font-size: 13px; color: #33475B; line-height: 1.9">علت توقف: <b class="mono">R-PRICE-BAND</b> روی «بسته ۴۸ گیگ شش‌ماهه» — <span style="color: #C4262B; font-weight: 700">۱۱۵٬۰۰۰</span> به‌جای <span style="color: #065E4F; font-weight: 700">۱٬۱۵۰٬۰۰۰</span> ریال</div>
+</div>
+</div>
+</div>
+</section>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 16px">
+<div class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">هشدارها به ترتیب اثر مالی</h2>
+<a href="Monitor.dc.html" style="font-size: 13px; font-weight: 600">همه هشدارها</a>
+</div>
+<sc-for list="{{alerts}}" as="a" hint-placeholder-count="3">
+<a href="{{a.href}}" style="display: flex; gap: 14px; align-items: center; padding: 12px 4px; border-top: 1px solid #EEF1F5; color: #0B1B2B">
+<span style="{{a.sev}}"></span>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0">
+<span style="font-size: 14px; font-weight: 700">{{a.title}}</span>
+<span style="font-size: 12px; color: #7A8898">{{a.meta}}</span>
+</div>
+<div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px">
+<span style="font-size: 15px; font-weight: 800">{{a.impact}}</span>
+<span style="{{a.stateStyle}}">{{a.state}}</span>
+</div>
+</a>
+</sc-for>
+</div>
+
+<div class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">رویدادهای اخیر</h2>
+<a href="Traces.dc.html" style="font-size: 13px; font-weight: 600">ردپای کامل</a>
+</div>
+<sc-for list="{{feed}}" as="f" hint-placeholder-count="6">
+<div style="display: flex; gap: 12px">
+<div style="display: flex; flex-direction: column; align-items: center; flex: 0 0 28px">
+<span style="{{f.icon}}">{{f.ch}}</span>
+<span style="flex: 1; width: 2px; background: #EEF1F5; min-height: 10px"></span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; padding-bottom: 14px; min-width: 0">
+<span style="font-size: 13.5px; line-height: 1.7"><b>{{f.who}}</b> {{f.what}}</span>
+<span style="font-size: 11.5px; color: #7A8898">{{f.when}}</span>
+</div>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; overflow-x: auto">
+<div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: baseline">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">پوشش پنج خانواده خطا</h2>
+<a href="Evaluation.dc.html" style="font-size: 13px; font-weight: 600">بنچمارک کامل · ۵ seed برای هر خانواده</a>
+</div>
+<table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 760px">
+<thead><tr style="text-align: right; color: #7A8898; font-size: 12.5px">
+<th style="padding: 8px; font-weight: 600">کد</th><th style="padding: 8px; font-weight: 600">خطا</th><th style="padding: 8px; font-weight: 600">الگوی واقعی</th><th style="padding: 8px; font-weight: 600">کجا کشف می‌شود</th><th style="padding: 8px; font-weight: 600">کشف در بنچمارک</th><th style="padding: 8px; font-weight: 600">تأخیر کشف</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{families}}" as="r" hint-placeholder-count="5">
+<tr style="border-top: 1px solid #EEF1F5">
+<td style="padding: 12px 8px"><span class="mono" style="font-weight: 700; color: #1E5BB8">{{r.code}}</span></td>
+<td style="padding: 12px 8px; font-weight: 600">{{r.name}}</td>
+<td style="padding: 12px 8px; color: #5B6B7C">{{r.real}}</td>
+<td style="padding: 12px 8px"><span style="{{r.whereStyle}}">{{r.where}}</span></td>
+<td style="padding: 12px 8px; min-width: 150px">
+<div style="display: flex; align-items: center; gap: 8px"><div style="flex: 1; height: 8px; border-radius: 4px; background: #EEF1F5; overflow: hidden"><div class="grow" style="{{r.bar}}"></div></div><span style="font-size: 13px; font-weight: 700">{{r.rate}}</span></div>
+</td>
+<td style="padding: 12px 8px; color: #33475B">{{r.ttd}}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1600}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const fa = (n) => Number(n).toLocaleString('fa-IR');
+    const line = (ys, w, h, max) => ys.map((y, i) => (i ? 'L' : 'M') + (i * w / (ys.length - 1)).toFixed(1) + ' ' + (h - y / max * (h - 4) - 2).toFixed(1)).join(' ');
+    const spark = (ys, c, f) => { const m = Math.max(...ys) * 1.1; const l = line(ys, 200, 40, m); return { line: l, area: l + ' L200 40 L0 40 Z', color: c, fill: f }; };
+    const kpi = (label, value, delta, dt, note, ys, c, f, warn) => ({ label, value, delta, note, ...spark(ys, c, f),
+      deltaStyle: 'font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap;' + (dt === 'good' ? 'background:#E3F7F1;color:#065E4F' : dt === 'bad' ? 'background:#FDE8E8;color:#C4262B' : 'background:#EEF1F5;color:#5B6B7C'),
+      box: 'background:#FFFFFF;border:1px solid ' + (warn ? '#F7C6C7' : '#E3E8EF') + ';border-radius:18px;padding:16px 18px 12px;display:flex;flex-direction:column;gap:6px' });
+    const kpis = [
+      kpi('نشت جلوگیری‌شده (برآورد)', '۴٫۲ میلیارد ریال', '+۱ کمپین', 'good', 'اختلاف قیمت × فروش پیش‌بینی‌شده', [2, 3, 3, 4, 4, 5, 5, 9, 10, 14], '#12C9A8', '#E3F7F1'),
+      kpi('آمادگی عرضه', '۴ از ۶', '۱ متوقف', 'bad', 'کمپین با پیش‌آزمون سبز', [5, 5, 6, 5, 6, 6, 5, 6, 5, 4], '#1E73E8', '#E8F1FD', true),
+      kpi('هشدار باز', '۲', 'MTTD ۲۳ دقیقه', 'bad', 'کنترل قطعی و آمار مقاوم', [0, 0, 1, 0, 0, 1, 0, 0, 2, 2], '#E5484D', '#FDECEC', true),
+      kpi('تست‌های حافظه', '۱٬۲۴۸', '+۱ از حادثه', 'good', 'از قواعد و حوادث تأییدشده', [900, 940, 980, 1010, 1060, 1100, 1150, 1190, 1230, 1248], '#6E56CF', '#F0EDFB'),
+      kpi('هزینه AI امروز', '۳۸۴ هزار تومان', '۴۲٪ بودجه', 'neutral', 'Qwen3 + BGE-M3 از آروان', [120, 200, 160, 240, 300, 260, 280, 340, 360, 384], '#D98A00', '#FFF4DC')];
+    const tone = { bad: ['#E5484D', '#FDE8E8', '#C4262B'], warn: ['#F5B83D', '#FFF4DC', '#8A5A00'], ok: ['#12C9A8', '#E3F7F1', '#065E4F'], info: ['#1E73E8', '#E8F1FD', '#1E5BB8'], ai: ['#6E56CF', '#F0EDFB', '#5239B5'] };
+    const pos = { 1: 9.09, 2: 27.27, 4: 54.55, 5: 72.73, 6: 90.91 };
+    const lane = (name, code, col, t, tag, href, pulse) => ({ name, code, tag, href, aria: name + ' · ' + tag, dotCls: pulse ? 'pulse' : '',
+      trail: 'position:absolute;top:50%;height:3px;margin-top:-1.5px;border-radius:2px;right:0;width:' + pos[col] + '%;background:linear-gradient(to left,#EEF1F5,' + tone[t][0] + ')',
+      cell: 'grid-column:' + col + ';grid-row:1;justify-self:center;position:relative;z-index:1;display:flex;align-items:center;gap:8px;padding:6px;min-height:44px;box-sizing:border-box',
+      dot: 'width:16px;height:16px;border-radius:8px;border:3px solid #FFFFFF;box-shadow:0 0 0 2px ' + tone[t][0] + ';background:' + tone[t][0],
+      tagStyle: 'font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap;color:' + tone[t][2] + ';background:' + tone[t][1] });
+    const lanes = [
+      lane('بسته ۴۸ گیگ شش‌ماهه', 'CIRC-1405-07', 2, 'bad', 'متوقف · قیمت یک‌دهم', 'Rehearsal.dc.html', true),
+      lane('جشنواره پاییز', 'CIRC-1405-06', 5, 'ai', 'ایجنت در حال تحقیق', 'Investigation.dc.html', true),
+      lane('بسته شبانه', 'CIRC-1405-09', 4, 'warn', 'هشدار · تخفیف تکراری', 'Monitor.dc.html'),
+      lane('تمدید سالانه', 'CIRC-1405-05', 4, 'ok', 'سالم', 'Monitor.dc.html'),
+      lane('بسته دانشجویی', 'CIRC-1405-08', 1, 'info', '۲ ابهام · منتظر تأیید', 'Circulars.dc.html'),
+      lane('بسته رومینگ زیارتی', 'CIRC-1405-03', 6, 'ok', '۱ تست به حافظه رفت', 'Memory.dc.html')];
+    const obsY = [4.1, 4.3, 3.9, 4.4, 4.2, 4.0, 4.5, 4.3, 4.1, 4.6, 4.2, 4.4, 4.0, 4.3, 4.5, 4.2, 4.1, 4.4, 4.6, 4.3, 4.2, 4.5, 4.1, 4.4, 4.3, 9.5, 14.2, 16.8, 15.9, 16.4];
+    const W = 600, H = 200, max = 18;
+    const X = (i) => (i * W / 29).toFixed(1), Y = (v) => (H - v / max * (H - 10) - 5).toFixed(1);
+    const obs = obsY.slice(0, 26).map((v, i) => (i ? 'L' : 'M') + X(i) + ' ' + Y(v)).join(' ');
+    const hot = obsY.slice(25).map((v, i) => (i ? 'L' : 'M') + X(i + 25) + ' ' + Y(v)).join(' ');
+    const band = 'M0 ' + Y(5.6) + ' L' + W + ' ' + Y(5.6) + ' L' + W + ' ' + Y(3.0) + ' L0 ' + Y(3.0) + ' Z';
+    const grid = [Y(0), Y(6), Y(12), Y(18)];
+    const parts = [['عبور', 1201, '#12C9A8'], ['شکست', 1, '#E5484D'], ['نامعلوم (داده ناقص)', 44, '#F5B83D'], ['خطای اجرا', 2, '#94A3B8']];
+    let acc = 0;
+    const donut = parts.map((p) => { const len = Math.max(p[1] / 1248 * 100, 1.6); const d = { label: p[0], n: fa(p[1]), color: p[2], dash: len.toFixed(2) + ' ' + (100 - len).toFixed(2), offset: String(-acc), sw: 'width:12px;height:12px;border-radius:4px;background:' + p[2] }; acc += len; return d; });
+    const al = (title, meta, impact, state, t, st, href) => ({ title, meta, impact, state, href, sev: 'flex:0 0 10px;height:10px;border-radius:5px;background:' + tone[t][0], stateStyle: 'font-size:11.5px;font-weight:700;color:' + tone[st][2] });
+    const alerts = [al('ترافیک داخلی با تعرفه بین‌الملل · جشنواره پاییز', 'ALR-0142 · کنترل قطعی + موج شکایت · ۲ هشدار هم‌ریشه ادغام شد', '۹۱۰ م ریال', 'در حال تحقیق', 'bad', 'ai', 'Investigation.dc.html'), al('تخفیف خرید اول در تمدید زودهنگام · بسته شبانه', 'ALR-0139 · robust z = ۴٫۶ در دو پنجره پشت سر هم', '۱۴۲ م ریال', 'باز', 'warn', 'warn', 'Monitor.dc.html'), al('تأخیر ورود رخداد مصرف · کانال USSD', 'ALR-0131 · کیفیت داده', '—', 'بسته شد', 'info', 'ok', 'Monitor.dc.html')];
+    const fd = (ch, t, who, what, when) => ({ ch, who, what, when, icon: 'width:28px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:' + tone[t][2] + ';background:' + tone[t][1] });
+    const feed = [fd('✓', 'ok', 'کارشناس فروش', 'تست T-1248 را از حادثه ALR-0142 تأیید کرد', '۱۴:۲۲ · ۲ دقیقه پیش'), fd('AI', 'ai', 'ایجنت تحقیق', '۳ فرضیه با ۹ شاهد برای ALR-0142 ساخت (۷ از ۱۲ ابزار)', '۱۴:۰۵'), fd('!', 'bad', 'پایش', 'هشدار ALR-0142: مغایرت ترافیک داخلی، اثر ۹۱۰ میلیون ریال', '۱۳:۴۱'), fd('■', 'bad', 'پیش‌آزمون', 'CIRC-1405-07 متوقف شد: R-PRICE-BAND', '۱۱:۱۸'), fd('◆', 'info', 'کارشناس فروش', 'نسخه ۳ قواعد CIRC-1405-07 را قفل کرد', '۱۱:۰۲'), fd('AI', 'ai', 'استخراج قواعد', '۱۴ قاعده و ۲ ابهام از ۱۱ بند', '۱۰:۴۸')];
+    const fam = (code, name, real, where, t, rate, ttd) => ({ code, name, real, where, ttd, rate: fa(rate) + '٪', whereStyle: 'font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap;color:' + tone[t][2] + ';background:' + tone[t][1], bar: 'height:100%;border-radius:4px;width:' + rate + '%;background:' + tone[t][0] });
+    const families = [fam('F1', 'یک صفر جا افتاده در قیمت', 'ایرانسل، مهر ۱۳۹۷', 'پیش از عرضه', 'ok', 100, 'پیش از فروش'), fam('F2', 'سرویس داخلی ثبت‌نشده', 'رگولاتوری، مهر ۱۴۰۵', 'پایش', 'info', 100, '[run]'), fam('F3', 'تخفیف خرید اول در تمدید', 'مهاجرت — Vodafone', 'پایش + حافظه', 'info', 80, '[run]'), fam('F4', 'برداشت تکراری در callback', 'الگوی رایج صورتحساب', 'پیش از عرضه', 'ok', 100, 'پیش از فروش'), fam('F5', 'تعرفه در یک کانال اعمال نشده', 'EE، Ofcom ۲۰۱۷', 'پایش', 'info', 60, '[run]')];
+    return { kpis, lanes, band, obs, hot, grid, donut, alerts, feed, families };
+  }
+}
+</script>
+</body>
+</html>

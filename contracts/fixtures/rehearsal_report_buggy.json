@@ -1,0 +1,32 @@
+{
+  "rehearsal_id": "RH-9131",
+  "ruleset_id": "RS-07-v3",
+  "sut_version": "buggy",
+  "readiness": "blocked",
+  "counts": {
+    "pass": 1201,
+    "fail": 2,
+    "unknown": 43,
+    "error": 2
+  },
+  "failures": [
+    {
+      "test_id": "T-R-PB-0412",
+      "rule_id": "R-BUNDLE-PRICE",
+      "outcome": "fail",
+      "expected": 1150000,
+      "actual": 115000,
+      "delta_irr": -1035000,
+      "source": {
+        "document_id": "CIRC-1405-07",
+        "clause_no": "3"
+      },
+      "trace_id": "tr_8812"
+    }
+  ],
+  "uncovered_rules": [],
+  "unresolved_clauses": [
+    "7"
+  ],
+  "memory_tests_run": 68
+}
