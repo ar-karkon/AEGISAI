@@ -14,7 +14,9 @@ services:
     # no published port: only reachable inside the compose network
 
   migrate:             # one-shot: alembic upgrade head, then api and worker start
-    build: ./api
+    build: &api_build
+      context: ./api
+      args: {PIP_INDEX_URL: "${PIP_INDEX_URL:-https://pypi.org/simple}"}
     command: ["alembic", "upgrade", "head"]
     env_file: .env
     environment:
@@ -24,7 +26,7 @@ services:
     restart: "no"
 
   api:
-    build: ./api
+    build: *api_build
     env_file: .env
     environment:
       DATABASE_URL: postgresql+psycopg://aegis:${POSTGRES_PASSWORD:-aegis}@db:5432/aegis
@@ -35,7 +37,7 @@ services:
     restart: unless-stopped
 
   worker:
-    build: ./api
+    build: *api_build
     command: ["python", "-m", "app.worker"]
     env_file: .env
     environment:
@@ -53,7 +55,7 @@ services:
 
   caddy:
     image: caddy:2
-    ports: ["80:80", "443:443"]
+    ports: ["443:443"]   # only HTTPS is published; certificates use the TLS-ALPN challenge on 443
     volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddydata:/data"]
     environment:
       AEGIS_DOMAIN: ${AEGIS_DOMAIN:-localhost}

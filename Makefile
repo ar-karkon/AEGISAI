@@ -1,5 +1,5 @@
 # Targets named in docs/PLAN.md. A target whose owner has not built it yet says so.
-.PHONY: setup fixtures test api-mock up down migrate worker seed bench demo
+.PHONY: setup fixtures test api-mock up down logs backup migrate worker seed bench demo
 
 setup:            ## local dev deps
 	cd api && pip install -e ".[dev]"
@@ -24,6 +24,12 @@ up:               ## whole stack on the server
 
 down:
 	docker compose down
+
+logs:             ## follow logs of the running stack
+	docker compose logs -f --tail=100
+
+backup:           ## pg_dump now (nightly via cron, see docs/DEPLOY.md)
+	deploy/backup.sh
 
 seed:             ## synthetic data, seed 42 (WS4)
 	@test -f sim/generate.py || (echo "sim/generate.py not built yet — owner WS4 (docs/TEAM.md)"; exit 1)
