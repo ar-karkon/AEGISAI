@@ -26,3 +26,4 @@
 | ۱۴۰۵-۰۹-۱۱ | WS3 | Claude Code | بررسی ثبت مسیرهای WS4، رفع `make api-mock`/`worker`/`demo` محلی (PYTHONPATH برای `sim`)، `AEGIS_DEMO` در `.env.example`، تست احراز همه مسیرها |
 | ۱۴۰۵-۰۹-۱۰ | WS2 | Claude Code | انتقال استخراج، تحقیق و ساخت تست به صف worker (`agent/jobs.py`، `memory/jobs.py`، `agent/service.py`) و تست‌های مسیر صف |
 | ۱۴۰۵-۰۹-۱۰ | WS1 | Claude Code | اتصال پیش‌آزمون به دیتابیس و صف WS3، seeder دمو، اجرای تست‌های حافظه، EventOracle برای پایش، تست‌ها |
+| ۱۴۰۵-۰۹-۱۰ | WS2 | Claude Code | اسکریپت ارزیابی ایجنت با مدل واقعی (`api/scripts/eval_agent.py`)، seederهای دمو (`memory/demo_circular.py`، `memory/demo_seed.py`)، بررسی embedding در probe، `LLM_NO_THINK` |

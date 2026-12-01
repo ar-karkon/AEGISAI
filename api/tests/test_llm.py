@@ -172,3 +172,13 @@ def test_only_llm_imports_openai():
         if p.name != "llm.py" and re.search(r"^\s*(import openai|from openai)", p.read_text(encoding="utf-8"), re.MULTILINE)
     ]
     assert offenders == []
+
+
+def test_no_think_switch_marks_the_last_user_message(monkeypatch):
+    m, client, _ = make([GOOD, GOOD])
+    m.complete_json("t", [{"role": "system", "content": "s"}, {"role": "user", "content": "u"}], Out)
+    assert "/no_think" not in json.dumps(client.requests[0]["messages"])
+    monkeypatch.setenv("LLM_NO_THINK", "1")
+    m.complete_json("t", [{"role": "system", "content": "s"}, {"role": "user", "content": "u"}], Out)
+    assert client.requests[1]["messages"][-1]["content"].endswith("/no_think")
+    assert client.requests[1]["messages"][0]["content"] == "s"
