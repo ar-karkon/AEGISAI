@@ -156,3 +156,16 @@ def test_mock_mode_serves_fixture_for_unknown_id(client, monkeypatch):
     from app.rehearsal import api as rehearsal_api
     monkeypatch.setattr(rehearsal_api, "settings", replace(rehearsal_api.settings, mock=True))
     assert client.get("/api/v1/rehearsals/RH-9131/report").json()["rehearsal_id"] == "RH-9131"
+
+
+def test_every_demo_rule_quotes_a_real_clause():
+    from pathlib import Path
+
+    from app.schemas import Document
+
+    doc = Document.model_validate_json((Path(__file__).resolve().parents[2] / "contracts/fixtures/document.json").read_text(encoding="utf-8"))
+    clauses = {c.no: c.text for c in doc.clauses}
+    for rule in RS.rules:
+        assert rule.source.document_id == doc.id
+        assert rule.source.clause_no in clauses, rule.rule_id
+        assert rule.source.quote and rule.source.quote in clauses[rule.source.clause_no], rule.rule_id

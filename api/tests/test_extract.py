@@ -14,7 +14,9 @@ from app.rehearsal import extract
 from app.rehearsal.extract import ClauseProposal, extract_rules, numbers_in, split_clauses
 from app.schemas import Document, RuleStatus
 
-DOC = Document.model_validate_json((Path(__file__).resolve().parents[2] / "contracts/fixtures/document.json").read_text(encoding="utf-8"))
+_FULL = Document.model_validate_json((Path(__file__).resolve().parents[2] / "contracts/fixtures/document.json").read_text(encoding="utf-8"))
+# the fake model below answers clauses 2, 3, 5 and 7; clauses 4, 6 and 8 (WS1's F3/F4/F5 rules) are left out here
+DOC = _FULL.model_copy(update={"clauses": [c for c in _FULL.clauses if c.no in ("2", "3", "5", "7")]})
 
 
 def rule(**kw):

@@ -1,33 +1,33 @@
-"""Rehearsal routes (WS1). Mounted by app/main.py (WS3) with `app.include_router(rehearsal_router)`.
+"""Rehearsal routes (WS1). Mounted by app/main.py (WS3).
 
-POST /api/v1/rehearsals                  run a rehearsal; returns a Job (state done, result_ref = rehearsal id)
-GET  /api/v1/rehearsals/{id}/report      the RehearsalReport
+POST /api/v1/rehearsals                  run a rehearsal; returns a Job (result_ref = rehearsal id)
+GET  /api/v1/rehearsals/{id}/report      the RehearsalReport (409 while a queued run is not finished)
+GET  /api/v1/rehearsals/{id}/results     every TestResult of the run, filterable by outcome / rule
 
-Until WS3 delivers the jobs table and `enqueue_job()`, the run is synchronous (about 0.1 s for
-~1700 tests) and reports are kept in process memory — same approach as WS4's /replay.
+Runs inline by default: ~1700 tests take about 0.1 s, far inside the proxy timeout. With the database
+the result is stored (`rehearsals`, `test_runs`, audit) and the Job is written to `jobs`, so polling
+GET /api/v1/jobs/{id} works the same for inline and queued runs. `"queue": true` hands the run to
+WS3's worker (`rehearsal.run`); without a database it still runs inline.
 With AEGIS_MOCK=1 an unknown report id serves contracts/fixtures/rehearsal_report_buggy.json.
-Rulesets: the demo ruleset by id, or a RuleSet object inline (only its approved rules run).
 """
 
 from __future__ import annotations
 
 import json
-import threading
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, ConfigDict
 
-from app.rules import DSLError, load_ruleset
-from app.schemas import FaultFamily, Job, JobState, RehearsalReport, RuleSet, SutVersion
+from app.rules import DSLError
+from app.schemas import FaultFamily, Job, RehearsalReport, RuleSet, SutVersion, TestOutcome, TestResult
 from app.settings import settings
 
-from .ruleset_demo import DEMO_RULESET_ID, demo_ruleset
-from .runner import run_rehearsal
+from . import service
+from .ruleset_demo import DEMO_RULESET_ID
+from .store import DbBackend, MemoryBackend, Running, get_backend, inline_job
 
 router = APIRouter(prefix="/api/v1/rehearsals", tags=["rehearsal"])
-_REPORTS: dict[str, RehearsalReport] = {}
-_LOCK = threading.Lock()
 _FIXTURE = Path(__file__).resolve().parents[3] / "contracts" / "fixtures" / "rehearsal_report_buggy.json"
 
 
@@ -37,38 +37,65 @@ class RehearsalRequest(BaseModel):
     ruleset: RuleSet | None = None  # inline ruleset wins over ruleset_id
     sut_version: SutVersion = SutVersion.buggy
     faults: list[FaultFamily] | None = None  # buggy only; None = all five switches
-
-
-def _ruleset(req: RehearsalRequest) -> RuleSet:
-    if req.ruleset is not None:
-        try:
-            return load_ruleset(req.ruleset)
-        except DSLError as e:
-            raise HTTPException(422, f"invalid ruleset: {e}") from e
-    if req.ruleset_id == DEMO_RULESET_ID:
-        return demo_ruleset()
-    raise HTTPException(404, f"ruleset {req.ruleset_id} not found (only {DEMO_RULESET_ID} until the database lands)")
+    queue: bool = False  # run on the worker instead of inside the request
 
 
 @router.post("", response_model=Job, status_code=201)
 def create_rehearsal(req: RehearsalRequest) -> Job:
-    rs = _ruleset(req)
     try:
-        report = run_rehearsal(rs, req.sut_version, faults=req.faults)
-    except ValueError as e:  # e.g. faults on a non-buggy version
+        rs = service.resolve_ruleset(req.ruleset_id, req.ruleset)
+        service.check_faults(req.sut_version, req.faults)
+    except service.RulesetNotFound as e:
+        raise HTTPException(404, f"ruleset {e} not found") from e
+    except (DSLError, ValueError) as e:
         raise HTTPException(422, str(e)) from e
-    with _LOCK:
-        _REPORTS[report.rehearsal_id] = report
-    return Job(job_id=f"JOB-{report.rehearsal_id}", type="rehearsal", state=JobState.done, progress_bp=10000, attempts=1,
-               worker="api-sync", result_ref=report.rehearsal_id)
+    rid = service.new_id()
+    faults = [f.value for f in req.faults] if req.faults is not None else None
+    backend = get_backend()
+    if req.queue and isinstance(backend, DbBackend):
+        from app import worker
+
+        backend.start(rid, rs, req.sut_version.value)
+        job = worker.get_job(worker.enqueue_job("rehearsal.run", {"rehearsal_id": rid, "ruleset_id": rs.id,
+                                                                  "sut_version": req.sut_version.value, "faults": faults}))
+        assert job is not None
+        return job
+    job = inline_job(rid)
+    service.execute(rid, rs, req.sut_version, faults, job=job)
+    return job
 
 
-@router.get("/{rehearsal_id}/report", response_model=RehearsalReport)
-def get_report(rehearsal_id: str) -> RehearsalReport:
-    with _LOCK:
-        report = _REPORTS.get(rehearsal_id)
-    if report is None and settings.mock:  # AEGIS_MOCK=1: unknown ids serve the fixture, as before (WS5)
+def _report(rehearsal_id: str) -> RehearsalReport:
+    try:
+        report = get_backend().get_report(rehearsal_id)
+    except Running as e:
+        raise HTTPException(409, f"rehearsal {rehearsal_id} is still running") from e
+    if report is None and settings.mock:  # AEGIS_MOCK=1: unknown ids serve the fixture (WS5)
         return RehearsalReport.model_validate(json.loads(_FIXTURE.read_text(encoding="utf-8")))
     if report is None:
         raise HTTPException(404, f"rehearsal {rehearsal_id} not found")
     return report
+
+
+@router.get("/{rehearsal_id}/report", response_model=RehearsalReport)
+def get_report(rehearsal_id: str) -> RehearsalReport:
+    return _report(rehearsal_id)
+
+
+@router.get("/{rehearsal_id}/results", response_model=list[TestResult])
+def get_results(rehearsal_id: str, outcome: TestOutcome | None = None, rule_id: str | None = None,
+                limit: int = Query(200, ge=1, le=5000), offset: int = Query(0, ge=0)) -> list[TestResult]:
+    _report(rehearsal_id)  # 404 / 409 first
+    backend = get_backend()
+    if isinstance(backend, MemoryBackend):
+        rows = backend.results.get(rehearsal_id, [])
+    else:
+        from sqlalchemy import select
+
+        from app import db, models
+
+        T = models.TestRun
+        with db.get_session() as s:
+            rows = [r.to_schema() for r in s.scalars(select(T).where(T.rehearsal_id == rehearsal_id).order_by(T.id))]
+    rows = [r for r in rows if (outcome is None or r.outcome == outcome) and (rule_id is None or r.rule_id == rule_id)]
+    return rows[offset:offset + limit]

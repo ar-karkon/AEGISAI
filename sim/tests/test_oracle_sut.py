@@ -135,3 +135,35 @@ def test_first_purchase_discount_agrees_on_normal(price, bp, first):
     ev = Event(event_id="s", kind="purchase", subscriber_id="SUB-1", sku="ANY", occurred_at=AT, ingested_at=AT)
     got = make_sut("normal").charge(ev, item=item, first_purchase=first, first_purchase_discount_bp=bp).amount_irr
     assert got == oracle.sale_amount(item, AT, kind="purchase", first_purchase=first, first_purchase_discount_bp=bp)
+
+
+# ---------------------------------------------------------------- event stream vs WS4's temporary stub
+
+def test_event_oracle_agrees_with_monitor_stub_on_generated_data(tmp_path):
+    """Every event of the generator's normal and F1..F5 scenarios gets the same verdict from both.
+
+    The monitor (WS4) can then replace its OracleStub with EventOracle without changing a number.
+    """
+    from sim import generate as g
+    from sim.tickets import load_templates
+
+    from app.immune.ingest import read_jsonl
+    from app.immune.oracle_stub import OracleStub
+    from app.immune.reference import load_reference
+
+    templates = load_templates()
+    for sc in ("normal", "F1", "F2", "F3", "F4", "F5"):
+        out = tmp_path / sc
+        g.generate_scenario(42, None if sc == "normal" else sc, out, templates)
+        ref = load_reference(out)
+        stub = OracleStub(ref)
+        ours = oracle.EventOracle(ref.price_at, ref.items, {s: ref.first_purchase_bp.get(c, 0) for s, c in ref.campaign_of.items()},
+                                  {k: v.rate_ratio for k, v in ref.services.items()}, ref.band)
+        n = 0
+        for row in read_jsonl(out / "events.jsonl"):
+            ev = Event.model_validate(row)
+            a, b = stub.check(ev), ours.check(ev)
+            assert [(c.metric, c.ok, c.expected, c.actual, c.delta_irr) for c in a] == \
+                   [(c.metric, c.ok, c.expected, c.actual, c.delta_irr) for c in b], (sc, row)
+            n += 1
+        assert n > 10000, sc

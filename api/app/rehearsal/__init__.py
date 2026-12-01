@@ -4,6 +4,6 @@ Public interface (docs/TEAM.md «رابط‌ها»): `run_tests(tests, sut_versi
 """
 
 from .generator import generate_tests
-from .runner import run_rehearsal, run_tests
+from .runner import rehearse, run_rehearsal, run_tests
 
-__all__ = ["generate_tests", "run_rehearsal", "run_tests"]
+__all__ = ["generate_tests", "rehearse", "run_rehearsal", "run_tests"]

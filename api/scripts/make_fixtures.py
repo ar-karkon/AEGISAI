@@ -61,13 +61,21 @@ def dump(name: str, obj) -> None:
 
 
 def main() -> None:
-    clauses = [
-        Clause(no="2", text="قیمت هر گیگابایت بسته‌های اینترنت باید در بازه کف و سقف مصوب تعرفه باشد.", start_offset=0, end_offset=70),
-        Clause(no="3", text="قیمت بسته ۴۸ گیگابایت شش‌ماهه ۱٬۱۵۰٬۰۰۰ ریال تعیین می‌شود.", start_offset=71, end_offset=130),
-        Clause(no="5", text="ترافیک سرویس‌های داخلی ثبت‌شده با ضریب تعرفه داخلی محاسبه می‌شود.", start_offset=131, end_offset=200),
-        Clause(no="7", text="مشترکان خاص تا پایان روز از تخفیف ویژه بهره‌مند می‌شوند.", start_offset=201, end_offset=260,
-               ambiguous_terms=["مشترکان خاص", "پایان روز"]),
+    # sample circular (team-written, synthetic). Clauses 4, 6 and 8 give the F3, F4 and F5 rules of WS1's
+    # demo ruleset a source clause. Offsets are those of the text joined with "\n" (demo_circular recomputes them).
+    texts = [
+        ("2", "قیمت هر گیگابایت بسته‌های اینترنت باید در بازه کف و سقف مصوب تعرفه باشد.", []),
+        ("3", "قیمت بسته ۴۸ گیگابایت شش‌ماهه ۱٬۱۵۰٬۰۰۰ ریال تعیین می‌شود.", []),
+        ("4", "تمدید بسته، حتی پیش از پایان اعتبار، به قیمت فهرست انجام می‌شود و تخفیف خرید اول فقط در نخستین خرید اعمال می‌شود.", []),
+        ("5", "ترافیک سرویس‌های داخلی ثبت‌شده با ضریب تعرفه داخلی محاسبه می‌شود.", []),
+        ("6", "برای هر پرداخت فقط یک بار وجه از حساب مشترک کسر می‌شود، حتی اگر تأییدیه درگاه پرداخت بیش از یک بار برسد.", []),
+        ("7", "مشترکان خاص تا پایان روز از تخفیف ویژه بهره‌مند می‌شوند.", ["مشترکان خاص", "پایان روز"]),
+        ("8", "تعرفه جدید از تاریخ اجرا در همه کانال‌های فروش، شامل اپلیکیشن، کد دستوری، وب‌سایت و نمایندگی، اعمال می‌شود.", []),
     ]
+    clauses, offset = [], 0
+    for no, text, ambiguous in texts:
+        clauses.append(Clause(no=no, text=text, start_offset=offset, end_offset=offset + len(text), ambiguous_terms=ambiguous))
+        offset += len(text) + 1
     dump("document", Document(id=DOC, title="بخشنامه بسته ۴۸ گیگ شش‌ماهه · نسخه ۳", sha256="9f3c…a71e", clauses=clauses, uploaded_at=T0 - timedelta(hours=11)))
 
     rules = [
