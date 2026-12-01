@@ -1,0 +1,189 @@
+"""rehearsal/extract.py against contracts/fixtures/document.json with a fake model."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from hypothesis import given
+from hypothesis import strategies as st
+
+from app import llm
+from app.llm import LLMError, LLMResult
+from app.rehearsal import extract
+from app.rehearsal.extract import ClauseProposal, extract_rules, numbers_in, split_clauses
+from app.schemas import Document, RuleStatus
+
+DOC = Document.model_validate_json((Path(__file__).resolve().parents[2] / "contracts/fixtures/document.json").read_text(encoding="utf-8"))
+
+
+def rule(**kw):
+    base = {
+        "rule_id": "R-BUNDLE-PRICE",
+        "description": "قیمت بسته ۴۸ گیگ شش‌ماهه",
+        "when": {"eq": ["item.sku", "DATA-48G-180D"]},
+        "assert": {"eq": ["item.price_irr", 1150000]},
+        "severity": "block",
+        "clause_no": "3",
+        "quote": "۱٬۱۵۰٬۰۰۰ ریال",
+        "confidence_bp": 9800,
+    }
+    return base | kw
+
+
+GOOD = {
+    "2": {"rules": [rule(rule_id="R-PRICE-BAND", clause_no="2", quote="در بازه کف و سقف مصوب",
+                         when=None, **{"assert": {"and": [
+                             {"gte": ["item.price_per_gb_irr", "band.floor_per_gb_irr"]},
+                             {"lte": ["item.price_per_gb_irr", "band.ceiling_per_gb_irr"]}]}})]},
+    "3": {"rules": [rule()]},
+    "5": {"rules": [rule(rule_id="R-DOMESTIC-RATE", clause_no="5", quote=None, when={"in": ["event.service_id", "registry.domestic"]},
+                         **{"assert": {"eq": ["charge.rate", "tariff.domestic_rate"]}})]},
+    "7": {"rules": [rule(rule_id="R-SPECIAL-DISCOUNT", clause_no="7", quote="تخفیف ویژه", severity="warn",
+                         when={"eq": ["subscriber.first_purchase", True]}, **{"assert": {"eq": ["item.kind", "special"]}})],
+          "ambiguous_terms": ["مشترکان خاص"]},
+}
+
+
+def fake(answers: dict[str, dict | Exception], cost: int | None = 100):
+    calls: list[tuple[str, list[dict]]] = []
+
+    def complete(task, messages, schema):
+        assert schema is ClauseProposal
+        calls.append((task, messages))
+        no = task.rsplit("/", 1)[1]
+        a = answers[no]
+        if isinstance(a, Exception):
+            raise a
+        return LLMResult(value=ClauseProposal.model_validate_json(json.dumps(a)), model="m", tokens_in=10, tokens_out=5,
+                         cost_irr=cost, latency_ms=1, calls=1, mode="json_schema")
+
+    complete.calls = calls
+    return complete
+
+
+def test_fixture_document_rules_with_sources():
+    res = extract_rules(DOC, complete=fake(GOOD))
+    by_id = {r.rule_id: r for r in res.rules}
+    assert set(by_id) == {"R-PRICE-BAND", "R-BUNDLE-PRICE", "R-DOMESTIC-RATE", "R-SPECIAL-DISCOUNT"}
+    assert all(r.source.document_id == DOC.id for r in res.rules)
+    assert by_id["R-BUNDLE-PRICE"].source.clause_no == "3"
+    assert by_id["R-DOMESTIC-RATE"].source.quote == DOC.clauses[2].text  # no quote → whole clause
+    assert by_id["R-BUNDLE-PRICE"].status == RuleStatus.draft
+    assert all(r.proposed_by == "model" and r.status != RuleStatus.approved for r in res.rules)
+    assert res.rejected == [] and res.tokens_in == 40 and res.cost_irr == 400
+
+
+def test_ambiguous_clause_becomes_unresolved():
+    res = extract_rules(DOC, complete=fake(GOOD))
+    special = next(r for r in res.rules if r.rule_id == "R-SPECIAL-DISCOUNT")
+    assert special.status == RuleStatus.unresolved
+    assert res.unresolved_clauses == ["7"]
+    c7 = next(c for c in res.clauses if c.no == "7")
+    assert "مشترکان خاص" in c7.ambiguous_terms and "پایان روز" in c7.ambiguous_terms
+
+
+def test_lexicon_catches_ambiguity_the_model_missed():
+    doc = DOC.model_copy(update={"clauses": [DOC.clauses[3].model_copy(update={"ambiguous_terms": []})]})
+    answers = {"7": GOOD["7"] | {"ambiguous_terms": []}}
+    res = extract_rules(doc, complete=fake(answers))
+    assert res.rules[0].status == RuleStatus.unresolved
+
+
+def test_model_terms_not_in_text_are_ignored():
+    answers = {"3": {"rules": [rule()], "ambiguous_terms": ["عبارتی که در بند نیست"]}}
+    doc = DOC.model_copy(update={"clauses": [DOC.clauses[1]]})
+    res = extract_rules(doc, complete=fake(answers))
+    assert res.rules[0].status == RuleStatus.draft and res.unresolved_clauses == []
+
+
+def _only3(r):
+    return DOC.model_copy(update={"clauses": [DOC.clauses[1]]}), {"3": {"rules": [r]}}
+
+
+def test_rule_citing_another_clause_is_rejected():
+    doc, ans = _only3(rule(clause_no="5"))
+    res = extract_rules(doc, complete=fake(ans))
+    assert res.rules == [] and res.rejected[0].reason == "wrong_clause"
+
+
+def test_rule_without_source_is_rejected():
+    doc, ans = _only3(rule(clause_no=" "))
+    res = extract_rules(doc, complete=fake(ans))
+    assert res.rejected[0].reason == "missing_source"
+
+
+def test_invented_quote_is_rejected():
+    doc, ans = _only3(rule(quote="قیمت بسته ۹۹ گیگ"))
+    assert extract_rules(doc, complete=fake(ans)).rejected[0].reason == "quote_not_in_clause"
+
+
+def test_invented_amount_is_rejected_but_toman_to_rial_is_fine():
+    doc, ans = _only3(rule(**{"assert": {"eq": ["item.price_irr", 1250000]}}))
+    assert extract_rules(doc, complete=fake(ans)).rejected[0].reason == "number_not_in_clause"
+    toman = DOC.clauses[1].model_copy(update={"text": "قیمت بسته ۴۸ گیگابایت شش‌ماهه ۱۱۵٬۰۰۰ تومان تعیین می‌شود."})
+    doc2 = DOC.model_copy(update={"clauses": [toman]})
+    res = extract_rules(doc2, complete=fake({"3": {"rules": [rule(quote=None)]}}))
+    assert len(res.rules) == 1
+
+
+def test_unknown_field_and_malformed_condition_are_rejected():
+    doc, ans = _only3(rule(**{"assert": {"eq": ["item.secret_discount", 1]}}))
+    assert extract_rules(doc, complete=fake(ans)).rejected[0].reason == "unknown_field"
+    doc, ans = _only3(rule(**{"assert": {"eq": ["item.price_irr"]}}))
+    assert extract_rules(doc, complete=fake(ans)).rejected[0].reason == "bad_condition"
+    doc, ans = _only3(rule(**{"assert": {"eq": ["item.price_irr", 1150000], "neq": ["item.days", 180]}}))
+    assert extract_rules(doc, complete=fake(ans)).rejected[0].reason == "bad_condition"
+
+
+def test_duplicate_rule_ids_are_made_unique():
+    doc, _ = _only3(rule())
+    res = extract_rules(doc, complete=fake({"3": {"rules": [rule(), rule(rule_id="bundle price")]}}))
+    assert [r.rule_id for r in res.rules] == ["R-BUNDLE-PRICE", "R-BUNDLE-PRICE-2"]
+
+
+def test_model_failure_on_one_clause_does_not_stop_the_rest():
+    res = extract_rules(DOC, complete=fake(GOOD | {"5": LLMError("timeout")}))
+    assert [r.reason for r in res.rejected] == ["llm_error"]
+    assert len(res.rules) == 3 and len(res.clauses) == 4
+
+
+def test_unknown_cost_is_none_not_zero():
+    assert extract_rules(DOC, complete=fake(GOOD, cost=None)).cost_irr is None
+
+
+def test_clause_is_sent_as_untrusted_data():
+    f = fake(GOOD)
+    extract_rules(DOC, complete=f)
+    task, messages = f.calls[1]
+    assert task == "extract:CIRC-1405-07/3"
+    assert "غیرقابل اعتماد" in messages[0]["content"]
+    assert "<clause>\n" + DOC.clauses[1].text + "\n</clause>" in messages[1]["content"]
+
+
+def test_default_completer_is_llm_module(monkeypatch):
+    seen = []
+    monkeypatch.setattr(llm, "complete_json_with_usage", lambda *a, **k: seen.append(a) or fake(GOOD)(*a))
+    extract_rules(DOC)
+    assert len(seen) == 4
+
+
+def test_split_clauses_persian_numbering():
+    text = "بند ۲: قیمت هر گیگ در بازه مصوب باشد.\nبند ۳: قیمت بسته ۱٬۱۵۰٬۰۰۰ ریال.\n7- مشترکان خاص تا پایان روز تخفیف دارند."
+    cs = split_clauses(text)
+    assert [c.no for c in cs] == ["2", "3", "7"]
+    for c in cs:
+        assert text[c.start_offset : c.end_offset] == c.text
+    assert cs[2].ambiguous_terms and not cs[0].ambiguous_terms
+    assert split_clauses("متن بدون شماره") [0].no == "1"
+    assert split_clauses("  ") == []
+
+
+@given(st.integers(min_value=0, max_value=10**12))
+def test_numbers_in_reads_persian_grouped_digits(n):
+    grouped = f"{n:,}".replace(",", "٬").translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹"))
+    assert n in numbers_in(f"مبلغ {grouped} ریال")
+
+
+def test_provisional_whitelist_until_ws1():
+    assert "item.price_irr" in extract.allowed_fields()
