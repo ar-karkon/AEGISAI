@@ -29,3 +29,6 @@
 | ۱۴۰۵-۰۹-۱۰ | WS2 | Claude Code | اسکریپت ارزیابی ایجنت با مدل واقعی (`api/scripts/eval_agent.py`)، seederهای دمو (`memory/demo_circular.py`، `memory/demo_seed.py`)، بررسی embedding در probe، `LLM_NO_THINK` |
 | ۱۴۰۵-۰۹-۱۰ | WS1 | Claude Code | پیش‌نویس بندهای ۴، ۶ و ۸ بخشنامه نمونه، نقل‌قول قواعد دمو، رفع اشکال اجرای worker، ترتیب seederهای دمو |
 | ۱۴۰۵-۰۹-۱۰ | WS1 | Claude Code | بازبینی و قفل قواعد، تست حلقه کامل روی API، اتصال router WS2، oracle اصلی در پایش، معیار کشف پیش از عرضه در بنچ |
+| ۱۴۰۵-۰۹-۱۰ | WS5 | Claude Code | اسکلت `web/` (Next.js 15، Tailwind v4، فونت محلی)، توکن‌های طراحی، نوع‌ها از OpenAPI، لایه `lib/api.ts` و polling job، Sidebar و Topbar، Dockerfile، صفحه‌های جای‌نگهدار |
+| ۱۴۰۵-۰۹-۱۰ | WS5 | Claude Code | صفحه پیش‌آزمون (`web/app/rehearsal`): اجرا و polling job، حکم متوقف/آماده، نمودار شکست به تفکیک قاعده، جدول شکست، مقایسه سه نسخه، گزارش آمادگی |
+| ۱۴۰۵-۰۹-۱۰ | WS5 | Claude Code | صفحه‌های پرونده حادثه، حافظه تست‌ها، پایش، بخشنامه و قواعد، پیشخوان، آزمایشگاه خطا، ردپا، ارزیابی، تنظیمات؛ هوک `useJob`؛ آزمون مرورگری مسیر دمو روی API واقعی |
