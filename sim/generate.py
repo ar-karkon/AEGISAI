@@ -408,8 +408,8 @@ class Sim:
         elif truth_irr is not None:
             delta_irr = ev["charged_irr"] - truth_irr
         elif truth_mb is not None and ev["charged_mb"] != truth_mb:
-            it = self.w.items[ev["sku"]]
-            delta_irr = (ev["charged_mb"] - truth_mb) * it.price_irr // it.data_mb
+            it = self.w.items[ev["sku"]]  # data valued at the bundle's approved price at that moment
+            delta_irr = (ev["charged_mb"] - truth_mb) * self.truth.list_price(it.sku, ev["occurred_at"], None) // it.data_mb
         if delta_irr or (truth_mb is not None and ev["charged_mb"] != truth_mb):
             self.affected.append({"ev": ev, "delta_irr": delta_irr})
 
@@ -471,7 +471,7 @@ class Sim:
             tc = t + timedelta(seconds=aux.randint(2, 40))
             cb = {"kind": "payment_callback", "subscriber_id": sub, "sku": sku, "channel": ch, "charged_irr": price,
                   "occurred_at": tc, "ingested_at": self._ingest(aux, tc, ch, "payment_callback"), "payment_id": pay}
-            self._emit(cb, truth_irr=truth)
+            self._emit(cb, truth_irr=price)  # a wrong price is counted once, on the sale; the callback just settles it
             if self.bill.duplicate_callback(t, aux.random()):
                 td = tc + timedelta(seconds=aux.randint(1, 90))
                 self._emit({**cb, "occurred_at": td, "ingested_at": self._ingest(aux, td, ch, "payment_callback")}, dup=True)
