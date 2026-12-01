@@ -1,10 +1,11 @@
 {$AEGIS_DOMAIN} {
 	encode gzip
-	# Basic Auth for the demo; hash with: caddy hash-password
-	# basic_auth {
-	#	{$DEMO_USER} {$DEMO_PASS_HASH}
-	# }
-	# the browser never holds the API key: Caddy adds it after Basic Auth
+	# Basic Auth for the demo, always on: Caddy adds the API key below, so this is the only gate.
+	# hash with: docker run --rm caddy:2 caddy hash-password --plaintext '<password>'
+	basic_auth {
+		{$DEMO_USER} {$DEMO_PASS_HASH}
+	}
+	# the browser never holds the API key: Caddy adds it only after Basic Auth passed
 	handle /api/* {
 		reverse_proxy api:8000 {
 			header_up X-API-Key {$AEGIS_API_KEY}

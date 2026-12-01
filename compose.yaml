@@ -58,7 +58,7 @@ services:
     environment:
       AEGIS_DOMAIN: ${AEGIS_DOMAIN:-localhost}
       DEMO_USER: ${DEMO_USER:-demo}
-      DEMO_PASS_HASH: ${DEMO_PASS_HASH:-}
+      DEMO_PASS_HASH: ${DEMO_PASS_HASH:?set DEMO_PASS_HASH in .env (caddy hash-password)}
       AEGIS_API_KEY: ${AEGIS_API_KEY:?set AEGIS_API_KEY in .env}
     depends_on: [api]
 

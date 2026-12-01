@@ -168,6 +168,21 @@ def test_stale_running_job_is_reclaimed(pg):
     assert worker.claim("w2")[3] == 2
 
 
+def test_stale_attempt_cannot_overwrite_reclaimed_job(pg):
+    jid = worker.enqueue_job("system.echo")
+    _, _, _, a1 = worker.claim("dead-worker")
+    with get_session() as s:
+        s.get(models.JobRow, jid).heartbeat_at = datetime.now(UTC) - worker.STALE_AFTER - timedelta(seconds=1)
+    _, _, _, a2 = worker.claim("w2")
+    # the first worker wakes up: its progress and outcome are ignored
+    worker.JobContext(jid, a1, "dead-worker").progress(9000)
+    assert worker._finish(jid, a1, "dead-worker", error="late failure") is False
+    job = worker.get_job(jid)
+    assert (job.state, job.worker, job.progress_bp, job.error) == (schemas.JobState.running, "w2", 0, None)
+    assert worker._finish(jid, a2, "w2", result_ref="ok") is True
+    assert worker.get_job(jid).state == schemas.JobState.done
+
+
 # ---------------------------------------------------------------- API
 
 def _client(monkeypatch, key: str = "k-test") -> TestClient:

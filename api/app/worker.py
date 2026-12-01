@@ -134,9 +134,14 @@ class JobContext:
     def progress(self, bp: int) -> None:
         bp = max(0, min(10000, int(bp)))
         with get_session() as s:
-            row = s.get(JobRow, self.job_id)
-            if row is not None and row.state == schemas.JobState.running.value:
+            row = s.get(JobRow, self.job_id, with_for_update=True)
+            if _owns(row, self.attempt, self.worker):
                 row.progress_bp, row.heartbeat_at = bp, datetime.now(UTC)
+
+
+def _owns(row: JobRow | None, attempt: int, worker: str) -> bool:
+    """True only for the claim this worker holds now: a stale attempt (reclaimed after its heartbeat died) loses it."""
+    return row is not None and row.state == schemas.JobState.running.value and row.attempts == attempt and row.worker == worker
 
 
 def claim(worker: str) -> tuple[str, str, dict[str, Any], int] | None:
@@ -162,12 +167,15 @@ def claim(worker: str) -> tuple[str, str, dict[str, Any], int] | None:
         return row.job_id, row.type, dict(row.payload), row.attempts
 
 
-def _finish(job_id: str, *, result_ref: str | None = None, error: str | None = None, retry: bool = False) -> None:
+def _finish(job_id: str, attempt: int, worker: str, *, result_ref: str | None = None, error: str | None = None,
+            retry: bool = False) -> bool:
+    """Record the outcome of one attempt. Returns False (and changes nothing) if the claim was lost meanwhile."""
     now = datetime.now(UTC)
     with get_session() as s:
         row = s.get(JobRow, job_id, with_for_update=True)
-        if row is None:
-            return
+        if not _owns(row, attempt, worker):
+            log.warning("job %s attempt %d by %s finished after losing its claim; outcome dropped", job_id, attempt, worker)
+            return False
         if error is None:
             row.state, row.progress_bp, row.result_ref, row.finished_at = schemas.JobState.done.value, 10000, result_ref, now
         elif retry and row.attempts < row.max_attempts:
@@ -178,6 +186,7 @@ def _finish(job_id: str, *, result_ref: str | None = None, error: str | None = N
         audit.write("system:worker", f"job.{row.state}", job_id,
                     {"type": row.type, "attempt": row.attempts, "worker": row.worker, "result_ref": result_ref,
                      "error": error and error[:500]}, session=s)
+    return True
 
 
 def run_one(worker: str) -> bool:
@@ -188,18 +197,18 @@ def run_one(worker: str) -> bool:
     job_id, job_type, payload, attempt = claimed
     handler = HANDLERS.get(job_type)
     if handler is None:
-        _finish(job_id, error=f"no handler for job type {job_type!r}")
+        _finish(job_id, attempt, worker, error=f"no handler for job type {job_type!r}")
         return True
     log.info("job %s (%s) attempt %d", job_id, job_type, attempt)
     try:
         ref = handler(payload, JobContext(job_id, attempt, worker))
     except JobFailed as e:
-        _finish(job_id, error=str(e) or "failed")
+        _finish(job_id, attempt, worker, error=str(e) or "failed")
     except Exception as e:  # noqa: BLE001 - any handler error is recorded on the job, never crashes the worker
         log.warning("job %s failed: %s", job_id, e)
-        _finish(job_id, error=f"{type(e).__name__}: {e}\n{traceback.format_exc(limit=5)}", retry=True)
+        _finish(job_id, attempt, worker, error=f"{type(e).__name__}: {e}\n{traceback.format_exc(limit=5)}", retry=True)
     else:
-        _finish(job_id, result_ref=ref)
+        _finish(job_id, attempt, worker, result_ref=ref)
     return True
 
 
