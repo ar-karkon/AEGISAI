@@ -26,3 +26,6 @@ pythonpath = [".", ".."]
 [tool.ruff]
 line-length = 140
 target-version = "py312"
+
+[tool.setuptools.packages.find]
+include = ["app*"]  # migrations/, scripts/, tests/ are not part of the package

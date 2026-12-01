@@ -9,9 +9,11 @@ from app.main import app
 FIX = Path(__file__).resolve().parents[2] / "contracts" / "fixtures"
 
 
-def test_health():
+def test_health_answers_without_db():
+    """Health never fails the request: it reports each service (db down here unless a test DB is configured)."""
     r = TestClient(app).get("/api/v1/health")
-    assert r.status_code == 200 and r.json()["ok"] is True
+    h = schemas.Health.model_validate(r.json())
+    assert r.status_code == 200 and {s.name for s in h.services} >= {"api", "db", "arvan_gateway"}
 
 
 def test_fixtures_match_contracts():

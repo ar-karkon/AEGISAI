@@ -75,4 +75,4 @@ def test_report_and_blind_privacy(tmp_path):
 
 def test_probe_does_not_post():
     probes = run.probe(TestClient(app))
-    assert probes["rehearsal (WS1)"] == 404 and probes["audit (WS3)"] == 501
+    assert probes["rehearsal (WS1)"] == 200 and probes["audit (WS3)"] != 501  # WS1 mounted POST /rehearsals; WS3 built /audit
