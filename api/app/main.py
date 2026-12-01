@@ -24,6 +24,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import OperationalError
 
 from . import __version__, audit, db, models, worker
+from .agent.api import router as ws2_router
 from .faults import router as faults_router
 from .immune.api import router as immune_router
 from .rehearsal.api import router as rehearsal_router
@@ -162,11 +163,8 @@ def get_ruleset(ruleset_id: str) -> RuleSet:
 
 
 # route -> (fixture name, owning workstream). Replace each with a real handler.
-_MOCK_GET = {
-    "/api/v1/documents/{doc_id}": ("document", "WS2"),
-    "/api/v1/incidents/{incident_id}": ("incident", "WS2"),
-    "/api/v1/incidents/{incident_id}/proposed-test": ("proposed_test", "WS2"),
-}
+# (WS2's /documents and /incidents routes now serve their fixtures themselves in mock mode)
+_MOCK_GET: dict[str, tuple[str, str]] = {}
 
 
 def _make(fixture: str, owner: str):
@@ -182,6 +180,7 @@ app.include_router(immune_router)  # WS4: /replay, /alerts, /complaint-clusters 
 app.include_router(faults_router)  # WS4: /faults (demo only, AEGIS_DEMO=1)
 app.include_router(rehearsal_router)  # WS1: /rehearsals, /rehearsals/{id}/report (mock mode handled inside)
 app.include_router(rules_router)  # WS1: rule review, /rulesets/{id}/approve
+app.include_router(ws2_router)  # WS2: documents, extraction, investigation, incidents, test proposal and approval
 
 for _path, (_fx, _owner) in _MOCK_GET.items():
     app.add_api_route(_path, _make(_fx, _owner), methods=["GET"], name=_fx)
