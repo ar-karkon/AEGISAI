@@ -1,7 +1,7 @@
 {$AEGIS_DOMAIN} {
 	encode gzip
 	# Basic Auth for the demo, always on: Caddy adds the API key below, so this is the only gate.
-	# hash with: docker run --rm caddy:2 caddy hash-password --plaintext '<password>'
+	# hash with: docker run --rm -it caddy:2 caddy hash-password   (prompts; see docs/DEPLOY.md step 6)
 	basic_auth {
 		{$DEMO_USER} {$DEMO_PASS_HASH}
 	}

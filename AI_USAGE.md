@@ -20,3 +20,4 @@
 | ۱۴۰۵-۰۹-۱۰ | WS1 | Claude Code | ارزیاب DSL و whitelist فیلدها، کلیدهای F1..F5، شبیه‌ساز فروش سه‌نسخه‌ای، oracle مستقل، تولید ۱۷۰۴ تست و رانر پیش‌آزمون، مسیرهای rehearsals، تست‌ها |
 | ۱۴۰۵-۰۹-۱۱ | WS3 | Claude Code | مدل داده (`models.py`) و مهاجرت اول Alembic، `db.py`، صف jobs و worker، ممیزی با زنجیره hash، احراز `X-API-Key`، health واقعی، تست‌ها روی Postgres، Postgres در CI |
 | ۱۴۰۵-۰۹-۱۰ | WS2 | Claude Code | تست درگاه آروان، کلاینت `llm.py`، استخراج قاعده (`rehearsal/extract.py`)، ایجنت تحقیق و ۱۱ ابزار (`agent/`)، حادثه به تست و ذخیره (`memory/`)، endpointهای WS2 و تست‌ها |
+| ۱۴۰۵-۰۹-۱۱ | WS3 | Claude Code | راهنمای استقرار آروان (`docs/DEPLOY.md`)، اسکریپت پشتیبان شبانه (`deploy/backup.sh`)، `PIP_INDEX_URL` در build، انتشار فقط پورت ۴۴۳ |
