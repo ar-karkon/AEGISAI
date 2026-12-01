@@ -3,12 +3,13 @@
 import { useRouter } from "next/navigation";
 import { ApiErrorBox } from "@/components/ui/api-status";
 import { Button } from "@/components/ui/button";
+import { JobStatus } from "@/components/ui/job-status";
 import { useJob } from "@/hooks/use-job";
 
 /** POST /alerts/{id}/investigate → job → open the incident it produced. */
 export function InvestigateButton({ alertId }: { alertId: string }) {
   const router = useRouter();
-  const { running, error, run } = useJob();
+  const { job, running, error, run } = useJob();
   return (
     <div className="flex flex-col items-end gap-2">
       <Button
@@ -20,6 +21,7 @@ export function InvestigateButton({ alertId }: { alertId: string }) {
       >
         {running ? "ایجنت در حال تحقیق…" : "شروع تحقیق ایجنت"}
       </Button>
+      <JobStatus job={job} running={running} />
       {error && <ApiErrorBox error={error} />}
     </div>
   );

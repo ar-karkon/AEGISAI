@@ -7,6 +7,7 @@ import { ApiErrorBox, Loading } from "@/components/ui/api-status";
 import { Badge, ProposalBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Empty, Section } from "@/components/ui/section";
+import { JobStatus } from "@/components/ui/job-status";
 import { useApi } from "@/hooks/use-api";
 import { useJob } from "@/hooks/use-job";
 import { ApiError, post, type Schema } from "@/lib/api";
@@ -114,6 +115,7 @@ function IncidentTest({ incidentId }: { incidentId: string }) {
         <Button onClick={propose} disabled={job.running || !confirmed} title={!confirmed ? "اول علت را در پرونده تأیید کنید" : undefined}>
           {job.running ? "در حال ساخت و اعتبارسنجی…" : proposed.data ? "ساخت دوباره تست" : "ساخت تست از حادثه"}
         </Button>
+        <JobStatus job={job.job} running={job.running} />
       </section>
       {job.error && <ApiErrorBox error={job.error} />}
       {incident.status === "error" && <ApiErrorBox error={incident.error} onRetry={incident.reload} />}

@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Empty, Section } from "@/components/ui/section";
 import { useApi } from "@/hooks/use-api";
+import { JobStatus } from "@/components/ui/job-status";
 import { useJob } from "@/hooks/use-job";
 import { ApiError, get, type Schema } from "@/lib/api";
 import { faDateTime, faDigits, faNum } from "@/lib/format";
@@ -118,6 +119,7 @@ export function CircularView({ id }: { id: string }) {
           </Button>
         </div>
       </section>
+      <JobStatus job={job.job} running={job.running} />
       {job.error && <ApiErrorBox error={job.error} />}
       {rsError && <ApiErrorBox error={rsError} />}
       {loaded?.ruleset.locked && (
