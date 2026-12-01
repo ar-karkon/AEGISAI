@@ -47,6 +47,8 @@ def create_rehearsal(req: RehearsalRequest) -> Job:
         service.check_faults(req.sut_version, req.faults)
     except service.RulesetNotFound as e:
         raise HTTPException(404, f"ruleset {e} not found") from e
+    except service.NothingApproved as e:
+        raise HTTPException(409, str(e)) from e
     except (DSLError, ValueError) as e:
         raise HTTPException(422, str(e)) from e
     rid = service.new_id()

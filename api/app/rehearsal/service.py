@@ -14,7 +14,8 @@ from collections.abc import Iterable
 
 from sim.faults import for_version
 
-from app.rules import load_ruleset
+from app.rules import DSLError, approved, load_ruleset
+from app.rules.loader import rule_problems
 from app.schemas import FaultFamily, Job, RehearsalReport, RuleSet, SutVersion, TestCase
 
 from .ruleset_demo import DEMO_RULESET_ID, demo_ruleset
@@ -26,21 +27,39 @@ class RulesetNotFound(LookupError):
     pass
 
 
+class NothingApproved(Exception):
+    """No approved rule: a rehearsal would run zero tests and could only claim a false «ready»."""
+
+
 def new_id() -> str:
     return f"RH-{uuid.uuid4().hex[:8]}"
 
 
 def resolve_ruleset(ruleset_id: str | None, inline: RuleSet | dict | None = None) -> RuleSet:
-    """Inline ruleset (validated against the field whitelist) > stored ruleset > demo ruleset from code."""
+    """Inline ruleset > WS2's store (extracted, reviewed rulesets) > rehearsal store > demo ruleset from code.
+
+    Only APPROVED rules run, so only they must pass the whitelist; drafts may still be under review.
+    """
     if inline is not None:
-        return load_ruleset(inline)
+        return _checked(load_ruleset(inline, strict=False))
     if ruleset_id:
-        stored = get_backend().get_ruleset(ruleset_id)
+        from app.memory.store import get_store  # WS2
+
+        stored = get_store().get_ruleset(ruleset_id) or get_backend().get_ruleset(ruleset_id)
         if stored is not None:
-            return load_ruleset(stored)
+            return _checked(load_ruleset(stored, strict=False))
         if ruleset_id == DEMO_RULESET_ID:
             return demo_ruleset()
     raise RulesetNotFound(ruleset_id or "")
+
+
+def _checked(rs: RuleSet) -> RuleSet:
+    if not approved(rs):
+        raise NothingApproved(f"{rs.id} has no approved rule; approve the rules first (POST /rulesets/{rs.id}/approve)")
+    for rule in approved(rs):
+        if problems := rule_problems(rule):
+            raise DSLError(f"rule {rule.rule_id}: {problems[0]}")
+    return rs
 
 
 def check_faults(sut_version: SutVersion | str, faults: Iterable[FaultFamily | str] | None) -> None:
