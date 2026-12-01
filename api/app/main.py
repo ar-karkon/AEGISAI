@@ -22,11 +22,12 @@ from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from . import __version__, audit, db, worker
+from . import __version__, audit, db, models, worker
 from .faults import router as faults_router
 from .immune.api import router as immune_router
 from .rehearsal.api import router as rehearsal_router
-from .schemas import AuditEvent, Health, Job, ServiceHealth
+from .rehearsal.ruleset_demo import DEMO_RULESET_ID, demo_ruleset
+from .schemas import AuditEvent, Health, Job, RuleSet, ServiceHealth
 from .settings import settings
 
 FIXTURES = Path(__file__).resolve().parents[2] / "contracts" / "fixtures"
@@ -134,10 +135,25 @@ def get_audit_verify() -> dict:
     return {"ok": r.ok, "entries": r.entries, "first_bad_seq": r.first_bad_seq, "reason": r.reason}
 
 
+# ---------------------------------------------------------------- rulesets (WS1 data, stored by WS3)
+
+@app.get("/api/v1/rulesets/{ruleset_id}", response_model=RuleSet)
+def get_ruleset(ruleset_id: str) -> RuleSet:
+    """From the database; WS1's demo ruleset (RS-07-DEMO) is served from code until a seeder stores it."""
+    if settings.mock:
+        return RuleSet.model_validate(_fixture("ruleset"))
+    with db.get_session() as s:
+        row = s.get(models.RuleSet, ruleset_id)
+        if row is not None:
+            return row.to_schema()
+    if ruleset_id == DEMO_RULESET_ID:
+        return demo_ruleset()
+    raise HTTPException(404, f"ruleset {ruleset_id} not found")
+
+
 # route -> (fixture name, owning workstream). Replace each with a real handler.
 _MOCK_GET = {
     "/api/v1/documents/{doc_id}": ("document", "WS2"),
-    "/api/v1/rulesets/{ruleset_id}": ("ruleset", "WS1"),
     "/api/v1/incidents/{incident_id}": ("incident", "WS2"),
     "/api/v1/incidents/{incident_id}/proposed-test": ("proposed_test", "WS2"),
 }

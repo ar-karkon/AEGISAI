@@ -108,6 +108,19 @@ class RuleSet(Base):
 
     rules: Mapped[list[Rule]] = relationship(back_populates="ruleset", order_by="Rule.id", cascade="all, delete-orphan")
 
+    def to_schema(self) -> schemas.RuleSet:
+        return schemas.RuleSet(id=self.id, document_id=self.document_id, version=self.version,
+                               rules=[r.to_schema() for r in self.rules], locked=self.locked, locked_by=self.locked_by,
+                               locked_at=self.locked_at)
+
+    @classmethod
+    def from_schema(cls, rs: schemas.RuleSet) -> RuleSet:
+        """The document row (documents.id = rs.document_id) must already exist."""
+        row = cls(id=rs.id, document_id=rs.document_id, version=rs.version, locked=rs.locked, locked_by=rs.locked_by,
+                  locked_at=rs.locked_at)
+        row.rules = [Rule.from_schema(rs.id, r) for r in rs.rules]
+        return row
+
 
 class Rule(Base):
     """One rule of a ruleset. `when_`/`assert_` hold schemas.Cond JSON (by alias: "and", "in", ...)."""
