@@ -2,7 +2,7 @@
 
 The model only proposes. Code decides what survives:
 - a rule must cite the clause it came from (clause_no == the clause sent; quote, if any, is in it);
-- conditions must be well-formed DSL over whitelisted fields (WS1 `app.rules.fields` when present);
+- conditions must be well-formed DSL over WS1's whitelisted fields (app/rules/fields.py);
 - every number >= 100 in a rule must appear in the clause text (as written, or ×10 for toman→rial),
   so the model cannot invent an amount;
 - ambiguous wording (from the document splitter, from the model, or from a fixed lexicon) makes the
@@ -21,32 +21,15 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from .. import llm
+from ..rules.dsl import is_ref
+from ..rules.fields import FIELDS
 from ..schemas import Clause, Cond, Document, Rule, RuleStatus, Severity, SourceRef
 
 # ---------------------------------------------------------------- field whitelist
 
-# Provisional list (fields used by contracts/fixtures/ruleset.json and schemas.Event/CatalogItem).
-# Replaced by WS1's app.rules.fields.ALLOWED_FIELDS as soon as that module exists.
-PROVISIONAL_FIELDS: frozenset[str] = frozenset(
-    {
-        "item.sku", "item.kind", "item.operator", "item.price_irr", "item.price_per_gb_irr",
-        "item.data_mb", "item.days", "item.channel",
-        "band.floor_per_gb_irr", "band.ceiling_per_gb_irr",
-        "event.kind", "event.service_id", "event.channel", "event.volume_mb", "event.charged_irr", "event.charged_mb",
-        "service.id", "service.domestic", "registry.domestic",
-        "charge.rate", "tariff.domestic_rate",
-        "subscriber.first_purchase", "payment.id",
-    }
-)
-
-
 def allowed_fields() -> frozenset[str]:
-    try:
-        from ..rules import fields  # type: ignore[attr-defined]
-
-        return frozenset(fields.ALLOWED_FIELDS)
-    except (ImportError, AttributeError):
-        return PROVISIONAL_FIELDS
+    """WS1's whitelist (app/rules/fields.py)."""
+    return frozenset(FIELDS)
 
 
 # ---------------------------------------------------------------- ambiguity lexicon
@@ -60,7 +43,6 @@ AMBIGUOUS_LEXICON: tuple[str, ...] = (
 # ---------------------------------------------------------------- normalisation helpers
 
 _FA_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
-_FIELD_REF = re.compile(r"^[a-z_]+\.[a-z_]+$")
 _SEPARATORS = re.compile(r"(?<=\d)[٬,،'’ ](?=\d{3})")
 
 
@@ -179,8 +161,9 @@ def cond_errors(c: Cond, fields_ok: frozenset[str], path: str = "$") -> list[str
         if len(val) != 2:
             errs.append(f"{path}.{key.rstrip('_')}: 2 operands expected, got {len(val)}")
         for op in val:
-            if isinstance(op, str) and _FIELD_REF.match(op) and op not in fields_ok:
-                errs.append(f"unknown_field:{op}")
+            for o in op if isinstance(op, list) else [op]:
+                if is_ref(o) and o not in fields_ok:
+                    errs.append(f"unknown_field:{o}")
     elif key in ("and_", "or_"):
         if not val:
             errs.append(f"{path}.{key.rstrip('_')}: empty")

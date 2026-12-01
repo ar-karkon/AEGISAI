@@ -96,13 +96,19 @@ class _MemoryAudit:
 memory_audit = _MemoryAudit()
 
 
-def _default_sink() -> AuditSink:
-    try:  # WS3 owns app/audit.py; use it as soon as it lands
-        from . import audit  # type: ignore[attr-defined]
+def _db_audit(**kw: Any) -> Any:
+    """WS3's hash-chained audit table; falls back to memory when there is no database (dev, tests)."""
+    try:
+        from . import audit
 
-        return audit.write
-    except (ImportError, AttributeError):
-        return memory_audit
+        return audit.write(**kw)
+    except Exception as e:  # noqa: BLE001 - no DB must not lose the record
+        log.warning("audit.write unavailable (%s); keeping llm.call in memory", type(e).__name__)
+        return memory_audit(**kw)
+
+
+def _default_sink() -> AuditSink:
+    return _db_audit
 
 
 # ---------------------------------------------------------------- client

@@ -40,7 +40,7 @@ GOOD = {
     "5": {"rules": [rule(rule_id="R-DOMESTIC-RATE", clause_no="5", quote=None, when={"in": ["event.service_id", "registry.domestic"]},
                          **{"assert": {"eq": ["charge.rate", "tariff.domestic_rate"]}})]},
     "7": {"rules": [rule(rule_id="R-SPECIAL-DISCOUNT", clause_no="7", quote="تخفیف ویژه", severity="warn",
-                         when={"eq": ["subscriber.first_purchase", True]}, **{"assert": {"eq": ["item.kind", "special"]}})],
+                         when={"eq": ["event.first_purchase", True]}, **{"assert": {"eq": ["item.kind", "special"]}})],
           "ambiguous_terms": ["مشترکان خاص"]},
 }
 
@@ -185,5 +185,7 @@ def test_numbers_in_reads_persian_grouped_digits(n):
     assert n in numbers_in(f"مبلغ {grouped} ریال")
 
 
-def test_provisional_whitelist_until_ws1():
-    assert "item.price_irr" in extract.allowed_fields()
+def test_whitelist_is_ws1_fields():
+    from app.rules.fields import FIELDS
+
+    assert extract.allowed_fields() == frozenset(FIELDS)
