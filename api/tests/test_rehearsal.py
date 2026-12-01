@@ -141,3 +141,18 @@ def test_route_errors(client):
     assert client.get("/api/v1/rehearsals/RH-nope/report").status_code == 404
     assert client.post("/api/v1/rehearsals", json={"ruleset_id": "RS-404"}).status_code == 404
     assert client.post("/api/v1/rehearsals", json={"sut_version": "fixed", "faults": ["F1"]}).status_code == 422
+
+
+def test_mounted_on_the_real_app():
+    from app.main import app
+    c = TestClient(app)
+    job = c.post("/api/v1/rehearsals", json={"sut_version": "buggy", "faults": ["F1"]}).json()
+    assert c.get(f"/api/v1/rehearsals/{job['result_ref']}/report").json()["readiness"] == "blocked"
+
+
+def test_mock_mode_serves_fixture_for_unknown_id(client, monkeypatch):
+    from dataclasses import replace
+
+    from app.rehearsal import api as rehearsal_api
+    monkeypatch.setattr(rehearsal_api, "settings", replace(rehearsal_api.settings, mock=True))
+    assert client.get("/api/v1/rehearsals/RH-9131/report").json()["rehearsal_id"] == "RH-9131"

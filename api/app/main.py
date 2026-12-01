@@ -17,6 +17,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from . import __version__
 from .faults import router as faults_router
 from .immune.api import router as immune_router
+from .rehearsal.api import router as rehearsal_router
 from .schemas import Health, ServiceHealth
 from .settings import settings
 
@@ -47,7 +48,6 @@ def health() -> Health:
 _MOCK_GET = {
     "/api/v1/documents/{doc_id}": ("document", "WS2"),
     "/api/v1/rulesets/{ruleset_id}": ("ruleset", "WS1"),
-    "/api/v1/rehearsals/{rehearsal_id}/report": ("rehearsal_report_buggy", "WS1"),
     "/api/v1/incidents/{incident_id}": ("incident", "WS2"),
     "/api/v1/incidents/{incident_id}/proposed-test": ("proposed_test", "WS2"),
     "/api/v1/audit": ("audit", "WS3"),
@@ -66,6 +66,7 @@ def _make(fixture: str, owner: str):
 
 app.include_router(immune_router)  # WS4: /replay, /alerts, /complaint-clusters (mock mode handled inside)
 app.include_router(faults_router)  # WS4: /faults (demo only, AEGIS_DEMO=1)
+app.include_router(rehearsal_router)  # WS1: /rehearsals, /rehearsals/{id}/report (mock mode handled inside)
 
 for _path, (_fx, _owner) in _MOCK_GET.items():
     app.add_api_route(_path, _make(_fx, _owner), methods=["GET"], name=_fx)
