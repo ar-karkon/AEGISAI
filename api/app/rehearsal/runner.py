@@ -162,6 +162,13 @@ def run_tests(tests: Iterable[TestCase], sut_version: SutVersion | str, *, fault
 
 def run_rehearsal(ruleset: RuleSet, sut_version: SutVersion | str, *, faults: Iterable[FaultFamily | str] | None = None,
                   memory_tests: Iterable[TestCase] = (), seed: int = 42, rehearsal_id: str | None = None) -> RehearsalReport:
+    return rehearse(ruleset, sut_version, faults=faults, memory_tests=memory_tests, seed=seed, rehearsal_id=rehearsal_id)[0]
+
+
+def rehearse(ruleset: RuleSet, sut_version: SutVersion | str, *, faults: Iterable[FaultFamily | str] | None = None,
+             memory_tests: Iterable[TestCase] = (), seed: int = 42,
+             rehearsal_id: str | None = None) -> tuple[RehearsalReport, list[TestResult]]:
+    """Generate, run and report; also returns every TestResult (stored in `test_runs`)."""
     started = time.perf_counter()
     tests, uncovered = generate_tests(ruleset, seed)
     memory = list(memory_tests)
@@ -179,7 +186,7 @@ def run_rehearsal(ruleset: RuleSet, sut_version: SutVersion | str, *, faults: It
         return t.origin == "incident" or severity.get(t.origin_ref) == Severity.block
 
     delta = [abs(r.delta_irr) for r in bad if r.delta_irr is not None and by_id[r.test_id].kind == "positive"]
-    return RehearsalReport(
+    report = RehearsalReport(
         rehearsal_id=rehearsal_id or f"RH-{uuid.uuid4().hex[:8]}",
         ruleset_id=ruleset.id,
         sut_version=SutVersion(sut_version),
@@ -192,3 +199,4 @@ def run_rehearsal(ruleset: RuleSet, sut_version: SutVersion | str, *, faults: It
         memory_tests_run=len(memory),
         duration_ms=round((time.perf_counter() - started) * 1000),
     )
+    return report, results
