@@ -25,3 +25,4 @@
 | ۱۴۰۵-۰۹-۱۱ | WS3 | Claude Code | ثبت مسیر واقعی `GET /rulesets/{id}` (دیتابیس + قاعده‌نامه دمو WS1)، `RuleSet.to_schema/from_schema`، تست مسیرهای WS1 |
 | ۱۴۰۵-۰۹-۱۱ | WS3 | Claude Code | بررسی ثبت مسیرهای WS4، رفع `make api-mock`/`worker`/`demo` محلی (PYTHONPATH برای `sim`)، `AEGIS_DEMO` در `.env.example`، تست احراز همه مسیرها |
 | ۱۴۰۵-۰۹-۱۰ | WS2 | Claude Code | انتقال استخراج، تحقیق و ساخت تست به صف worker (`agent/jobs.py`، `memory/jobs.py`، `agent/service.py`) و تست‌های مسیر صف |
+| ۱۴۰۵-۰۹-۱۰ | WS1 | Claude Code | اتصال پیش‌آزمون به دیتابیس و صف WS3، seeder دمو، اجرای تست‌های حافظه، EventOracle برای پایش، تست‌ها |
