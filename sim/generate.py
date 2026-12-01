@@ -205,6 +205,7 @@ class World:
     f5_campaign: str
     f5_channel: str
     band: dict
+    f2_service: str = "DS-MSG-NEW"  # the domestic service the F2 fault drops from the operator registry
 
 
 def _read_csv(name: str) -> list[dict]:
@@ -323,15 +324,16 @@ class Billing:
         return price
 
     def registered_at(self, service_id: str) -> datetime | None:
-        if self.fault == "F2" and service_id == "DS-MSG-NEW":
+        """Operator registry state at the end of the window (what an investigator can look up)."""
+        if self.fault == "F2" and service_id == self.w.f2_service:
             return None
         return self.w.services[service_id]["registered_at"]
 
     def charged_mb(self, volume_mb: int, service_id: str | None, at: datetime) -> int:
         if service_id is None:
             return volume_mb
-        reg = self.registered_at(service_id)
-        if reg is None or reg > at:
+        dropped = self.fault == "F2" and service_id == self.w.f2_service and at >= self.w.fault_at["F2"]
+        if dropped or self.w.services[service_id]["registered_at"] > at:
             return volume_mb
         num, den = (int(x) for x in self.w.services[service_id]["rate_ratio"].split("/"))
         return -(-volume_mb * num // den)  # ceil
@@ -662,7 +664,7 @@ def ground_truth(world: World, sim: Sim, scenario_id: str) -> dict:
         rec.update({"fault_start": None, "affected_events": 0, "impact_irr": 0})
         return rec
     key, cause_fa, where = CAUSE[fam]
-    target = {"F1": {"sku": world.f1_sku}, "F2": {"service_id": "DS-MSG-NEW"}, "F3": {"campaign_ids": world.f3_campaigns},
+    target = {"F1": {"sku": world.f1_sku}, "F2": {"service_id": world.f2_service}, "F3": {"campaign_ids": world.f3_campaigns},
               "F4": {"event_kind": "payment_callback"}, "F5": {"campaign_id": world.f5_campaign, "channel": world.f5_channel}}[fam]
     aff = sim.affected
     rec.update({
@@ -677,9 +679,25 @@ def ground_truth(world: World, sim: Sim, scenario_id: str) -> dict:
     return rec
 
 
-def generate_scenario(seed: int, fault: str | None, out_dir: Path, templates: dict[str, list[str]]) -> tuple[dict, list[dict]]:
+OVERRIDABLE = {"f2_service", "f5_channel"}  # targets a person may choose in the fault panel
+
+
+def apply_overrides(world: World, overrides: dict[str, str] | None) -> None:
+    for key, value in (overrides or {}).items():
+        if key not in OVERRIDABLE:
+            raise ValueError(f"cannot override {key}; allowed: {sorted(OVERRIDABLE)}")
+        if key == "f2_service" and value not in world.services:
+            raise ValueError(f"unknown domestic service {value}; known: {sorted(world.services)}")
+        if key == "f5_channel" and value not in CHANNEL_FA:
+            raise ValueError(f"unknown channel {value}; known: {sorted(CHANNEL_FA)}")
+        setattr(world, key, value)
+
+
+def generate_scenario(seed: int, fault: str | None, out_dir: Path, templates: dict[str, list[str]],
+                      overrides: dict[str, str] | None = None) -> tuple[dict, list[dict]]:
     """Write one scenario dir. Returns (ground truth record without scenario_id, ticket labels)."""
     world = build_world(seed)
+    apply_overrides(world, overrides)
     sim = Sim(world, fault)
     sim.run()
     out_dir.mkdir(parents=True, exist_ok=True)

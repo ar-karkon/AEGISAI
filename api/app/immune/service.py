@@ -16,8 +16,9 @@ from .ingest import load_feed
 from .reference import load_reference
 
 DATA_ROOT = Path(os.environ.get("AEGIS_DATA_DIR", Path(__file__).resolve().parents[3] / "data"))
-# demo/<name> and bench/<name> are made by `make seed`; blind/<name> is the WS4 owner's hidden set
-_DATASET = re.compile(r"^(demo|bench|blind)/[A-Za-z0-9_-]{1,64}$")
+# demo/<name>, bench/<name>: `make seed`; faults/<id>: the fault panel (app/faults.py);
+# blind/<name>: the WS4 owner's hidden set
+_DATASET = re.compile(r"^(demo|bench|faults|blind)/[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
 
 _LOCK = threading.Lock()
 _STATE: dict[str, ReplayResult | str | None] = {"dataset": None, "result": None}
@@ -25,7 +26,7 @@ _STATE: dict[str, ReplayResult | str | None] = {"dataset": None, "result": None}
 
 def resolve_dataset(name: str) -> Path:
     if not _DATASET.fullmatch(name):
-        raise ValueError("dataset must look like demo/F2, bench/S07 or blind/<name>")
+        raise ValueError("dataset must look like demo/F2, bench/S07, faults/FX-001 or blind/<name>")
     base = DATA_ROOT / ("blind" if name.startswith("blind/") else "generated")
     path = (base / name.removeprefix("blind/")) if name.startswith("blind/") else base / name
     if not (path / "events.jsonl").exists():
@@ -33,17 +34,23 @@ def resolve_dataset(name: str) -> Path:
     return path
 
 
-def replay(dataset: str, until: datetime | None = None, params: Params | None = None) -> tuple[ReplayResult, int, int]:
-    """Returns (result, duplicates dropped, rejected records)."""
+def replay(dataset: str, until: datetime | None = None, params: Params | None = None,
+           store: bool = True) -> tuple[ReplayResult, int, int]:
+    """Returns (result, duplicates dropped, rejected records). store=False leaves the served state alone."""
     path = resolve_dataset(dataset)
     feed = load_feed(path)
     embed, name = pick_embedder()
     det = Detector(load_reference(path), ComplaintWatcher(embed, name), params)
     clock = det.run(feed, until)
     result = det.result(clock)
-    with _LOCK:
-        _STATE["dataset"], _STATE["result"] = dataset, result
+    if store:
+        with _LOCK:
+            _STATE["dataset"], _STATE["result"] = dataset, result
     return result, feed.duplicates_dropped, len(feed.rejected)
+
+
+def current_dataset() -> str | None:
+    return _STATE["dataset"]  # type: ignore[return-value]
 
 
 def current() -> ReplayResult | None:
