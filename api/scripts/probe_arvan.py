@@ -4,6 +4,8 @@ Checks three capabilities of MODEL_MAIN (or --model) that the design depends on:
   A. response_format = json_schema  (structured output)
   B. native tool calling            (tools=[...])
   C. one Persian rule from a sample clause, validated with Pydantic
+  D. BGE-M3 embeddings (dimension; a paraphrase must be closer than an unrelated sentence)
+If A/C show `has<think>`, set LLM_NO_THINK=1 in .env and run again to compare latency and tokens.
 
 Prints one line per check: ok, latency, tokens, and a short reason. It never prints the
 API key and never dumps raw model output (only lengths, flags and a validated rule id),
@@ -192,6 +194,26 @@ def probe_persian_rule(client, model: str) -> Result:
     return Result("C persian_rule", persian and correct, ms, tin, tout, note)
 
 
+def probe_embed(client, model: str) -> Result:
+    texts = ["ترافیک پیام‌رسان داخلی از حجم بین‌الملل کم شد", "ترافیک پیامرسان داخلی با تعرفه خارجی حساب شد", "قیمت بسته ارزان است"]
+    t0 = time.perf_counter()
+    try:
+        resp = client.embeddings.create(model=model, input=texts)
+    except Exception as e:  # noqa: BLE001
+        return Result("D embed", False, int((time.perf_counter() - t0) * 1000), note=_err(e))
+    ms = int((time.perf_counter() - t0) * 1000)
+    vecs = [d.embedding for d in sorted(resp.data, key=lambda d: d.index)]
+    u = getattr(resp, "usage", None)
+    tin = getattr(u, "prompt_tokens", 0) or getattr(u, "total_tokens", 0) or 0
+
+    def cos(a, b):
+        return sum(x * y for x, y in zip(a, b, strict=True)) / ((sum(x * x for x in a) ** 0.5) * (sum(y * y for y in b) ** 0.5))
+
+    same, other = cos(vecs[0], vecs[1]), cos(vecs[0], vecs[2])
+    ok = len(vecs) == 3 and same > other
+    return Result("D embed", ok, ms, tin, 0, f"dim={len(vecs[0])} sim_paraphrase={same:.3f} sim_unrelated={other:.3f}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--model", default=None, help="default: MODEL_MAIN")
@@ -211,7 +233,8 @@ def main() -> int:
         return 2
 
     print(f"model={model}  gateway={'set' if settings.arvan_base_url else 'missing'}")
-    results = [probe_json_schema(client, model), probe_tools(client, model), probe_persian_rule(client, model)]
+    results = [probe_json_schema(client, model), probe_tools(client, model), probe_persian_rule(client, model),
+               probe_embed(client, settings.model_embed)]
     print(f"{'check':<16} {'ok':<5} {'ms':>6} {'in':>6} {'out':>6}  note")
     for r in results:
         print(f"{r.name:<16} {r.ok!s:<5} {r.latency_ms:>6} {r.tokens_in:>6} {r.tokens_out:>6}  {r.note}")

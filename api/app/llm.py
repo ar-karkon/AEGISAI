@@ -20,6 +20,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import os
 import re
 import time
 from collections import deque
@@ -182,6 +183,21 @@ def _rejects_json_schema(e: Exception) -> bool:
     return s in (400, 404, 415, 422, 501) and any(k in text for k in ("response_format", "json_schema", "schema", "guided"))
 
 
+def no_think() -> bool:
+    """LLM_NO_THINK=1: ask Qwen3 to skip its <think> block (its documented "/no_think" switch). Decided by the
+    gateway probe (scripts/probe_arvan.py); off by default. Other models ignore the marker."""
+    return os.environ.get("LLM_NO_THINK", "0") == "1"
+
+
+def _with_no_think(messages: list[dict]) -> list[dict]:
+    msgs = [dict(m) for m in messages]
+    for m in reversed(msgs):
+        if m.get("role") == "user":
+            m["content"] = f"{m['content']}\n/no_think"
+            break
+    return msgs
+
+
 _THINK = re.compile(r"<think>.*?</think>", re.DOTALL)
 _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$")
 
@@ -264,6 +280,8 @@ class LLM:
         return settings.model_main if role == "main" else settings.model_compare
 
     def _chat(self, model: str, messages: list[dict], usage: _Usage, response_format: dict | None) -> str:
+        if no_think():
+            messages = _with_no_think(messages)
         kwargs: dict[str, Any] = {"model": model, "messages": messages, "temperature": 0}
         if response_format is not None:
             kwargs["response_format"] = response_format
