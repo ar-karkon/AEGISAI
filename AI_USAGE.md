@@ -28,3 +28,4 @@
 | ۱۴۰۵-۰۹-۱۰ | WS1 | Claude Code | اتصال پیش‌آزمون به دیتابیس و صف WS3، seeder دمو، اجرای تست‌های حافظه، EventOracle برای پایش، تست‌ها |
 | ۱۴۰۵-۰۹-۱۰ | WS2 | Claude Code | اسکریپت ارزیابی ایجنت با مدل واقعی (`api/scripts/eval_agent.py`)، seederهای دمو (`memory/demo_circular.py`، `memory/demo_seed.py`)، بررسی embedding در probe، `LLM_NO_THINK` |
 | ۱۴۰۵-۰۹-۱۰ | WS1 | Claude Code | پیش‌نویس بندهای ۴، ۶ و ۸ بخشنامه نمونه، نقل‌قول قواعد دمو، رفع اشکال اجرای worker، ترتیب seederهای دمو |
+| ۱۴۰۵-۰۹-۱۰ | WS1 | Claude Code | بازبینی و قفل قواعد، تست حلقه کامل روی API، اتصال router WS2، oracle اصلی در پایش، معیار کشف پیش از عرضه در بنچ |
