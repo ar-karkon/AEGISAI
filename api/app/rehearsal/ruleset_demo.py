@@ -3,6 +3,11 @@
 The first two rules match contracts/fixtures/ruleset.json. The others turn the remaining fault
 families into rules a rehearsal can test. Every rule cites a clause of the sample circular
 (contracts/fixtures/document.json) and quotes it exactly (test: tests/test_rehearsal.py).
+
+R-DOMESTIC-RATE follows clause 5 to the letter: «سرویس‌های داخلی **ثبت‌شده**» — services in the operator's
+registry. A new service the operator never registered falls outside it, so F2 passes the rehearsal and is
+found after launch (docs/PLAN.md: F2 → «پایش پس از عرضه»); the incident then adds the general test
+«every ELIGIBLE service gets the preferential rate» to memory, which stops the next campaign.
 """
 
 from __future__ import annotations
@@ -38,7 +43,7 @@ def demo_ruleset() -> RuleSet:
               {"eq": ["item.price_irr", 1150000]}),
         _rule("R-RENEWAL-PRICE", "تمدید به قیمت فهرست، بدون تخفیف خرید اول", "4", {"eq": ["event.kind", "renewal"]},
               {"eq": ["charge.amount_irr", "tariff.price_irr"]}),
-        _rule("R-DOMESTIC-RATE", "ترافیک سرویس داخلی مشمول با ضریب ترجیحی", "5", {"in": ["event.service_id", "registry.domestic"]},
+        _rule("R-DOMESTIC-RATE", "ترافیک سرویس داخلی ثبت‌شده با ضریب ترجیحی", "5", {"in": ["event.service_id", "registry.registered"]},
               {"eq": ["charge.rate", "tariff.domestic_rate"]}),
         _rule("R-PAYMENT-ONCE", "هر پرداخت فقط یک بار کسر شود", "6", {"eq": ["event.kind", "payment_callback"]},
               {"eq": ["charge.debits", 1]}),

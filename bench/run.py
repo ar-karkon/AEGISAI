@@ -64,7 +64,8 @@ class Row:
     alerts_total: int = 0
     false_alarms: int = 0
     detected_monitor: bool | None = None
-    detected_rehearsal: bool | None = None  # None = not measured
+    detected_rehearsal: bool | None = None  # buggy build «blocked» before launch; None = not measured
+    rehearsal_status: int = 0  # HTTP status of POST /rehearsals (0 = not called)
     time_to_detect_s: float | None = None
     time_from_first_effect_s: float | None = None
     impact_irr_truth: int | None = None
@@ -79,9 +80,32 @@ def _dt(s: str | None) -> datetime | None:
     return datetime.fromisoformat(s) if s else None
 
 
+REHEARSAL_RULESET = "RS-07-DEMO"  # WS1's approved demo ruleset (make demo stores it)
+
+
+def rehearse(client, row: Row, family: str | None) -> None:
+    """Pre-launch rehearsal of the build this scenario runs: buggy with the scenario's fault, or normal when clean.
+
+    The family only CONFIGURES the simulated system under test (which build is about to launch); the rehearsal
+    itself never sees it. Blind faults have no switch in the simulator, so they are not measured here.
+    detected_rehearsal = the build is «blocked»; on a clean scenario True is a false block.
+    """
+    body = {"ruleset_id": REHEARSAL_RULESET, "sut_version": "buggy" if family else "normal", "faults": [family] if family else None}
+    r = client.post("/api/v1/rehearsals", json=body)
+    row.rehearsal_status = r.status_code
+    if r.status_code not in (200, 201):
+        return
+    rid = r.json().get("result_ref")
+    rep = client.get(f"/api/v1/rehearsals/{rid}/report") if rid else None
+    if rep is not None and rep.status_code == 200:
+        row.detected_rehearsal = rep.json()["readiness"] == "blocked"
+
+
 def run_scenario(client, set_name: str, dataset: str, truth: dict) -> Row:
     row = Row(set=set_name, scenario_id=dataset, seed=truth.get("seed"), family=truth.get("family"),
               expected_where=truth.get("expected_where"))
+    if set_name == "bench":
+        rehearse(client, row, row.family)
     r = client.post("/api/v1/replay", json={"dataset": dataset})
     row.replay_status = r.status_code
     if r.status_code != 200:
@@ -173,9 +197,20 @@ def aggregate(rows: list[Row], probes: dict[str, int]) -> list[Metric]:
 
     pre = [r for r in faulty if r.family in ("F1", "F4")]
     st = probes.get("rehearsal (WS1)", -1)
-    m.append(Metric("کشف پیش از عرضه", "سهم سناریوهای F1 و F4 که نسخه buggy «متوقف» می‌شود", "۱۰۰٪",
-                    "—" if not built(st) else "پیاده‌سازی سنجش در bench باقی است", "اندازه‌گیری نشد",
-                    f"{len(pre)} سناریو؛ POST /rehearsals → {st}"))
+    measured = [r for r in pre if r.detected_rehearsal is not None]
+    if measured and built(st):
+        k = sum(1 for r in measured if r.detected_rehearsal)
+        others = {f: [r for r in faulty if r.family == f and r.detected_rehearsal is not None] for f in ("F2", "F3", "F5")}
+        also = "، ".join(f"{f}: {_pct(sum(1 for r in rs if r.detected_rehearsal), len(rs))}" for f, rs in others.items() if rs)
+        clean_runs = [r for r in clean if r.detected_rehearsal is not None]
+        false_blocks = sum(1 for r in clean_runs if r.detected_rehearsal)
+        note = f"{len(measured)} سناریو (پیش‌آزمون به seed وابسته نیست)؛ متوقف در خانواده‌های دیگر: {also or '—'}؛ " \
+               f"توقف اشتباه روی normal: {false_blocks} از {len(clean_runs)}"
+        m.append(Metric("کشف پیش از عرضه", "سهم سناریوهای F1 و F4 که نسخه buggy «متوقف» می‌شود", "۱۰۰٪",
+                        _pct(k, len(measured)), "برآورده" if k == len(measured) == len(pre) else "زیر هدف", note))
+    else:
+        m.append(Metric("کشف پیش از عرضه", "سهم سناریوهای F1 و F4 که نسخه buggy «متوقف» می‌شود", "۱۰۰٪",
+                        "—", "اندازه‌گیری نشد", f"{len(pre)} سناریو؛ POST /rehearsals → {st}"))
 
     alarms = sum(r.false_alarms for r in bench)
     days = len(clean) * WINDOW_DAYS

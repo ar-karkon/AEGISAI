@@ -76,3 +76,22 @@ def test_report_and_blind_privacy(tmp_path):
 def test_probe_does_not_post():
     probes = run.probe(TestClient(app))
     assert probes["rehearsal (WS1)"] == 200 and probes["audit (WS3)"] != 501  # WS1 mounted POST /rehearsals; WS3 built /audit
+
+
+def test_pre_launch_metric_from_rehearsals():
+    rows = [run.Row("bench", f"S{i}", 42 + i, fam, "rehearsal", detected_rehearsal=hit)
+            for i, (fam, hit) in enumerate([("F1", True), ("F4", True), ("F2", False), (None, False)])]
+    m = {x.name_fa: x for x in run.aggregate(rows, {"rehearsal (WS1)": 200})}["کشف پیش از عرضه"]
+    assert m.status == "برآورده" and m.value == "100% (2/2)"
+    assert "F2: 0% (0/1)" in m.n and "توقف اشتباه روی normal: 0 از 1" in m.n
+    rows[1].detected_rehearsal = False
+    assert {x.name_fa: x for x in run.aggregate(rows, {"rehearsal (WS1)": 200})}["کشف پیش از عرضه"].status == "زیر هدف"
+
+
+def test_rehearsal_through_the_api():
+    row = run.Row("bench", "S1", 42, "F1", "rehearsal")
+    run.rehearse(TestClient(app), row, "F1")
+    assert row.rehearsal_status == 201 and row.detected_rehearsal is True
+    clean = run.Row("bench", "S0", 42, None, None)
+    run.rehearse(TestClient(app), clean, None)
+    assert clean.detected_rehearsal is False
