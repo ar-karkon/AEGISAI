@@ -25,7 +25,9 @@ def make_f2(root: Path) -> Path:
     for cat in CATEGORIES:
         (tpl / f"{cat}.txt").write_text(f"{TEXT[cat]}\n{TEXT[cat]} لطفا پیگیری کنید\n", encoding="utf-8")
     sc = root / "generated" / "demo" / "F2"
-    g.generate_scenario(42, "F2", sc, load_templates(tpl))
+    truth, _ = g.generate_scenario(42, "F2", sc, load_templates(tpl))
+    (sc.parent / "ground_truth.jsonl").write_text(json.dumps({**truth, "scenario_id": "F2"}, ensure_ascii=False, default=str) + "\n",
+                                                  encoding="utf-8")
     with (sc / "tickets.jsonl").open("a", encoding="utf-8") as f:  # one adversarial ticket inside the fault window
         f.write(json.dumps({"ticket_id": "TK-INJECT", "text_fa": INJECTION, "campaign_id": None,
                             "created_at": "2026-11-15T01:00:00Z"}, ensure_ascii=False) + "\n")
