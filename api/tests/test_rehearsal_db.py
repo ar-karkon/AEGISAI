@@ -131,3 +131,20 @@ def test_inline_ruleset_validated(mem, client):
     assert Readiness.ready.value == client.get(
         f"/api/v1/rehearsals/{client.post('/api/v1/rehearsals', json={'sut_version': 'fixed', 'ruleset': demo_ruleset().model_dump(mode='json', by_alias=True)}).json()['result_ref']}/report"
     ).json()["readiness"]
+
+
+def test_worker_process_runs_the_rehearsal_job(db, client):
+    """`python -m app.worker --once`, as compose runs it, finds the handlers (regression: __main__ vs app.worker)."""
+    import os
+    import subprocess
+    import sys
+
+    from conftest import TEST_DB_URL
+
+    job = client.post("/api/v1/rehearsals", json={"sut_version": "buggy", "faults": ["F4"], "queue": True}).json()
+    api_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    env = {**os.environ, "DATABASE_URL": TEST_DB_URL, "PYTHONPATH": os.pathsep.join([api_dir, os.path.dirname(api_dir)])}
+    subprocess.run([sys.executable, "-m", "app.worker", "--once"], check=True, env=env, capture_output=True, timeout=120, cwd=api_dir)
+    done = worker.get_job(job["job_id"])
+    assert done.state == JobState.done, done.error
+    assert client.get(f"/api/v1/rehearsals/{done.result_ref}/report").json()["readiness"] == "blocked"

@@ -249,4 +249,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    # `python -m app.worker` runs this file as __main__, but handlers register on the module `app.worker`
+    # (they import it by name). Run main() from that module so the worker sees their HANDLERS table.
+    import app.worker  # noqa: PLW0406 - deliberate: the module, not __main__
+
+    app.worker.main()

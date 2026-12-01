@@ -44,7 +44,7 @@ DEMO_PREFIX = "demo/"
 
 # module -> what it seeds. Each exposes `seed(session) -> str` (a one-line summary). Owners add theirs.
 DEMO_SEEDERS = {
-    "app.rules.demo_seed": "WS2: sample circular CIRC-1405-07 (document + clauses)",
+    "app.memory.demo_circular": "WS2: sample circular CIRC-1405-07 (document + clauses)",  # before WS1: rulesets → documents
     "app.rehearsal.demo_seed": "WS1: approved demo ruleset RS-07-DEMO",
     "app.memory.demo_seed": "WS2: initial test memory",
 }
