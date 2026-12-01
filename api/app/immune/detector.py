@@ -2,7 +2,7 @@
 
 1. Events are replayed in `ingested_at` order; tickets in `created_at` order. A window is closed
    only when the replay clock passes its end, so nothing is computed from the future.
-2. Every event gets a deterministic check (oracle; stub until WS1 ships).
+2. Every event gets a deterministic check (WS1 oracle, `sim.oracle.EventOracle`).
 3. Per metric (price, usage, payment, band) the mismatch rate of each 15-minute window is scored with
    robust z = (x - median) / (1.4826 * MAD) against the same hour of the previous 7 days.
 4. An alert fires when z > 4 in 2 consecutive non-empty windows AND the episode (from its first
@@ -20,11 +20,13 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 
+from sim.oracle import EventOracle
+
 from app import schemas
 
 from .complaints import Cluster, ComplaintWatcher
 from .ingest import Feed
-from .oracle_stub import Check, Metric, OracleStub
+from .oracle_stub import Check, Metric
 from .reference import Reference
 
 WINDOW_S = 900
@@ -105,7 +107,10 @@ def _win_start(w: int) -> datetime:
 class Detector:
     def __init__(self, ref: Reference, watcher: ComplaintWatcher, params: Params | None = None):
         self.ref = ref
-        self.oracle = OracleStub(ref)
+        # WS1's oracle (sim/oracle.py); gives the same verdict as OracleStub on every generated event
+        # (sim/tests/test_oracle_sut.py), so the stub stays only as that test's reference
+        self.oracle = EventOracle(ref.price_at, ref.items, {sku: ref.first_purchase_bp.get(c, 0) for sku, c in ref.campaign_of.items()},
+                                  {sid: s.rate_ratio for sid, s in ref.services.items()}, ref.band)
         self.watcher = watcher
         self.p = params or Params()
         self.counts: dict[Metric, dict[int, list[int]]] = {m: defaultdict(lambda: [0, 0]) for m in METRICS}

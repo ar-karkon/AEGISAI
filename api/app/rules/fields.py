@@ -10,7 +10,8 @@ Namespaces:
 - band     assumed price band per GB (TariffBand)
 - event    sales/usage event (Event + the purchase flags the SUT needs)
 - charge   what the system under test actually did (amount, MB, rating ratio, debits)
-- registry reference lists (regulator's domestic-service eligibility)
+- registry reference lists: `domestic` = regulator's eligibility (the truth), `registered` = the operator's
+             own preferential registry as the system under test holds it (what may be wrong, F2)
 - tariff   approved tariff values for the case at hand (domestic ratio, current price)
 
 Types are what the evaluator accepts at run time; `int` means a real int, never a bool.
@@ -53,6 +54,7 @@ FIELDS: dict[str, type | tuple[type, ...]] = {
     "charge.debit_total_irr": int,
     # registry
     "registry.domestic": list,  # service ids eligible for the preferential tariff (regulator)
+    "registry.registered": list,  # service ids in the operator's preferential registry (system under test)
     # tariff
     "tariff.domestic_rate": str,  # approved ratio for the event's service
     "tariff.price_irr": int,  # approved current list price of the item

@@ -80,6 +80,10 @@ class SalesSystem:
             return  # launch announced, registry entry never made
         self.registry[service_id] = (group, at)
 
+    def registered(self, at: datetime) -> list[str]:
+        """Service ids in the operator's preferential registry at `at` (what an operator report would list)."""
+        return sorted(sid for sid, (_, since) in self.registry.items() if since <= at)
+
     def _usage_rate(self, service_id: str | None, at: datetime) -> str:
         if not service_id or at < config.TARIFF_EFFECTIVE_AT:
             return "1/1"
