@@ -116,6 +116,7 @@ class _Run:
     messages: list[dict] = field(default_factory=list)
     tool_calls: int = 0
     seen_calls: set[str] = field(default_factory=set)
+    rows: dict[str, list[dict]] = field(default_factory=dict)  # evidence id -> rows (stored for review)
 
     def step(self, phase: str, call: str, summary: str, latency_ms: int, tokens: int = 0, evidence_ids: list[str] | None = None) -> None:
         self.steps.append(AgentStep(n=len(self.steps) + 1, phase=phase, call=call[:200], summary=summary[:300], latency_ms=latency_ms,
@@ -132,6 +133,7 @@ class Agent:
     tool_budget: int = field(default_factory=lambda: settings.agent_tool_budget)
     time_budget_s: float = field(default_factory=lambda: float(settings.agent_time_budget_s))
     clock: Callable[[], float] = time.monotonic
+    evidence_rows: dict[str, list[dict]] = field(default_factory=dict)  # rows of the last investigation, per evidence id
 
     def investigate(self, alert_id: str) -> Incident:
         complete = self.complete or llm.complete_json_with_usage
@@ -197,6 +199,7 @@ class Agent:
         call = run_tool(self.src, name, args, run.ids)
         if call.evidence is not None:
             run.evidence[call.evidence.evidence_id] = call.evidence
+            run.rows[call.evidence.evidence_id] = call.rows
         llm.write_audit(actor="system:agent", action="tool.call", object_ref=run.incident_id,
                         detail={"tool": name, "ok": call.ok, "evidence_id": call.evidence.evidence_id if call.evidence else None})
         return call
@@ -215,6 +218,7 @@ class Agent:
         return call
 
     def _finish(self, run: _Run, hypotheses: list[Hypothesis], dropped: int, note: str | None = None) -> Incident:
+        self.evidence_rows = run.rows
         summary = note or f"{len(hypotheses)} فرضیه؛ {dropped} ادعای بی‌شاهد حذف شد؛ منتظر تأیید کارشناس"
         run.step("review", "review", summary, 0, evidence_ids=[e for h in hypotheses for e in h.supporting][:20])
         return Incident(
