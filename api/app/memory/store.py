@@ -54,6 +54,8 @@ class Store(Protocol):
     def save_ruleset(self, rs: RuleSet) -> None: ...
     def get_ruleset(self, ruleset_id: str) -> RuleSet | None: ...
     def next_ruleset_version(self, document_id: str) -> int: ...
+    def record_extraction(self, ruleset_id: str, detail: dict) -> None: ...  # audit "rules.extract" with rejections
+    def extraction_detail(self, ruleset_id: str) -> dict | None: ...
     def save_incident(self, inc: Incident, payloads: dict[str, list[dict]] | None = None) -> Incident: ...
     def get_incident(self, incident_id: str) -> Incident | None: ...
     def confirmed_incidents(self) -> list[Incident]: ...
@@ -73,6 +75,7 @@ class MemoryStore:
         self._lock = threading.RLock()
         self.documents: dict[str, tuple[Document, str]] = {}
         self.rulesets: dict[str, RuleSet] = {}
+        self.extractions: dict[str, dict] = {}
         self.incidents: dict[str, Incident] = {}
         self.tests: dict[str, tuple[TestCase, int, int]] = {}  # test_id -> (test, attempts, insertion order)
         self._n = 0
@@ -101,6 +104,16 @@ class MemoryStore:
     def next_ruleset_version(self, document_id: str) -> int:
         with self._lock:
             return 1 + max((r.version for r in self.rulesets.values() if r.document_id == document_id), default=0)
+
+    def record_extraction(self, ruleset_id: str, detail: dict) -> None:
+        with self._lock:
+            self.extractions[ruleset_id] = dict(detail)
+        llm.write_audit(actor="system:extract", action="rules.extract", object_ref=ruleset_id, detail=detail)
+
+    def extraction_detail(self, ruleset_id: str) -> dict | None:
+        with self._lock:
+            d = self.extractions.get(ruleset_id)
+            return dict(d) if d else None
 
     def save_incident(self, inc: Incident, payloads: dict[str, list[dict]] | None = None) -> Incident:
         with self._lock:
@@ -236,6 +249,13 @@ class DbStore:
 
         with self.db.get_session() as s:
             return 1 + (s.scalar(select(func.max(self.m.RuleSet.version)).where(self.m.RuleSet.document_id == document_id)) or 0)
+
+    def record_extraction(self, ruleset_id: str, detail: dict) -> None:
+        self.audit.write(actor="system:extract", action="rules.extract", object_ref=ruleset_id, detail=detail)
+
+    def extraction_detail(self, ruleset_id: str) -> dict | None:
+        got = self.audit.recent(limit=1, action="rules.extract", object_ref=ruleset_id)
+        return dict(got[0].detail) if got else None
 
     def save_incident(self, inc: Incident, payloads: dict[str, list[dict]] | None = None) -> Incident:
         m = self.m

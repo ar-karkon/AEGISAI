@@ -134,6 +134,7 @@ class Agent:
     time_budget_s: float = field(default_factory=lambda: float(settings.agent_time_budget_s))
     clock: Callable[[], float] = time.monotonic
     evidence_rows: dict[str, list[dict]] = field(default_factory=dict)  # rows of the last investigation, per evidence id
+    on_progress: Callable[[int, int], None] | None = None  # (tool calls used, budget) after every tool call; worker heartbeat
 
     def investigate(self, alert_id: str) -> Incident:
         complete = self.complete or llm.complete_json_with_usage
@@ -197,6 +198,8 @@ class Agent:
     def _call_tool(self, run: _Run, name: str, args: dict[str, Any]) -> ToolCall:
         run.tool_calls += 1
         call = run_tool(self.src, name, args, run.ids)
+        if self.on_progress is not None:
+            self.on_progress(run.tool_calls, self.tool_budget)
         if call.evidence is not None:
             run.evidence[call.evidence.evidence_id] = call.evidence
             run.rows[call.evidence.evidence_id] = call.rows

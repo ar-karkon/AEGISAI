@@ -113,25 +113,37 @@ def client(request, f2_root, monkeypatch):
     llm.set_audit_sink(None)
 
 
+def finish(job: dict) -> dict:
+    """Queued (database mode) → run WS3's worker in-process, like `python -m app.worker --once`."""
+    if job["state"] != "queued":
+        return job
+    from app import worker
+    from app.agent import jobs as _agent_jobs  # noqa: F401 - registers handlers
+    from app.memory import jobs as _memory_jobs  # noqa: F401
+
+    worker.run_until_empty("test-worker")
+    return worker.get_job(job["job_id"]).model_dump(mode="json")
+
+
 def test_full_loop(client):
     # 1. circular → clauses → draft rules with sources; wrong-clause proposal rejected; ambiguity unresolved
     r = client.post("/api/v1/documents", json={"id": "CIRC-T", "title": "بخشنامه آزمون", "text": CIRCULAR})
     assert r.status_code == 201
     doc = r.json()
     assert [c["no"] for c in doc["clauses"]] == ["2", "5", "7"] and doc["clauses"][2]["ambiguous_terms"]
-    job = client.post("/api/v1/documents/CIRC-T/extract").json()
+    job = finish(client.post("/api/v1/documents/CIRC-T/extract").json())
     assert job["state"] == "done" and job["result_ref"] == "RS-CIRC-T-v1"
     ext = client.get("/api/v1/extractions/RS-CIRC-T-v1").json()
     assert {x["rule_id"] for x in ext["ruleset"]["rules"]} == {"R-PRICE-BAND", "R-DOMESTIC-RATE"}
     assert all(x["status"] == "draft" and x["source"]["document_id"] == "CIRC-T" for x in ext["ruleset"]["rules"])
     assert ext["rejected"] == [{"clause_no": "7", "rule_id": "R-SPECIAL", "reason": "wrong_clause", "detail": "cited 9"}]
-    assert client.post("/api/v1/documents/CIRC-T/extract").json()["result_ref"] == "RS-CIRC-T-v2"
+    assert finish(client.post("/api/v1/documents/CIRC-T/extract").json())["result_ref"] == "RS-CIRC-T-v2"
 
     # 2. alert → investigation
     client.model.agent_steps = agent_steps()
     alert_id = next(a.alert_id for a in service.current().alerts if a.metric == "mismatch_rate:usage")
     inc_id = alert_id.replace("ALR-", "INC-")
-    job = client.post(f"/api/v1/alerts/{alert_id}/investigate").json()
+    job = finish(client.post(f"/api/v1/alerts/{alert_id}/investigate").json())
     assert job["state"] == "done" and job["result_ref"] == inc_id
     inc = client.get(f"/api/v1/incidents/{inc_id}").json()
     assert inc["state"] == "investigating" and inc["confirmed_rank"] is None
@@ -146,7 +158,7 @@ def test_full_loop(client):
     assert client.post(f"/api/v1/incidents/{inc_id}/confirm", json={"rank": 2}).status_code == 409
 
     # 4. incident → validated test
-    job = client.post(f"/api/v1/incidents/{inc_id}/propose-test").json()
+    job = finish(client.post(f"/api/v1/incidents/{inc_id}/propose-test").json())
     assert job["state"] == "done"
     test_id = job["result_ref"]
     pt = client.get(f"/api/v1/incidents/{inc_id}/proposed-test").json()
@@ -177,3 +189,61 @@ def test_mock_mode_serves_fixtures_for_unknown_ids(client, monkeypatch):
     assert client.get("/api/v1/incidents/INC-0142").json()["incident_id"] == "INC-0142"
     assert client.get("/api/v1/incidents/INC-0142/proposed-test").json()["test"]["test_id"] == "T-1248"
     assert client.get("/api/v1/documents/CIRC-1405-07").json()["id"] == "CIRC-1405-07"
+
+
+def test_long_calls_are_queued_when_the_database_is_there(client):
+    client.post("/api/v1/documents", json={"id": "CIRC-Q", "title": "t", "text": CIRCULAR})
+    job = client.post("/api/v1/documents/CIRC-Q/extract").json()
+    if isinstance(ws2.get_store(), DbStore):
+        assert job["state"] == "queued" and job["type"] == "document.extract"
+        job = finish(job)
+        assert job["state"] == "done" and job["worker"] == "test-worker" and job["progress_bp"] == 10000
+    else:
+        assert job["state"] == "done" and job["worker"] == "api-inline"
+
+
+def test_worker_refuses_an_alert_its_replay_does_not_reproduce(client):
+    if not isinstance(ws2.get_store(), DbStore):
+        pytest.skip("queue path only")
+    from app import worker
+    from app.agent import jobs as _jobs  # noqa: F401
+
+    fp = {"alert_id": "ALR-0001", "started_at": "2020-01-01T00:00:00+00:00", "affected_events": 1, "metric": "x"}
+    jid = worker.enqueue_job("alert.investigate", {"alert_id": "ALR-0001", "dataset": "demo/F2", "until": None, "fingerprint": fp})
+    worker.run_until_empty("test-worker")
+    job = worker.get_job(jid)
+    assert job.state.value == "failed" and "ReplayMismatch" in job.error and job.attempts == 1  # no retry
+    assert ws2.get_store().get_incident("INC-0001") is None
+
+
+def test_gateway_down_during_extraction_saves_nothing(client, monkeypatch):
+    def down(task, messages, schema):
+        raise llm.LLMError("gateway down")
+
+    monkeypatch.setattr(llm, "complete_json_with_usage", down)
+    client.post("/api/v1/documents", json={"id": "CIRC-D", "title": "t", "text": CIRCULAR})
+    job = client.post("/api/v1/documents/CIRC-D/extract").json()
+    if job["state"] == "queued":
+        from app import worker
+        from app.agent import jobs as _jobs  # noqa: F401
+
+        worker.run_one("test-worker")  # first attempt fails and is re-queued with backoff (a retry may help)
+        job = worker.get_job(job["job_id"]).model_dump(mode="json")
+        assert job["state"] == "queued" and job["attempts"] == 1 and "nothing saved" in job["error"]
+    else:
+        assert job["state"] == "failed" and job["result_ref"] is None
+    assert ws2.get_store().get_ruleset("RS-CIRC-D-v1") is None
+
+
+def test_rejected_proposal_fails_the_job_without_retry(client, monkeypatch):
+    inc = ws2.get_store()
+    from app.schemas import Incident as IncidentModel
+
+    base = IncidentModel.model_validate(json.loads((ws2.FIXTURES / "incident.json").read_text(encoding="utf-8")))
+    inc.save_incident(base)
+    inc.confirm("INC-0142", 1, "human:sales_expert")
+    bad = {"title": "غلط", "action": "usage", "service_id": "DS-MSG-NEW", "volume_mb": 63, "expect": {"eq": ["charge.rate", "1/2"]}}
+    monkeypatch.setattr(llm, "complete_json_with_usage", lambda t, m, s: _result(TestProposal.model_validate(bad)))
+    job = finish(client.post("/api/v1/incidents/INC-0142/propose-test").json())
+    assert job["state"] == "failed" and "2 repairs" in job["error"] and job["attempts"] == 1
+    assert client.get("/api/v1/incidents/INC-0142/proposed-test").status_code == 404
