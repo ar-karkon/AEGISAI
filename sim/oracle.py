@@ -165,8 +165,13 @@ def price(item: CatalogItem, at: datetime) -> int:
 def sale_amount(item: CatalogItem, at: datetime, *, kind: str, first_purchase: bool, first_purchase_discount_bp: int = 0) -> int:
     p = price(item, at)
     if kind == "purchase" and first_purchase and first_purchase_discount_bp:
-        p -= p * first_purchase_discount_bp // 10000 + (1 if p * first_purchase_discount_bp % 10000 else 0)
+        p = discounted(p, first_purchase_discount_bp)
     return p
+
+
+def discounted(price_irr: int, discount_bp: int) -> int:
+    """Price after a discount; the discount is rounded UP, so the customer never pays a fraction more."""
+    return price_irr - (price_irr * discount_bp // 10000 + (1 if price_irr * discount_bp % 10000 else 0))
 
 
 def eligible_ratio(group: str | None, at: datetime) -> _Ratio | None:
@@ -258,3 +263,121 @@ def expected(event_or_item: CatalogItem | Event, ruleset: RuleSet | None = None,
         n, total = debits(sale_irr)
         return Expected("payment", debits=n, debit_total_irr=total)
     return Expected(ev.kind, note="no expectation for this event kind")
+
+
+# ------------------------------------------------------------------ event stream (monitoring, WS4)
+
+_GROUP_OF_RATIO = {"1/3": "messenger", "1/2": "site"}  # regulator's eligibility as stored in DomesticService.rate_ratio
+
+
+@dataclass
+class EventCheck:
+    """Verdict for one event; same fields as WS4's immune Check so the monitor can swap its stub."""
+
+    metric: str  # "price" | "band" | "usage" | "payment"
+    ok: bool | None  # None = cannot decide (incomplete data)
+    expected: int | list[int] | None = None
+    actual: int | None = None
+    delta_irr: int = 0  # actual - expected, rials
+    note: str = ""
+
+
+class EventOracle:
+    """Deterministic expectation for a stream of events, in ingestion order (no look-ahead).
+
+    Reference data is passed in by the caller (the monitor reads it from the scenario):
+    - price_at(sku, at): approved list price of a sku at a moment (catalog + announced changes)
+    - items: sku -> CatalogItem; first_purchase_bp: sku -> discount of its campaign (0 = none)
+    - service_rate: service_id -> regulator's ratio ("1/3" | "1/2" | "1/1"); eligibility, never the
+      operator's registry
+    - band: the assumed band for the catalog being monitored
+
+    Sales: the list price, or — on a purchase in a campaign with a first-purchase discount — the
+    discounted price too (the subscriber's earlier history is outside the feed, so both are valid).
+    Usage: ceil(volume x ratio) for an eligible service; data valued at the bundle's price per MB.
+    Payments: one debit of the sale amount per payment id; a second callback is a second debit.
+    Refunds: exactly minus the sale amount.
+    """
+
+    def __init__(self, price_at, items: Mapping[str, CatalogItem], first_purchase_bp: Mapping[str, int],
+                 service_rate: Mapping[str, str], band_: TariffBand | None):
+        self.price_at, self.items, self.fp = price_at, items, first_purchase_bp
+        self.service_rate, self.band = service_rate, band_
+        self.sales: dict[str, int] = {}
+        self.callbacks: dict[str, int] = {}
+
+    def check(self, ev: Event) -> list[EventCheck]:
+        if ev.kind in ("purchase", "renewal"):
+            return self._sale(ev)
+        if ev.kind == "usage":
+            return [self._usage(ev)]
+        if ev.kind == "payment_callback":
+            return [self._callback(ev)]
+        if ev.kind == "refund":
+            return [self._refund(ev)]
+        return []
+
+    def _sale(self, ev: Event) -> list[EventCheck]:
+        if ev.payment_id:
+            self.sales[ev.payment_id] = ev.charged_irr
+        listed = self.price_at(ev.sku, ev.occurred_at) if ev.sku else None
+        item = self.items.get(ev.sku or "")
+        if listed is None or item is None:
+            return [EventCheck("price", None, note="unknown sku")]
+        priced = item.model_copy(update={"price_irr": listed})  # price_at already includes announced changes
+        allowed = [listed]
+        bp = self.fp.get(item.sku, 0)
+        if bp and ev.kind == "purchase":
+            allowed.append(discounted(listed, bp))
+        ok = ev.charged_irr in allowed
+        nearest = min(allowed, key=lambda p: abs(ev.charged_irr - p))
+        checks = [EventCheck("price", ok, allowed if len(allowed) > 1 else listed, ev.charged_irr,
+                             0 if ok else ev.charged_irr - nearest, "" if ok else "charged != approved price")]
+        checks.append(self._band(priced))
+        return checks
+
+    def _band(self, item: CatalogItem) -> EventCheck:
+        v = per_gb(item)
+        if self.band is None or item.kind != "standard" or v is None:
+            return EventCheck("band", None)
+        ok = self.band.floor_per_gb_irr <= v <= self.band.ceiling_per_gb_irr
+        return EventCheck("band", ok, [self.band.floor_per_gb_irr, self.band.ceiling_per_gb_irr], v, 0,
+                          "" if ok else "price per GB outside the approved band")
+
+    def _usage(self, ev: Event) -> EventCheck:
+        if ev.volume_mb is None or ev.charged_mb is None:
+            return EventCheck("usage", None, note="missing volume")
+        group = None
+        if ev.service_id:
+            rate = self.service_rate.get(ev.service_id)
+            if rate is None:
+                return EventCheck("usage", None, note="unknown service")
+            group = _GROUP_OF_RATIO.get(rate)
+        expected_mb, _ = usage(ev.volume_mb, group, ev.occurred_at)
+        ok = ev.charged_mb == expected_mb
+        delta = 0
+        if not ok and ev.sku and (item := self.items.get(ev.sku)) and item.data_mb:
+            listed = self.price_at(ev.sku, ev.occurred_at)
+            delta = (ev.charged_mb - expected_mb) * listed // item.data_mb if listed is not None else 0
+        return EventCheck("usage", ok, expected_mb, ev.charged_mb, delta, "" if ok else "charged MB != volume x approved ratio")
+
+    def _callback(self, ev: Event) -> EventCheck:
+        pid = ev.payment_id
+        if not pid:
+            return EventCheck("payment", None, note="no payment id")
+        n = self.callbacks[pid] = self.callbacks.get(pid, 0) + 1
+        if n > 1:
+            return EventCheck("payment", False, 0, ev.charged_irr, ev.charged_irr, "second debit for one payment")
+        sale = self.sales.get(pid)
+        if sale is None:
+            return EventCheck("payment", None, note="sale not seen yet")
+        _, total = debits(sale)
+        ok = ev.charged_irr == total
+        return EventCheck("payment", ok, total, ev.charged_irr, ev.charged_irr - total, "" if ok else "debit != sale amount")
+
+    def _refund(self, ev: Event) -> EventCheck:
+        sale = self.sales.get(ev.payment_id or "")
+        if sale is None:
+            return EventCheck("price", None, note="refund of unseen sale")
+        ok = ev.charged_irr == -sale
+        return EventCheck("price", ok, -sale, ev.charged_irr, ev.charged_irr + sale, "" if ok else "refund != sale amount")
