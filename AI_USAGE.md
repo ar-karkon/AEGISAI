@@ -16,3 +16,4 @@
 | ۱۴۰۵-۰۹-۱۰ | WS4 | Claude Code | مولد داده مصنوعی لایه ۲ و تزریق F1..F5 (`sim/generate.py`)، بارگذار قالب تیکت، ground truth، تست‌ها، شناسنامه لایه ۲ |
 | ۱۴۰۵-۰۹-۱۰ | WS4 | Claude Code | پایش (`api/app/immune/`): ingestion، بازپخش، oracle موقت، robust z، خوشه شکایت، ادغام هشدار، endpointها و تست‌ها |
 | ۱۴۰۵-۰۹-۱۰ | WS4 | Claude Code | پنل تزریق خطا (`api/app/faults.py`) و هدف قابل انتخاب در مولد |
+| ۱۴۰۵-۰۹-۱۰ | WS4 | Claude Code | رانر بنچمارک (`bench/run.py`، `make bench`)، قالب مجموعه کور، تست‌ها |
