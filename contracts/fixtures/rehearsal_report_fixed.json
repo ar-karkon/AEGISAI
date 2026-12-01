@@ -1,0 +1,18 @@
+{
+  "rehearsal_id": "RH-9132",
+  "ruleset_id": "RS-07-v3",
+  "sut_version": "fixed",
+  "readiness": "ready",
+  "counts": {
+    "pass": 1202,
+    "fail": 0,
+    "unknown": 44,
+    "error": 2
+  },
+  "failures": [],
+  "uncovered_rules": [],
+  "unresolved_clauses": [
+    "7"
+  ],
+  "memory_tests_run": 68
+}

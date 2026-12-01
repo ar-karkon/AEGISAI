@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>AEGIS AI — بخشنامه و قواعد</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F7FA}
+a{color:#1E5BB8;text-decoration:none}a:hover{color:#0A2540}
+button{font-family:inherit;cursor:pointer}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fill{from{width:0}}
+@keyframes shimmer{0%{background-position:-200px 0}100%{background-position:200px 0}}
+.rise{animation:rise .6s ease-out both}
+.fill{animation:fill 1.4s cubic-bezier(.2,.8,.2,1) both}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;direction:ltr;unicode-bidi:isolate}
+</style>
+</helmet>
+<div dir="rtl" style="min-height: 100vh; background: #F5F7FA; color: #0B1B2B; font-family: Vazirmatn, Tahoma, sans-serif; display: flex; flex-wrap: wrap; align-items: stretch">
+<div style="flex: 1 1 248px; max-width: 100%; display: flex">
+<dc-import name="Sidebar" active="circulars" hint-size="248px,980px"></dc-import>
+</div>
+<main style="flex: 999 1 560px; min-width: 0; padding: 22px clamp(16px, 2.5vw, 36px) 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<dc-import name="Topbar" title="بخشنامه و قواعد" crumb="AEGIS / عملیات / بخشنامه‌ها / CIRC-1405-07" stage="rehearsal" hint-size="100%,140px"></dc-import>
+
+<section class="rise" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px">
+<label style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 2px dashed #B9C6D6; border-radius: 20px; background: #FFFFFF; padding: 22px; text-align: center; cursor: pointer; min-height: 150px; box-sizing: border-box">
+<svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1E73E8" stroke-width="1.6" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"></path></svg>
+<span style="font-size: 15px; font-weight: 700">بخشنامه جدید را اینجا رها کنید</span>
+<span style="font-size: 12.5px; color: #7A8898">txt · md · docx · pdf تا ۵ مگابایت — یا متن را بچسبانید</span>
+<input type="file" style="position: absolute; width: 1px; height: 1px; opacity: 0">
+</label>
+<div style="grid-column: span 2; background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 18px 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0">
+<div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px">
+<span style="font-size: 15px; font-weight: 800">بخشنامه «بسته ۴۸ گیگ شش‌ماهه» · نسخه ۳</span>
+<span class="mono" style="font-size: 11.5px; color: #7A8898">sha256 · 9f3c…a71e · job_8812</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{pipe}}" as="p" hint-placeholder-count="5">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="height: 6px; border-radius: 3px; background: #EEF1F5; overflow: hidden"><div class="fill" style="{{p.bar}}"></div></div>
+<span style="font-size: 13px; font-weight: 700">{{p.label}}</span>
+<span style="font-size: 12px; color: #7A8898">{{p.note}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(520px, 100%), 1fr)); gap: 16px; align-items: start">
+<div class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; flex-wrap: wrap; gap: 8px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">متن بخشنامه</h2>
+<div style="display: flex; gap: 12px; font-size: 12px; color: #5B6B7C">
+<span style="display: flex; gap: 6px; align-items: center"><span style="width: 12px; height: 12px; border-radius: 3px; background: #DCE9FB"></span>بند دارای قاعده</span>
+<span style="display: flex; gap: 6px; align-items: center"><span style="width: 12px; height: 12px; border-radius: 3px; background: #FFF0CC"></span>مبهم</span>
+</div>
+</div>
+<sc-for list="{{clauses}}" as="c" hint-placeholder-count="8">
+<button type="button" onClick="{{c.pick}}" style="{{c.box}}">
+<span class="mono" style="font-size: 12px; color: #7A8898; flex: 0 0 34px; text-align: right">{{c.no}}</span>
+<span style="flex: 1; font-size: 15px; line-height: 2.1; text-align: right">{{c.text}}</span>
+<span style="{{c.tagStyle}}">{{c.tag}}</span>
+</button>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">قاعده‌های بند {{selNo}}</h2>
+<span style="font-size: 12px; font-weight: 700; color: #5239B5; background: #F0EDFB; border-radius: 999px; padding: 4px 10px">پیشنهاد Qwen3 — نیازمند تأیید</span>
+</div>
+<sc-for list="{{selRules}}" as="r" hint-placeholder-count="2">
+<div style="border: 1px solid #E3E8EF; border-radius: 16px; overflow: hidden">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 16px; background: #F8FAFC; flex-wrap: wrap">
+<div style="display: flex; gap: 10px; align-items: center">
+<span class="mono" style="font-size: 13px; font-weight: 700; color: #1E5BB8">{{r.id}}</span>
+<span style="{{r.sevStyle}}">{{r.sev}}</span>
+</div>
+<span style="{{r.stStyle}}">{{r.st}}</span>
+</div>
+<div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 14.5px; font-weight: 700">{{r.desc}}</span>
+<pre class="mono" style="margin: 0; font-size: 12.5px; line-height: 1.7; background: #0B1B2B; color: #CFE6F5; border-radius: 12px; padding: 12px 14px; white-space: pre-wrap; text-align: left">{{r.json}}</pre>
+<div style="display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: #5B6B7C">
+<span>اطمینان مدل</span>
+<div style="flex: 1; height: 6px; border-radius: 3px; background: #EEF1F5; overflow: hidden"><div class="fill" style="{{r.conf}}"></div></div>
+<span style="font-weight: 700; color: #0B1B2B">{{r.confTxt}}</span>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" onClick="{{r.approve}}" style="background: #0A2540; color: #FFFFFF; border: none; border-radius: 10px; padding: 9px 16px; font-size: 13.5px; font-weight: 700; min-height: 40px">تأیید</button>
+<button type="button" style="background: #FFFFFF; color: #0A2540; border: 1px solid #CBD5E1; border-radius: 10px; padding: 9px 16px; font-size: 13.5px; font-weight: 700; min-height: 40px">ویرایش</button>
+<button type="button" style="background: #FFFFFF; color: #C4262B; border: 1px solid #F3C4C5; border-radius: 10px; padding: 9px 16px; font-size: 13.5px; font-weight: 700; min-height: 40px">رد</button>
+</div>
+</div>
+</div>
+</sc-for>
+<sc-if value="{{selAmb}}" hint-placeholder-val="{{ false }}">
+<div style="border: 1px solid #F6DFAE; background: #FFFAEE; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 14.5px; font-weight: 800; color: #8A5A00">قاعده ساخته نشد · عبارت مبهم</span>
+<span style="font-size: 14px; line-height: 1.9">«مشترکان خاص» و «تا پایان روز» تعریف نشده‌اند. AEGIS حدس نمی‌زند؛ از کارشناس می‌پرسد.</span>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5B6B7C">پاسخ کارشناس
+<input type="text" placeholder="مثلاً: مشترک خاص = سطح طلایی و بالاتر؛ پایان روز = ۲۳:۵۹ به وقت تهران" style="font-family: inherit; font-size: 14px; border: 1px solid #E3E8EF; border-radius: 10px; padding: 10px 12px; background: #FFFFFF">
+</label>
+</div>
+</sc-if>
+</div>
+
+<div class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 16px; font-weight: 800">{{lockTitle}}</span>
+<span style="font-size: 13px; color: #5B6B7C">{{approvedLine}}</span>
+</div>
+<button type="button" onClick="{{lock}}" style="{{lockStyle}}">{{lockLabel}}</button>
+</div>
+<div style="height: 10px; border-radius: 5px; background: #EEF1F5; overflow: hidden"><div style="{{progress}}"></div></div>
+</div>
+</div>
+</section>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 16px">
+<div class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">تغییرات نسبت به نسخه ۲</h2>
+<sc-for list="{{diff}}" as="d" hint-placeholder-count="3">
+<div style="display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid #EEF1F5">
+<span style="{{d.badge}}">{{d.kind}}</span>
+<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+<span style="font-size: 14px; font-weight: 700">{{d.what}}</span>
+<span class="mono" style="font-size: 12.5px; color: #5B6B7C; text-align: right">{{d.detail}}</span>
+</div>
+</div>
+</sc-for>
+</div>
+<div class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">کتابخانه کنترل‌ها</h2>
+<span style="font-size: 13px; color: #7A8898">۱۸۶ قاعده تأییدشده در ۶ بخشنامه</span>
+</div>
+<sc-for list="{{lib}}" as="b" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: 150px minmax(0, 1fr) 48px; gap: 12px; align-items: center">
+<span style="font-size: 13.5px">{{b.label}}</span>
+<div style="height: 14px; border-radius: 7px; background: #EEF1F5; overflow: hidden"><div class="fill" style="{{b.bar}}"></div></div>
+<span style="font-size: 13.5px; font-weight: 800; text-align: left">{{b.n}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sel: '۲', ok: {}, locked: false }; }
+  renderVals() {
+    const s = this.state, fa = (n) => Number(n).toLocaleString('fa-IR');
+    const pipe = [['بارگذاری', 'docx · ۴ صفحه', 100, '#12C9A8'], ['شکستن به بند', '۱۱ بند', 100, '#12C9A8'], ['استخراج با Qwen3', '۱۴ قاعده · ۱۸ ثانیه', 100, '#6E56CF'], ['اعتبارسنجی JSON Schema', '۱۴ معتبر · ۰ رد', 100, '#12C9A8'], ['تأیید کارشناس', s.locked ? 'قفل شد' : 'در انتظار', s.locked ? 100 : 55, s.locked ? '#12C9A8' : '#F5B83D']]
+      .map((p) => ({ label: p[0], note: p[1], bar: 'height:100%;border-radius:3px;width:' + p[2] + '%;background:' + p[3] }));
+    const R = {
+      '۲': [{ id: 'R-PRICE-BAND', sev: 'مسدودکننده', desc: 'قیمت هر گیگ بسته داده در بازه مصوب', json: '{ "when": {"eq": ["item.type","data_bundle"]},\n  "assert": {"and": [\n    {"gte": ["item.price_per_gb_irr","band.floor_irr"]},\n    {"lte": ["item.price_per_gb_irr","band.ceiling_irr"]}]},\n  "severity": "block", "source": "§2" }', c: 96 }],
+      '۳': [{ id: 'R-BUNDLE-PRICE', sev: 'مسدودکننده', desc: 'قیمت بسته ۴۸ گیگ شش‌ماهه ۱٬۱۵۰٬۰۰۰ ریال', json: '{ "when": {"eq": ["item.sku","DATA-48G-180D"]},\n  "assert": {"eq": ["item.price_irr", 1150000]},\n  "severity": "block", "source": "§3" }', c: 98 }],
+      '۴': [{ id: 'R-FIRST-PURCHASE', sev: 'هشدار', desc: 'تخفیف خرید اول فقط یک بار، نه در تمدید', json: '{ "when": {"eq": ["event.type","renewal"]},\n  "assert": {"eq": ["discount.first_purchase_bp", 0]},\n  "severity": "warn", "source": "§4" }', c: 91 }, { id: 'R-ONE-PER-MSISDN', sev: 'هشدار', desc: 'هر مشترک حداکثر یک بار تخفیف', json: '{ "assert": {"lte": ["count(first_purchase by msisdn)", 1]},\n  "severity": "warn", "source": "§4" }', c: 84 }],
+      '۵': [{ id: 'R-DOMESTIC-RATE', sev: 'مسدودکننده', desc: 'سرویس داخلی ثبت‌شده با ضریب داخلی', json: '{ "when": {"in": ["service.id","domestic_registry"]},\n  "assert": {"eq": ["charge.rate","tariff.domestic_rate"]},\n  "severity": "block", "source": "§5" }', c: 93 }],
+      '۶': [{ id: 'R-IDEMPOTENT-PAY', sev: 'مسدودکننده', desc: 'هر پرداخت فقط یک بار کسر شود', json: '{ "assert": {"eq": ["count(charge by payment_id)", 1]},\n  "severity": "block", "source": "§6" }', c: 95 }],
+      '۸': [{ id: 'R-ALL-CHANNELS', sev: 'هشدار', desc: 'تعرفه جدید در همه کانال‌های فروش یکسان', json: '{ "assert": {"eq": ["distinct(price by channel)", 1]},\n  "severity": "warn", "source": "§8" }', c: 88 }]
+    };
+    const texts = [['۱', 'این بخشنامه از ۱۵ آذر ۱۴۰۵ برای همه مشترکان اعتباری و دائمی معتبر است.', 0], ['۲', 'قیمت هر گیگابایت بسته‌های اینترنت باید در بازه کف و سقف مصوب تعرفه باشد.', 1], ['۳', 'قیمت بسته ۴۸ گیگابایت شش‌ماهه ۱٬۱۵۰٬۰۰۰ ریال تعیین می‌شود.', 1], ['۴', 'تخفیف خرید اول فقط یک بار برای هر مشترک اعمال می‌شود و به تمدید تعلق نمی‌گیرد.', 2], ['۵', 'ترافیک سرویس‌های داخلی ثبت‌شده با ضریب تعرفه داخلی محاسبه می‌شود.', 1], ['۶', 'هر پرداخت فقط یک بار از حساب مشترک کسر می‌شود.', 1], ['۷', 'مشترکان خاص تا پایان روز از تخفیف ویژه بهره‌مند می‌شوند.', -1], ['۸', 'تعرفه جدید هم‌زمان در همه کانال‌های فروش (اپ، USSD، نمایندگی) اعمال می‌شود.', 1]];
+    const clauses = texts.map((t) => { const on = s.sel === t[0], amb = t[2] < 0, n = (R[t[0]] || []).length;
+      return { no: '§' + t[0], text: t[1], pick: () => this.setState({ sel: t[0] }),
+        tag: amb ? 'مبهم' : n ? fa(n) + ' قاعده' : 'بدون قاعده',
+        tagStyle: 'flex:0 0 auto;font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px;margin-top:6px;' + (amb ? 'background:#FFF0CC;color:#8A5A00' : n ? 'background:#E8F1FD;color:#1E5BB8' : 'background:#EEF1F5;color:#7A8898'),
+        box: 'display:flex;gap:10px;align-items:flex-start;width:100%;text-align:right;border-radius:12px;padding:8px 12px;font-family:inherit;color:#0B1B2B;transition:all .2s;' + (on ? 'background:' + (amb ? '#FFF0CC' : '#DCE9FB') + ';border:1px solid ' + (amb ? '#F5B83D' : '#1E73E8') : 'background:' + (amb ? '#FFFAEE' : n ? '#F4F8FE' : '#FFFFFF') + ';border:1px solid transparent') }; });
+    const selRules = (R[s.sel] || []).map((r) => { const ok = !!s.ok[r.id];
+      return { ...r, st: ok ? 'تأییدشده' : 'پیش‌نویس', stStyle: 'font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;' + (ok ? 'background:#E3F7F1;color:#065E4F' : 'background:#EEF1F5;color:#5B6B7C'),
+        sevStyle: 'font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;' + (r.sev === 'مسدودکننده' ? 'background:#FDE8E8;color:#C4262B' : 'background:#FFF4DC;color:#8A5A00'),
+        conf: 'height:100%;border-radius:3px;width:' + r.c + '%;background:#6E56CF', confTxt: fa(r.c) + '٪',
+        approve: () => this.setState({ ok: { ...s.ok, [r.id]: true } }) }; });
+    const all = Object.values(R).flat().length, done = Object.keys(s.ok).length + 7;
+    const total = all + 7;
+    return { pipe, clauses, selNo: '§' + s.sel, selRules, selAmb: s.sel === '۷',
+      lockTitle: s.locked ? 'نسخه ۳ قفل شد و آماده پیش‌آزمون است' : 'تأیید و قفل نسخه ۳',
+      approvedLine: fa(Math.min(done, total)) + ' از ' + fa(total) + ' قاعده تأییدشده · ۱ ابهام باز · هر تأیید در ردپا ثبت می‌شود',
+      progress: 'height:100%;border-radius:5px;transition:width .5s;width:' + (s.locked ? 100 : Math.round(done / total * 100)) + '%;background:linear-gradient(to left,#12C9A8,#1E73E8)',
+      lock: () => this.setState({ locked: true }), lockLabel: s.locked ? 'برو به پیش‌آزمون' : 'قفل نسخه',
+      lockStyle: 'border:none;border-radius:12px;padding:12px 22px;font-size:14px;font-weight:800;min-height:44px;' + (s.locked ? 'background:#12C9A8;color:#06352C' : 'background:#0A2540;color:#FFFFFF'),
+      diff: [{ kind: 'تغییر', what: 'قیمت بسته ۴۸ گیگ (بند ۳)', detail: 'price_irr: 1,250,000 → 1,150,000', t: 'info' }, { kind: 'افزوده', what: 'بند ۸: اعمال هم‌زمان در همه کانال‌ها', detail: '+ R-ALL-CHANNELS', t: 'ok' }, { kind: 'حذف', what: 'تخفیف معرفی دوستان', detail: '- R-REFERRAL-10', t: 'bad' }]
+        .map((d) => ({ ...d, badge: 'flex:0 0 auto;font-size:11.5px;font-weight:700;border-radius:8px;padding:3px 9px;' + ({ info: 'background:#E8F1FD;color:#1E5BB8', ok: 'background:#E3F7F1;color:#065E4F', bad: 'background:#FDE8E8;color:#C4262B' })[d.t] })),
+      lib: [['قیمت و بازه تعرفه', 52, '#1E73E8'], ['تخفیف و پیشنهاد', 41, '#6E56CF'], ['ضریب ترافیک', 34, '#12C9A8'], ['پرداخت و کسر', 33, '#F5B83D'], ['کانال فروش', 26, '#E5484D']].map((b) => ({ label: b[0], n: fa(b[1]), bar: 'height:100%;border-radius:7px;width:' + Math.round(b[1] / 52 * 100) + '%;background:' + b[2] }))
+    };
+  }
+}
+</script>
+</body>
+</html>

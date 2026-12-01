@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>AEGIS AI — ارزیابی و بنچمارک</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F7FA}
+a{color:#1E5BB8;text-decoration:none}a:hover{color:#0A2540}
+button{font-family:inherit;cursor:pointer}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.rise{animation:rise .5s ease-out both}
+.grow{transform-origin:right;animation:grow 1.1s cubic-bezier(.2,.8,.2,1) both}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;direction:ltr;unicode-bidi:isolate}
+</style>
+</helmet>
+<div dir="rtl" style="min-height: 100vh; background: #F5F7FA; color: #0B1B2B; font-family: Vazirmatn, Tahoma, sans-serif; display: flex; flex-wrap: wrap; align-items: stretch">
+<div style="flex: 1 1 248px; max-width: 100%; display: flex">
+<dc-import name="Sidebar" active="evaluation" hint-size="248px,980px"></dc-import>
+</div>
+<main style="flex: 999 1 560px; min-width: 0; padding: 22px clamp(16px, 2.5vw, 36px) 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<dc-import name="Topbar" title="ارزیابی و بنچمارک" crumb="AEGIS / کیفیت / make bench" stage="none" hint-size="100%,140px"></dc-import>
+
+<section class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 18px 22px; display: flex; flex-wrap: wrap; gap: 18px; align-items: center; justify-content: space-between">
+<div style="display: flex; gap: 24px; flex-wrap: wrap; font-size: 12.5px">
+<div style="display: flex; flex-direction: column"><span style="color: #7A8898">آخرین اجرا</span><b style="font-size: 15px">امروز ۰۹:۱۰</b></div>
+<div style="display: flex; flex-direction: column"><span style="color: #7A8898">سناریو</span><b style="font-size: 15px">۲۵ = ۵ خانواده × ۵ seed</b></div>
+<div style="display: flex; flex-direction: column"><span style="color: #7A8898">کد</span><b class="mono" style="font-size: 14px">v0.1 · a41c9e2</b></div>
+<div style="display: flex; flex-direction: column"><span style="color: #7A8898">مدل</span><b class="mono" style="font-size: 14px">qwen3-30b-a3b</b></div>
+<div style="display: flex; flex-direction: column"><span style="color: #7A8898">خروجی</span><b class="mono" style="font-size: 14px">bench/report.md · results.csv</b></div>
+</div>
+<div style="display: flex; gap: 8px">
+<button type="button" style="background: #0A2540; color: #FFFFFF; border: none; border-radius: 12px; padding: 11px 20px; font-size: 14px; font-weight: 800; min-height: 44px">اجرای دوباره</button>
+<button type="button" style="background: #FFFFFF; color: #0A2540; border: 1px solid #CBD5E1; border-radius: 12px; padding: 11px 18px; font-size: 14px; font-weight: 700; min-height: 44px">خروجی برای اسلاید ۶</button>
+</div>
+</section>
+
+<section class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 10px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">شاخص‌ها در برابر هدف و مرجع علمی</h2>
+<div style="display: flex; gap: 14px; font-size: 12px; color: #5B6B7C">
+<span style="display: flex; gap: 6px; align-items: center"><span style="width: 14px; height: 8px; border-radius: 2px; background: #12C9A8"></span>نتیجه ما</span>
+<span style="display: flex; gap: 6px; align-items: center"><span style="width: 2px; height: 12px; background: #0A2540"></span>هدف</span>
+<span style="display: flex; gap: 6px; align-items: center"><span style="width: 8px; height: 8px; border-radius: 4px; background: #F5B83D"></span>مرجع منتشرشده</span>
+</div>
+</div>
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="6">
+<div style="display: grid; grid-template-columns: minmax(180px, 260px) minmax(0, 1fr) 90px; gap: 16px; align-items: center; padding: 12px 0; border-top: 1px solid #EEF1F5">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 14px; font-weight: 700">{{k.name}}</span>
+<span style="font-size: 11.5px; color: #7A8898">{{k.def}}</span>
+</div>
+<div style="position: relative; height: 22px; border-radius: 6px; background: #F1F4F8">
+<div class="grow" style="{{k.bar}}"></div>
+<span style="{{k.target}}"></span>
+<span style="{{k.ref}}" title="{{k.refName}}"></span>
+<span style="{{k.refLab}}">{{k.refName}}</span>
+</div>
+<div style="display: flex; flex-direction: column; align-items: flex-end">
+<span style="{{k.vs}}">{{k.v}}</span>
+<span style="font-size: 11px; color: #7A8898">هدف {{k.t}}</span>
+</div>
+</div>
+</sc-for>
+</section>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 16px">
+<div class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">۲۵ سناریو · خانواده × seed</h2>
+<div style="display: grid; grid-template-columns: 70px repeat(5, minmax(0, 1fr)); gap: 6px; font-size: 12px">
+<span></span>
+<sc-for list="{{seeds}}" as="sd" hint-placeholder-count="5"><span class="mono" style="text-align: center; color: #7A8898">{{sd}}</span></sc-for>
+<sc-for list="{{cells}}" as="c" hint-placeholder-count="30"><span style="{{c.s}}" title="{{c.tip}}">{{c.t}}</span></sc-for>
+</div>
+<div style="display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: #5B6B7C">
+<span style="display: flex; gap: 6px; align-items: center"><span style="width: 12px; height: 12px; border-radius: 3px; background: #12C9A8"></span>کشف + علت درست + تست معتبر</span>
+<span style="display: flex; gap: 6px; align-items: center"><span style="width: 12px; height: 12px; border-radius: 3px; background: #9BE5D4"></span>کشف + علت درست</span>
+<span style="display: flex; gap: 6px; align-items: center"><span style="width: 12px; height: 12px; border-radius: 3px; background: #F5B83D"></span>فقط کشف</span>
+<span style="display: flex; gap: 6px; align-items: center"><span style="width: 12px; height: 12px; border-radius: 3px; background: #E5484D"></span>کشف نشد</span>
+</div>
+</div>
+
+<div class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">مقایسه مدل‌ها روی همان ۲۵ سناریو</h2>
+<sc-for list="{{models}}" as="m" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-top: 1px solid #EEF1F5">
+<div style="display: flex; justify-content: space-between; align-items: center"><span class="mono" style="font-size: 13.5px; font-weight: 700">{{m.name}}</span><span style="{{m.tagS}}">{{m.tag}}</span></div>
+<sc-for list="{{m.bars}}" as="b" hint-placeholder-count="3">
+<div style="display: grid; grid-template-columns: 120px minmax(0, 1fr) 90px; gap: 10px; align-items: center; font-size: 12.5px">
+<span style="color: #5B6B7C">{{b.k}}</span>
+<div style="height: 10px; border-radius: 5px; background: #F1F4F8; overflow: hidden"><div class="grow" style="{{b.s}}"></div></div>
+<span style="font-weight: 700; text-align: left">{{b.v}}</span>
+</div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section class="rise" style="background: #FFF9EC; border: 1px solid #F6DFAE; border-radius: 20px; padding: 20px 24px; display: flex; gap: 14px; align-items: flex-start">
+<span style="flex: 0 0 32px; height: 32px; border-radius: 16px; background: #F5B83D; color: #3D2800; display: flex; align-items: center; justify-content: center; font-weight: 900">i</span>
+<p style="margin: 0; font-size: 14px; line-height: 2; color: #4A3500">این بنچمارک روی داده مصنوعی و شبیه‌ساز خودمان است؛ نتیجه را «اثبات امکان‌پذیری» می‌نامیم، نه دقت در محیط واقعی. مقایسه با LIBRO، Meta ACH و RCACopilot فقط برای نشان دادن معقول بودن هدف است. عددی که زیر هدف باشد همان‌طور گزارش می‌شود. عددهای این صفحه نمونه‌اند و از <span class="mono">bench/results.csv</span> پر می‌شوند.</p>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const fa = (n) => Number(n).toLocaleString('fa-IR');
+    const k = (name, def, v, t, ref, refName, lowerBetter, vTxt, tTxt) => {
+      const ok = lowerBetter ? v <= t : v >= t;
+      return { name, def, v: vTxt || fa(v) + '٪', t: tTxt || fa(t) + '٪', refName: refName || '',
+        bar: 'position:absolute;top:0;right:0;bottom:0;border-radius:6px;width:' + Math.min(100, v) + '%;background:' + (ok ? '#12C9A8' : '#F5B83D'),
+        target: 'position:absolute;top:-4px;bottom:-4px;width:2px;background:#0A2540;right:' + t + '%',
+        ref: ref ? 'position:absolute;top:5px;width:12px;height:12px;border-radius:6px;background:#F5B83D;border:2px solid #FFFFFF;margin-right:-6px;right:' + ref + '%' : 'display:none',
+        refLab: ref ? 'position:absolute;top:-18px;font-size:10.5px;color:#8A5A00;font-weight:700;white-space:nowrap;transform:translateX(50%);right:' + ref + '%' : 'display:none',
+        vs: 'font-size:18px;font-weight:900;color:' + (ok ? '#065E4F' : '#8A5A00') };
+    };
+    const kpis = [
+      k('کشف پیش از عرضه', 'F1 و F4 روی نسخه خطادار «متوقف»', 100, 100),
+      k('علت درست در ۳ فرضیه اول', 'مطابق ground truth، رتبه ۱ تا ۳', 76, 70, 76.6, 'RCACopilot ۷۶٫۶٪'),
+      k('تست معتبر از حادثه', 'روی buggy شکست، روی fixed عبور', 64, 60, 33, 'LIBRO ۳۳٪'),
+      k('پذیرش کارشناس', 'تأیید بدون ویرایش اساسی', 72, 70, 73, 'Meta ACH ۷۳٪'),
+      k('جلوگیری از تکرار', 'کمپین دوم با همان خطا متوقف شد', 100, 100),
+      k('ادعای بدون شاهد', 'پس از فیلتر کد', 0, 0, null, null, true, '۰', '۰'),
+      k('هشدار اشتباه', 'روی نسخه عادی در ۳۰ روز', 12, 30, null, null, true, '۰٫۴ در روز', 'زیر ۱ در روز')];
+    const fams = ['F1', 'F2', 'F3', 'F4', 'F5'];
+    const res = [[3, 3, 3, 3, 3], [3, 3, 2, 3, 3], [2, 3, 0, 2, 3], [3, 3, 3, 3, 3], [2, 1, 0, 2, 0]];
+    const col = ['#E5484D', '#F5B83D', '#9BE5D4', '#12C9A8'], txt = ['✗', 'کشف', 'علت', '✓'], tips = ['کشف نشد', 'فقط کشف', 'کشف + علت درست', 'کامل'];
+    const cells = [];
+    fams.forEach((f, i) => { cells.push({ t: f, s: 'font-family:JetBrains Mono,monospace;font-weight:700;color:#1E5BB8;display:flex;align-items:center;justify-content:flex-end', tip: f });
+      res[i].forEach((r) => cells.push({ t: txt[r], tip: tips[r], s: 'height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12.5px;background:' + col[r] + ';color:' + (r === 3 || r === 0 ? '#FFFFFF' : '#2A2200') })); });
+    const bar = (v, max, c, txtv) => ({ s: 'height:100%;border-radius:5px;width:' + Math.round(v / max * 100) + '%;background:' + c, v: txtv });
+    const models = [
+      { name: 'qwen3-30b-a3b', tag: 'مدل اصلی', tagS: 'font-size:11.5px;font-weight:800;background:#E3F7F1;color:#065E4F;border-radius:999px;padding:3px 10px', bars: [{ k: 'علت درست (۳ اول)', ...bar(76, 100, '#12C9A8', '۷۶٪') }, { k: 'هزینه هر تحقیق', ...bar(1.9, 4, '#F5B83D', '~۱٬۹۰۰ ت') }, { k: 'زمان هر تحقیق', ...bar(4.2, 8, '#1E73E8', '۴٫۲ دقیقه') }] },
+      { name: 'gpt-oss-120b', tag: 'مقایسه', tagS: 'font-size:11.5px;font-weight:800;background:#F1F4F8;color:#5B6B7C;border-radius:999px;padding:3px 10px', bars: [{ k: 'علت درست (۳ اول)', ...bar(80, 100, '#12C9A8', '۸۰٪') }, { k: 'هزینه هر تحقیق', ...bar(1.1, 4, '#F5B83D', '~۱٬۱۰۰ ت') }, { k: 'زمان هر تحقیق', ...bar(5.6, 8, '#1E73E8', '۵٫۶ دقیقه') }] },
+      { name: 'بدون LLM (فقط قواعد)', tag: 'خط پایه', tagS: 'font-size:11.5px;font-weight:800;background:#F1F4F8;color:#5B6B7C;border-radius:999px;padding:3px 10px', bars: [{ k: 'علت درست (۳ اول)', ...bar(28, 100, '#12C9A8', '۲۸٪') }, { k: 'هزینه هر تحقیق', ...bar(0, 4, '#F5B83D', '۰') }, { k: 'زمان هر تحقیق', ...bar(0.3, 8, '#1E73E8', '۱۸ ثانیه') }] }];
+    return { kpis, seeds: ['s1', 's2', 's3', 's4', 's5'], cells, models };
+  }
+}
+</script>
+</body>
+</html>

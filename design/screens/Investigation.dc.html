@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>AEGIS AI — پرونده حادثه</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F7FA}
+a{color:#1E5BB8;text-decoration:none}a:hover{color:#0A2540}
+button{font-family:inherit;cursor:pointer}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes think{0%,100%{opacity:.3}50%{opacity:1}}
+.rise{animation:rise .5s ease-out both}
+.think span{animation:think 1.2s infinite}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;direction:ltr;unicode-bidi:isolate}
+</style>
+</helmet>
+<div dir="rtl" style="min-height: 100vh; background: #F5F7FA; color: #0B1B2B; font-family: Vazirmatn, Tahoma, sans-serif; display: flex; flex-wrap: wrap; align-items: stretch">
+<div style="flex: 1 1 248px; max-width: 100%; display: flex">
+<dc-import name="Sidebar" active="investigation" hint-size="248px,980px"></dc-import>
+</div>
+<main style="flex: 999 1 560px; min-width: 0; padding: 22px clamp(16px, 2.5vw, 36px) 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<dc-import name="Topbar" title="پرونده INC-0142" crumb="AEGIS / عملیات / پرونده‌ها / از هشدار ALR-0142" stage="investigation" hint-size="100%,140px"></dc-import>
+
+<section class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 18px 22px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between">
+<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{flow}}" as="f" hint-placeholder-count="5">
+<span style="{{f.style}}">{{f.label}}</span><span style="{{f.sep}}">—</span>
+</sc-for>
+</div>
+<div style="display: flex; gap: 22px; font-size: 12.5px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column"><span style="color: #7A8898">اثر مالی</span><b style="font-size: 16px; color: #C4262B">۹۱۰ م ریال</b></div>
+<div style="display: flex; flex-direction: column"><span style="color: #7A8898">مسئول</span><b style="font-size: 16px">کارشناس فروش</b></div>
+<div style="display: flex; flex-direction: column"><span style="color: #7A8898">SLA</span><b style="font-size: 16px; color: #8A5A00">۲:۴۱ مانده</b></div>
+<div style="display: flex; flex-direction: column"><span style="color: #7A8898">بودجه ایجنت</span><b style="font-size: 16px">۷ / ۱۲ ابزار</b></div>
+</div>
+</section>
+
+<section style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+<div style="flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; gap: 4px; background: #E9EEF4; border-radius: 12px; padding: 4px; align-self: flex-start">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="2"><button type="button" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+</div>
+
+<sc-if value="{{isCase}}" hint-placeholder-val="{{ true }}">
+<div class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; gap: 18px; overflow-x: auto">
+<div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">درخت فرضیه‌ها</h2>
+<span style="font-size: 12px; color: #7A8898">هر شاخه با شاهد تأیید یا رد شد · ادعای بدون شاهد توسط کد حذف می‌شود</span>
+</div>
+<div style="min-width: 720px; display: flex; flex-direction: column; align-items: center; gap: 0">
+<div style="background: #0A2540; color: #FFFFFF; border-radius: 14px; padding: 12px 20px; font-size: 14.5px; font-weight: 700">چرا ترافیک داخلی «جشنواره پاییز» گران کسر می‌شود؟</div>
+<div style="width: 2px; height: 18px; background: #CBD5E1"></div>
+<div style="width: 68%; height: 2px; background: #CBD5E1"></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; width: 100%">
+<sc-for list="{{hyps}}" as="h" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; align-items: center">
+<div style="width: 2px; height: 18px; background: #CBD5E1"></div>
+<div style="{{h.box}}">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="{{h.chip}}">{{h.verdict}}</span><span style="font-size: 12px; font-weight: 800; color: #7A8898">{{h.rank}}</span></div>
+<span style="font-size: 14.5px; font-weight: 800; line-height: 1.7">{{h.title}}</span>
+<span style="font-size: 12.5px; color: #5B6B7C; line-height: 1.8">{{h.body}}</span>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{h.ev}}" as="e" hint-placeholder-count="3"><span style="{{e.s}}">{{e.id}}</span></sc-for>
+</div>
+</div>
+<sc-if value="{{h.hasSub}}" hint-placeholder-val="{{ false }}">
+<div style="width: 2px; height: 16px; background: #12C9A8"></div>
+<sc-for list="{{h.subs}}" as="sb" hint-placeholder-count="2">
+<div style="{{sb.s}}"><span style="font-weight: 800">{{sb.m}}</span> {{sb.t}}</div>
+</sc-for>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+
+<div class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; overflow-x: auto">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">پرونده شواهد</h2>
+<table style="width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 760px">
+<thead><tr style="text-align: right; color: #7A8898; font-size: 12px"><th style="padding: 8px; font-weight: 600">شاهد</th><th style="padding: 8px; font-weight: 600">ابزار</th><th style="padding: 8px; font-weight: 600">یافته</th><th style="padding: 8px; font-weight: 600">رابطه</th></tr></thead>
+<tbody>
+<sc-for list="{{evidence}}" as="e" hint-placeholder-count="7">
+<tr style="border-top: 1px solid #EEF1F5"><td style="padding: 11px 8px"><span class="mono" style="font-weight: 700; color: #1E5BB8">{{e.id}}</span></td><td style="padding: 11px 8px"><span class="mono" style="font-size: 12px; color: #5239B5">{{e.tool}}</span></td><td style="padding: 11px 8px; line-height: 1.8">{{e.what}}</td><td style="padding: 11px 8px"><span style="{{e.rs}}">{{e.rel}}</span></td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</sc-if>
+
+<sc-if value="{{isTrace}}" hint-placeholder-val="{{ false }}">
+<div class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 12px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">ردپای ایجنت · حلقه ماشین وضعیت</h2>
+<span class="mono" style="font-size: 12px; color: #7A8898">job_9140 · qwen3-30b-a3b · temperature=0 · 4m12s</span>
+</div>
+<sc-for list="{{trace}}" as="t" hint-placeholder-count="10">
+<div style="display: grid; grid-template-columns: 34px minmax(0, 1fr) 150px; gap: 12px; align-items: flex-start">
+<div style="display: flex; flex-direction: column; align-items: center; align-self: stretch">
+<span style="{{t.dot}}">{{t.n}}</span>
+<span style="flex: 1; width: 2px; background: #EEF1F5; min-height: 12px"></span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding-bottom: 14px; min-width: 0">
+<div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap"><span style="{{t.phaseS}}">{{t.phase}}</span><span class="mono" style="font-size: 12.5px; font-weight: 700; color: #0B1B2B">{{t.call}}</span></div>
+<span style="font-size: 13.5px; color: #33475B; line-height: 1.8">{{t.note}}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-end; font-size: 11.5px; color: #7A8898" class="mono">
+<span>{{t.lat}}</span>
+<div style="width: 120px; height: 5px; border-radius: 3px; background: #EEF1F5; overflow: hidden"><div style="{{t.bar}}"></div></div>
+<span>{{t.tok}}</span>
+</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</div>
+
+<aside style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div class="rise" style="{{confirmBox}}">
+<span style="font-size: 12.5px; font-weight: 700; color: #5239B5">پیشنهاد ایجنت — نیازمند تأیید</span>
+<span style="font-size: 17px; font-weight: 900; line-height: 1.7">علت: سرویس داخلی «ویدیو ایکس» در فهرست تعرفه ترجیحی ثبت نشده است.</span>
+<span style="font-size: 13px; color: #5B6B7C; line-height: 1.8">۴ شاهد موافق · ۰ مخالف · ۰ گم‌شده. AEGIS علت را تأیید نمی‌کند؛ شما تأیید می‌کنید.</span>
+<button type="button" onClick="{{confirm}}" style="{{confirmBtn}}">{{confirmLabel}}</button>
+<sc-if value="{{confirmed}}" hint-placeholder-val="{{ false }}">
+<a href="Memory.dc.html" style="background: #FFFFFF; color: #065E4F; border: 1px solid #12C9A8; border-radius: 12px; padding: 12px 18px; font-size: 14.5px; font-weight: 800; text-align: center; min-height: 46px; box-sizing: border-box; display: flex; align-items: center; justify-content: center">ساخت تست از این حادثه ←</a>
+</sc-if>
+</div>
+
+<div class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 20px 22px; display: flex; flex-direction: column">
+<h2 style="margin: 0 0 14px; font-size: 16px; font-weight: 800">خط زمان</h2>
+<sc-for list="{{timeline}}" as="l" hint-placeholder-count="6">
+<div style="display: flex; gap: 12px">
+<div style="display: flex; flex-direction: column; align-items: center; flex: 0 0 12px"><span style="{{l.dot}}"></span><span style="flex: 1; width: 2px; background: #EEF1F5; min-height: 8px"></span></div>
+<div style="display: flex; flex-direction: column; padding-bottom: 12px"><span class="mono" style="font-size: 11.5px; color: #7A8898; text-align: right">{{l.at}}</span><span style="font-size: 13.5px; line-height: 1.7">{{l.what}}</span></div>
+</div>
+</sc-for>
+</div>
+
+<div class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 20px 22px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 16px; font-weight: 800">پیگیری‌ها</h2><span style="font-size: 11.5px; color: #5239B5; font-weight: 700">پیشنهاد ایجنت</span></div>
+<sc-for list="{{follow}}" as="f" hint-placeholder-count="4">
+<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; line-height: 1.8; padding: 6px 0; border-top: 1px solid #EEF1F5"><input type="checkbox" checked="{{f.done}}" style="width: 18px; height: 18px; margin-top: 4px; accent-color: #12C9A8">{{f.t}}</label>
+</sc-for>
+</div>
+</aside>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1650}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { view: 'case', confirmed: false }; }
+  renderVals() {
+    const s = this.state;
+    const stages = ['هشدار', 'در تحقیق', 'علت تأییدشده', 'تست ساخته شد', 'بسته'];
+    const cur = s.confirmed ? 2 : 1;
+    const flow = stages.map((l, i) => ({ label: l, style: 'font-size:13px;font-weight:700;border-radius:999px;padding:6px 12px;' + (i < cur ? 'background:#E3F7F1;color:#065E4F' : i === cur ? 'background:#6E56CF;color:#FFFFFF' : 'background:#F1F4F8;color:#7A8898'), sep: 'color:#CBD5E1;font-size:12px;' + (i === stages.length - 1 ? 'display:none' : '') }));
+    const tabs = [['case', 'پرونده و فرضیه‌ها'], ['trace', 'ردپای ایجنت']].map((t) => ({ label: t[1], pick: () => this.setState({ view: t[0] }), style: 'border:none;border-radius:9px;padding:9px 18px;font-size:14px;min-height:40px;' + (s.view === t[0] ? 'background:#FFFFFF;color:#0A2540;font-weight:800;box-shadow:0 1px 4px rgba(10,37,64,.12)' : 'background:none;color:#5B6B7C;font-weight:600') }));
+    const evS = (k) => 'font-family:JetBrains Mono,monospace;font-size:11px;font-weight:600;border-radius:6px;padding:2px 7px;direction:ltr;' + (k === '+' ? 'background:#E3F7F1;color:#065E4F' : k === '-' ? 'background:#FDE8E8;color:#C4262B' : 'background:#FFF4DC;color:#8A5A00');
+    const hyp = (rank, verdict, t, title, body, ev, subs) => ({ rank, verdict, title, body, hasSub: !!subs, subs: (subs || []).map((x) => ({ m: x[0], t: x[1], s: 'width:92%;font-size:12.5px;line-height:1.7;border-radius:10px;padding:8px 10px;margin-top:6px;' + (x[0] === '✓' ? 'background:#ECFBF6;color:#065E4F;border:1px solid #BDEFE2' : 'background:#F8FAFC;color:#7A8898;border:1px solid #EEF1F5;text-decoration:line-through') })),
+      ev: ev.map((e) => ({ id: e[1], s: evS(e[0]) })),
+      chip: 'font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 9px;' + ({ ok: 'background:#E3F7F1;color:#065E4F', bad: 'background:#FDE8E8;color:#C4262B', warn: 'background:#FFF4DC;color:#8A5A00' })[t],
+      box: 'width:100%;box-sizing:border-box;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;' + (t === 'ok' ? 'background:#F7FDFB;border:2px solid ' + (s.confirmed ? '#12C9A8' : '#7FDCC8') : 'background:#FFFFFF;border:1px solid #E3E8EF;opacity:.82') });
+    const hyps = [hyp('#۱', s.confirmed ? 'تأیید کارشناس' : 'پشتیبانی‌شده', 'ok', 'سرویس داخلی جدید در فهرست ترجیحی نیست', 'شروع مغایرت با راه‌اندازی سرویس هم‌زمان است؛ فقط ترافیک همین سرویس.', [['+', 'ev_12'], ['+', 'ev_15'], ['+', 'ev_19'], ['+', 'ev_21']], [['✓', 'سرویس «ویدیو ایکس» از ۲۱:۰۰ فعال شد'], ['✗', 'قاعده ضریب داخلی تغییر کرده؟ نه']]),
+      hyp('#۲', 'رد شد', 'bad', 'خطای ضریب در یک کانال فروش', 'مغایرت در همه کانال‌ها یکسان است.', [['-', 'ev_07'], ['-', 'ev_08']]),
+      hyp('#۳', 'شاهد ناکافی', 'warn', 'تأخیر در ثبت رخداد مصرف', 'زمان ورود رخدادها عادی است.', [['?', 'ev_03']])];
+    const relS = (k) => 'font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px;' + ({ '+': 'background:#E3F7F1;color:#065E4F', '-': 'background:#FDE8E8;color:#C4262B', '?': 'background:#FFF4DC;color:#8A5A00' })[k];
+    const evidence = [['ev_12', 'diff_expected_actual', 'در ۳٬۴۸۲ تراکنش ضریب بین‌الملل به‌جای داخلی؛ قیمت بسته درست', '+', 'موافق #۱'], ['ev_15', 'domestic_service_registry', '«ویدیو ایکس» در فهرست تعرفه ترجیحی نیست', '+', 'موافق #۱'], ['ev_19', 'catalog_changes', 'سرویس جدید ۲۱:۰۰ اضافه شد؛ هشدار از ۲۱:۱۵', '+', 'موافق #۱'], ['ev_21', 'search_tickets', '۱۶۸ تیکت در خوشه «ترافیک داخلی حساب شد»', '+', 'موافق #۱'], ['ev_07', 'query_metric', 'نرخ مغایرت در اپ، USSD و نمایندگی برابر', '-', 'مخالف #۲'], ['ev_08', 'sample_transactions', 'نمونه ۵۰ تراکنش از هر کانال؛ الگو یکسان', '-', 'مخالف #۲'], ['ev_03', 'query_metric', 'تأخیر ورود رخداد زیر ۲ دقیقه، عادی', '?', 'برای #۳ کافی نیست']]
+      .map((e) => ({ id: e[0], tool: e[1], what: e[2], rel: e[4], rs: relS(e[3]) }));
+    const ph = { Triage: ['#E8F1FD', '#1E5BB8'], Plan: ['#F0EDFB', '#5239B5'], Tool: ['#F1F4F8', '#33475B'], Check: ['#E3F7F1', '#065E4F'], Review: ['#FFF4DC', '#8A5A00'] };
+    const trace = [['Triage', 'get_alert("ALR-0142")', 'پنجره ۲۱:۱۵ تا اکنون، فقط ترافیک داخلی', 0.4, 820], ['Plan', 'plan → 3 hypotheses', 'سه فرضیه اولیه و ابزار لازم برای هر کدام', 6.1, 2310], ['Tool', 'diff_expected_actual(txn_ids[50])', 'اختلاف فقط در ضریب تعرفه → ev_12', 1.2, 1140], ['Tool', 'query_metric("mismatch_rate", group_by="channel")', 'همه کانال‌ها یکسان → ev_07', 0.8, 960], ['Check', 'evidence check', 'فرضیه #۲ رد شد؛ #۱ قوی‌تر', 4.3, 1820], ['Tool', 'catalog_changes("20:00","22:00")', 'سرویس «ویدیو ایکس» ۲۱:۰۰ اضافه شد → ev_19', 0.6, 740], ['Tool', 'domestic_service_registry("video-x")', 'در فهرست نیست → ev_15', 0.3, 610], ['Tool', 'search_tickets("داخلی بین‌الملل")', '۱۶۸ تیکت در یک خوشه → ev_21', 1.9, 1280], ['Tool', 'similar_incidents("سرویس داخلی ثبت‌نشده")', 'الگوی مشابه: رگولاتوری مهر ۱۴۰۵', 0.9, 900], ['Review', 'final → case file', '۳ فرضیه رتبه‌بندی‌شده، ۹ شاهد؛ ادعای بی‌شاهد: ۰', 5.4, 2640]]
+      .map((t, i) => ({ n: (i + 1).toLocaleString('fa-IR'), phase: t[0], call: t[1], note: t[2], lat: t[3] + 's', tok: t[4].toLocaleString('en') + ' tok', bar: 'height:100%;border-radius:3px;width:' + Math.round(t[3] / 6.1 * 100) + '%;background:' + (t[3] / 6.1 > 0.75 ? '#E5484D' : t[3] / 6.1 > 0.5 ? '#F5B83D' : '#12C9A8'),
+        phaseS: 'font-size:11px;font-weight:800;border-radius:6px;padding:2px 8px;background:' + ph[t[0]][0] + ';color:' + ph[t[0]][1],
+        dot: 'width:28px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:' + ph[t[0]][0] + ';color:' + ph[t[0]][1] }));
+    const tl = [['21:00', 'سرویس «ویدیو ایکس» در کاتالوگ اضافه شد', '#94A3B8'], ['21:15', 'شروع مغایرت (کنترل قطعی)', '#E5484D'], ['21:38', 'هشدار ALR-0142 · z = ۷٫۸ · ادغام با موج شکایت', '#E5484D'], ['21:39', 'ایجنت تحقیق شروع شد', '#6E56CF'], ['21:43', 'پرونده با ۳ فرضیه و ۹ شاهد آماده شد', '#6E56CF']];
+    if (s.confirmed) tl.push(['21:47', 'کارشناس فروش علت #۱ را تأیید کرد', '#12C9A8']);
+    const timeline = tl.map((l) => ({ at: l[0], what: l[1], dot: 'width:12px;height:12px;border-radius:6px;margin-top:4px;background:' + l[2] }));
+    const follow = [['ساخت تست عمومی: «هر سرویس داخلی جدید باید در فهرست ترجیحی باشد»', s.confirmed], ['افزودن «ویدیو ایکس» به فهرست ترجیحی (توسط تیم تعرفه)', false], ['برآورد بازپرداخت ۳٬۴۸۲ تراکنش', false], ['افزودن بررسی فهرست به چک‌لیست راه‌اندازی سرویس', false]].map((f) => ({ t: f[0], done: f[1] }));
+    return { flow, tabs, isCase: s.view === 'case', isTrace: s.view === 'trace', hyps, evidence, trace, timeline, follow, confirmed: s.confirmed,
+      confirm: () => this.setState({ confirmed: true }), confirmLabel: s.confirmed ? 'علت تأیید شد ✓' : 'تأیید علت',
+      confirmBtn: 'border:none;border-radius:12px;padding:13px 18px;font-size:15px;font-weight:800;min-height:48px;' + (s.confirmed ? 'background:#E3F7F1;color:#065E4F' : 'background:#0A2540;color:#FFFFFF'),
+      confirmBox: 'border-radius:20px;padding:20px 22px;display:flex;flex-direction:column;gap:12px;' + (s.confirmed ? 'background:#F4FCF9;border:2px solid #12C9A8' : 'background:#FBFAFF;border:2px solid #6E56CF') };
+  }
+}
+</script>
+</body>
+</html>

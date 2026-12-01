@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>AEGIS AI — حافظه تست‌ها</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F7FA}
+a{color:#1E5BB8;text-decoration:none}a:hover{color:#0A2540}
+button{font-family:inherit;cursor:pointer}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(18,201,168,.0)}50%{box-shadow:0 0 0 8px rgba(18,201,168,.18)}}
+.rise{animation:rise .5s ease-out both}
+.pop{animation:pop .5s cubic-bezier(.2,.8,.2,1) both}
+.glow{animation:glow 2.2s ease-in-out infinite}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;direction:ltr;unicode-bidi:isolate}
+</style>
+</helmet>
+<div dir="rtl" style="min-height: 100vh; background: #F5F7FA; color: #0B1B2B; font-family: Vazirmatn, Tahoma, sans-serif; display: flex; flex-wrap: wrap; align-items: stretch">
+<div style="flex: 1 1 248px; max-width: 100%; display: flex">
+<dc-import name="Sidebar" active="memory" hint-size="248px,980px"></dc-import>
+</div>
+<main style="flex: 999 1 560px; min-width: 0; padding: 22px clamp(16px, 2.5vw, 36px) 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<dc-import name="Topbar" title="حافظه تست‌ها" crumb="AEGIS / عملیات / حادثه به تست" stage="memory" hint-size="100%,140px"></dc-import>
+
+<section class="rise" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); background: #FFFFFF; border: 2px solid #12C9A8; border-radius: 22px; overflow: hidden">
+<div style="padding: 22px 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+<span style="font-size: 12px; font-weight: 800; background: #F0EDFB; color: #5239B5; border-radius: 999px; padding: 4px 10px">پیشنهاد Qwen3 از INC-0142</span>
+<span style="font-size: 12px; font-weight: 800; background: #E8F1FD; color: #1E5BB8; border-radius: 999px; padding: 4px 10px">قاعده عمومی، نه فقط همین مورد</span>
+</div>
+<span style="font-size: 20px; font-weight: 900; line-height: 1.6">هر سرویس داخلی جدید باید پیش از دریافت ترافیک در فهرست تعرفه ترجیحی باشد</span>
+<pre class="mono" style="margin: 0; font-size: 13px; line-height: 1.9; background: #0B1B2B; color: #CFE6F5; border-radius: 14px; padding: 16px 18px; white-space: pre-wrap; text-align: left"><span style="color: #7FDCC8">given</span>  service S with S.domestic == true
+       and S.activated_at &lt;= event.time
+<span style="color: #7FDCC8">when</span>   a data event hits S
+<span style="color: #7FDCC8">expect</span> S in domestic_registry(at = event.time)
+       and charge.rate == tariff.domestic_rate
+<span style="color: #6F8A9E"># scope: product_family=data · source: INC-0142 · ev_12, ev_15</span></pre>
+<div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+<span style="font-weight: 700">تلاش‌های مدل</span>
+<span style="display: flex; gap: 8px; align-items: center"><span style="font-size: 11px; font-weight: 800; background: #FDE8E8; color: #C4262B; border-radius: 6px; padding: 2px 8px">تلاش ۱</span>روی نسخه خطادار هم عبور کرد ← تست بی‌اثر؛ بازخورد به مدل</span>
+<span style="display: flex; gap: 8px; align-items: center"><span style="font-size: 11px; font-weight: 800; background: #E3F7F1; color: #065E4F; border-radius: 6px; padding: 2px 8px">تلاش ۲</span>شرط «در زمان رخداد» اضافه شد ← معتبر</span>
+</div>
+</div>
+<div style="background: #F7FDFB; padding: 22px 24px; display: flex; flex-direction: column; gap: 16px; border-right: 1px solid #DDF3EC">
+<span style="font-size: 15px; font-weight: 800">اعتبارسنجی خودکار</span>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{checks}}" as="c" hint-placeholder-count="3">
+<div style="{{c.box}}">
+<span class="pop" style="{{c.icon}}">{{c.mark}}</span>
+<span style="font-size: 13px; font-weight: 700">{{c.v}}</span>
+<span style="{{c.rs}}">{{c.r}}</span>
+<span style="font-size: 11.5px; color: #7A8898">{{c.need}}</span>
+</div>
+</sc-for>
+</div>
+<span style="font-size: 13px; color: #33475B; line-height: 1.9">شرط پذیرش: روی نسخه معیوب <b>شکست</b> و روی نسخه‌های سالم <b>عبور</b>. هر سه برقرار است.</span>
+<button type="button" onClick="{{approve}}" style="{{approveBtn}}">{{approveLabel}}</button>
+</div>
+</section>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 14px">
+<sc-for list="{{stats}}" as="k" hint-placeholder-count="4">
+<div class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 18px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px; color: #5B6B7C">{{k.label}}</span>
+<span style="{{k.vs}}">{{k.v}}</span>
+<span style="font-size: 12px; color: #7A8898">{{k.note}}</span>
+</div>
+</sc-for>
+</section>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 16px">
+<div class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">رشد حافظه و دفعات «گرفتن» خطا</h2>
+<div style="display: flex; gap: 12px; font-size: 12px; color: #5B6B7C">
+<span style="display: flex; gap: 6px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 3px; background: #BBD4F7"></span>از قاعده</span>
+<span style="display: flex; gap: 6px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 3px; background: #6E56CF"></span>از حادثه</span>
+<span style="display: flex; gap: 6px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 5px; background: #E5484D"></span>خطا گرفته شد</span>
+</div>
+</div>
+<div style="display: flex; align-items: flex-end; gap: 10px; height: 200px; padding-top: 24px">
+<sc-for list="{{weeks}}" as="w" hint-placeholder-count="8">
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end">
+<sc-if value="{{w.caught}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 800; color: #C4262B; background: #FDE8E8; border-radius: 999px; padding: 1px 7px">{{w.c}}</span></sc-if>
+<div style="{{w.inc}}"></div>
+<div style="{{w.rule}}"></div>
+<span style="font-size: 11px; color: #7A8898">{{w.l}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+<div class="rise" style="background: #0A2540; color: #FFFFFF; border-radius: 20px; padding: 24px 26px; display: flex; flex-direction: column; gap: 14px; justify-content: center">
+<span style="font-size: 12.5px; color: #7FDCC8; font-weight: 700">بستن حلقه</span>
+<span style="font-size: 22px; font-weight: 900; line-height: 1.6">کمپین بعدی «بسته ورزشی» همان خطا را داشت و پیش از عرضه متوقف شد.</span>
+<span style="font-size: 14px; color: #C9D8E4; line-height: 1.9">سرویس داخلی «پخش زنده ورزش» در فهرست ترجیحی نبود. تست <span class="mono" style="color: #7FDCC8">T-1248</span> که امروز از INC-0142 ساخته شد، در پیش‌آزمون CIRC-1405-10 شکست خورد — صفر ریال نشت.</span>
+<a href="Rehearsal.dc.html" style="align-self: flex-start; background: #12C9A8; color: #06352C; border-radius: 12px; padding: 11px 18px; font-size: 14px; font-weight: 800">دیدن آن پیش‌آزمون ←</a>
+</div>
+</section>
+
+<section class="rise" style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; overflow-x: auto">
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">کتابخانه تست‌ها</h2>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="4"><button type="button" onClick="{{f.pick}}" style="{{f.style}}">{{f.label}}</button></sc-for>
+</div>
+</div>
+<table style="width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 980px">
+<thead><tr style="text-align: right; color: #7A8898; font-size: 12px"><th style="padding: 8px; font-weight: 600">تست</th><th style="padding: 8px; font-weight: 600">عنوان</th><th style="padding: 8px; font-weight: 600">منشأ</th><th style="padding: 8px; font-weight: 600">بازه کاربرد</th><th style="padding: 8px; font-weight: 600">آخرین اجرا</th><th style="padding: 8px; font-weight: 600">دفعات گرفتن خطا</th><th style="padding: 8px; font-weight: 600">وضعیت</th><th style="padding: 8px; font-weight: 600">تأییدکننده</th></tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
+<tr style="{{r.tr}}">
+<td style="padding: 12px 8px"><span class="mono" style="font-weight: 700; color: #1E5BB8">{{r.id}}</span></td>
+<td style="padding: 12px 8px; font-weight: 600">{{r.title}}</td>
+<td style="padding: 12px 8px"><span style="{{r.os}}">{{r.origin}}</span></td>
+<td style="padding: 12px 8px; color: #5B6B7C">{{r.scope}}</td>
+<td style="padding: 12px 8px; color: #5B6B7C">{{r.last}}</td>
+<td style="padding: 12px 8px; font-weight: 800">{{r.caught}}</td>
+<td style="padding: 12px 8px"><span style="{{r.ss}}">{{r.status}}</span></td>
+<td style="padding: 12px 8px">{{r.by}}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1600}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { approved: false, filter: 'all' }; }
+  renderVals() {
+    const s = this.state, fa = (n) => Number(n).toLocaleString('fa-IR');
+    const checks = [['نسخه خطادار', 'شکست', 'باید شکست بخورد', 0], ['نسخه اصلاح‌شده', 'عبور', 'باید عبور کند', 1], ['نسخه عادی', 'عبور', 'باید عبور کند', 1]].map((c, i) => ({ v: c[0], r: c[1], need: c[2], mark: '✓',
+      box: 'background:#FFFFFF;border:1px solid #DDF3EC;border-radius:14px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center',
+      icon: 'animation-delay:' + (i * 0.25) + 's;width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:#FFFFFF;background:#12C9A8',
+      rs: 'font-size:13px;font-weight:900;color:' + (c[3] ? '#065E4F' : '#C4262B') }));
+    const stats = [['تست‌های حافظه', s.approved ? '۱٬۲۴۸' : '۱٬۲۴۷', 'اجرا در هر پیش‌آزمون مرتبط', '#0B1B2B'], ['از حوادث تأییدشده', s.approved ? '۶۸' : '۶۷', 'نرخ تبدیل حادثه به تست معتبر [run]', '#5239B5'], ['خطای گرفته‌شده پیش از عرضه', '۹', 'هر بار یعنی یک تکرار نشد', '#065E4F'], ['نیازمند بازبینی', '۳', 'سیاست مصوب عوض شده؛ مسدودکننده نیست', '#8A5A00']]
+      .map((k) => ({ label: k[0], v: k[1], note: k[2], vs: 'font-size:28px;font-weight:900;color:' + k[3] }));
+    const wk = [[980, 41, 0], [1010, 45, 1], [1046, 49, 0], [1080, 53, 2], [1110, 57, 1], [1140, 60, 2], [1162, 64, 1], [1180, s.approved ? 68 : 67, 2]];
+    const weeks = wk.map((w, i) => ({ l: 'هفته ' + fa(i + 1), caught: w[2] > 0, c: fa(w[2]), rule: 'width:100%;max-width:44px;border-radius:0 0 6px 6px;height:' + Math.round(w[0] / 1250 * 140) + 'px;background:#BBD4F7', inc: 'width:100%;max-width:44px;border-radius:6px 6px 0 0;height:' + Math.round(w[1] / 70 * 26) + 'px;background:#6E56CF' }));
+    const fdef = [['all', 'همه'], ['inc', 'از حادثه'], ['rule', 'از قاعده'], ['rev', 'نیازمند بازبینی']];
+    const filters = fdef.map((f) => ({ label: f[1], pick: () => this.setState({ filter: f[0] }), style: 'border-radius:999px;padding:7px 14px;font-size:13px;min-height:36px;' + (s.filter === f[0] ? 'background:#0A2540;color:#FFFFFF;border:1px solid #0A2540;font-weight:700' : 'background:#FFFFFF;color:#33475B;border:1px solid #E3E8EF;font-weight:600') }));
+    const oS = (k) => 'font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap;' + (k === 'inc' ? 'background:#F0EDFB;color:#5239B5' : 'background:#E8F1FD;color:#1E5BB8');
+    const sS = (k) => 'font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px;' + ({ ok: 'background:#E3F7F1;color:#065E4F', wait: 'background:#FFF4DC;color:#8A5A00', rev: 'background:#FFF4DC;color:#8A5A00' })[k];
+    const all = [['T-1248', 'هر سرویس داخلی جدید در فهرست ترجیحی', 'inc', 'INC-0142', 'داده · همه کانال‌ها', 'امروز ۱۴:۲۲', 1, s.approved ? 'ok' : 'wait', s.approved ? 'فعال' : 'منتظر تأیید', s.approved ? 'کارشناس فروش' : '—', true],
+      ['T-0101', 'قیمت هر گیگ در بازه مصوب', 'inc', 'ایرانسل ۱۳۹۷', 'داده', 'امروز ۱۱:۱۸', 3, 'ok', 'فعال', 'کارشناس فروش'],
+      ['T-0102', 'تخفیف خرید اول نه در تمدید', 'inc', 'INC-0088 · Vodafone', 'تمدید', 'دیروز', 2, 'ok', 'فعال', 'کارشناس فروش'],
+      ['T-0117', 'هر پرداخت فقط یک بار کسر', 'inc', 'INC-0127', 'پرداخت', 'دیروز', 1, 'ok', 'فعال', 'کارشناس فروش'],
+      ['T-0204', 'تعرفه یکسان در همه کانال‌ها', 'inc', 'EE · Ofcom ۲۰۱۷', 'همه', '۲ روز پیش', 1, 'ok', 'فعال', 'کارشناس فروش'],
+      ['T-R-PB-*', 'تست‌های مرزی R-PRICE-BAND (۱۸۸)', 'rule', 'CIRC-1405-07 §۲', 'داده', 'امروز ۱۱:۱۸', 1, 'ok', 'فعال', 'کارشناس فروش'],
+      ['T-0031', 'سقف تخفیف ۳۰٪ جشنواره', 'rule', 'CIRC-1404-11 §۴', 'جشنواره', '۵ روز پیش', 0, 'rev', 'نیازمند بازبینی', 'کارشناس فروش']];
+    const rows = all.filter((r) => s.filter === 'all' || (s.filter === 'inc' && r[2] === 'inc') || (s.filter === 'rule' && r[2] === 'rule') || (s.filter === 'rev' && r[7] === 'rev'))
+      .map((r) => ({ id: r[0], title: r[1], origin: r[3], os: oS(r[2]), scope: r[4], last: r[5], caught: fa(r[6]), ss: sS(r[7]), status: r[8], by: r[9], tr: 'border-top:1px solid #EEF1F5;' + (r[10] ? 'background:#F7FDFB' : '') }));
+    return { checks, stats, weeks, filters, rows,
+      approve: () => this.setState({ approved: true }), approveLabel: s.approved ? 'در حافظه است · از این پس در هر پیش‌آزمون داده اجرا می‌شود' : 'تأیید و ورود به حافظه',
+      approveBtn: 'border:none;border-radius:12px;padding:13px 18px;font-size:14.5px;font-weight:800;min-height:48px;' + (s.approved ? 'background:#E3F7F1;color:#065E4F' : 'background:#0A2540;color:#FFFFFF') };
+  }
+}
+</script>
+</body>
+</html>

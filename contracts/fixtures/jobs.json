@@ -1,0 +1,11 @@
+[
+  {
+    "job_id": "job_9131",
+    "type": "rehearsal.run",
+    "state": "done",
+    "progress_bp": 10000,
+    "attempts": 1,
+    "worker": "worker-1",
+    "result_ref": "RH-9131"
+  }
+]

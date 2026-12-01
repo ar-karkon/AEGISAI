@@ -1,0 +1,6 @@
+{
+  "fault_id": "FX-001",
+  "detected": true,
+  "where": "rehearsal",
+  "correct_cause_rank": 1
+}

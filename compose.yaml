@@ -1,0 +1,54 @@
+# AEGIS — one command on the Arvan server: `make up`
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: aegis
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-aegis}
+      POSTGRES_DB: aegis
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aegis"]
+      interval: 5s
+      retries: 20
+    # no published port: only reachable inside the compose network
+
+  api:
+    build: ./api
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://aegis:${POSTGRES_PASSWORD:-aegis}@db:5432/aegis
+    depends_on:
+      db: {condition: service_healthy}
+    volumes: ["./contracts:/srv/contracts:ro", "./data:/srv/data:ro"]
+
+  worker:
+    build: ./api
+    command: ["python", "-m", "app.worker"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://aegis:${POSTGRES_PASSWORD:-aegis}@db:5432/aegis
+    depends_on:
+      db: {condition: service_healthy}
+    volumes: ["./data:/srv/data:ro"]
+    profiles: ["full"]   # enabled once app/worker.py exists (WS3)
+
+  web:
+    build: ./web
+    environment:
+      NEXT_PUBLIC_API_BASE: /api/v1
+    profiles: ["full"]   # enabled once web/ is scaffolded (WS5)
+
+  caddy:
+    image: caddy:2
+    ports: ["80:80", "443:443"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddydata:/data"]
+    environment:
+      AEGIS_DOMAIN: ${AEGIS_DOMAIN:-localhost}
+      DEMO_USER: ${DEMO_USER:-demo}
+      DEMO_PASS_HASH: ${DEMO_PASS_HASH:-}
+    depends_on: [api]
+
+volumes:
+  dbdata:
+  caddydata:

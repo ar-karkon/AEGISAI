@@ -1,0 +1,16 @@
+[
+  {
+    "cluster_id": "C1",
+    "label_fa": "ترافیک داخلی حساب شد",
+    "size": 168,
+    "growth_ratio": 14.0,
+    "sample_ticket_ids": []
+  },
+  {
+    "cluster_id": "C2",
+    "label_fa": "حجم بسته زود تمام شد",
+    "size": 41,
+    "growth_ratio": 1.2,
+    "sample_ticket_ids": []
+  }
+]
