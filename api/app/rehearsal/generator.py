@@ -174,12 +174,15 @@ def _sale_tests(rule: Rule, rng: random.Random) -> Iterator[TestCase]:
 def _usage_tests(rule: Rule, rng: random.Random, per_service: int = 24) -> Iterator[TestCase]:
     ids = _Ids(rule.rule_id)
     services = cat.services_payload()
+    # `when` here can depend on what the system under test holds (registry.registered): the runner checks it on the
+    # run's context and a case outside the rule's scope is not a failure of that rule
+    applies = {"applies_if": rule.when.model_dump(by_alias=True, exclude_none=True)} if rule.when is not None else {}
     for svc in cat.DOMESTIC_SERVICES:
         volumes = [1, 2, 3] + sorted(rng.randint(4, 5000) for _ in range(per_service))
         for vol in volumes:
             kind = "boundary" if vol <= 3 else "positive"  # 1..3 MB sit on the ceil() rounding edges
             yield _case(ids, rule, kind, f"{vol} MB to {svc.service_id}", {"services": services},
-                        {"action": "usage", "service_id": svc.service_id, "volume_mb": vol, "at": cat.LAUNCH_AT.isoformat()},
+                        {"action": "usage", "service_id": svc.service_id, "volume_mb": vol, "at": cat.LAUNCH_AT.isoformat(), **applies},
                         rule.assert_, {"product_family": "data", "service_id": svc.service_id})
 
 

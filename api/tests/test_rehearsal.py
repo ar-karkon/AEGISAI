@@ -61,16 +61,30 @@ def test_f4_blocks_buggy():
     assert rep.estimated_delta_irr > 0
 
 
-@pytest.mark.parametrize("family,rule", [("F2", "R-DOMESTIC-RATE"), ("F3", "R-RENEWAL-PRICE"), ("F5", "R-TARIFF-ALL-CHANNELS")])
+@pytest.mark.parametrize("family,rule", [("F3", "R-RENEWAL-PRICE"), ("F5", "R-TARIFF-ALL-CHANNELS")])
 def test_other_families_fail_only_their_rule(family, rule):
     rep = run_rehearsal(RS, "buggy", faults=[family])
     assert rep.readiness == Readiness.blocked
     assert {f.rule_id for f in rep.failures} == {rule}
 
 
-def test_default_buggy_has_every_family():
+def test_default_buggy_has_every_family_the_circular_covers():
     rep = run_rehearsal(RS, "buggy")
-    assert {f.rule_id for f in rep.failures} == {r.rule_id for r in RS.rules}
+    assert {f.rule_id for f in rep.failures} == {r.rule_id for r in RS.rules} - {"R-DOMESTIC-RATE"}
+
+
+def test_f2_escapes_the_circular_and_memory_stops_it():
+    """Clause 5 covers REGISTERED services; a new one the operator never registered is outside it (PLAN: F2 is found
+    after launch). The incident's general test — every ELIGIBLE service — then stops the next campaign."""
+    rep = run_rehearsal(RS, "buggy", faults=["F2"])
+    assert rep.readiness == Readiness.ready and rep.failures == []
+    general = TestCase(test_id="T-INC-F2", title="هر سرویس داخلی مشمول با ضریب مصوب", origin="incident", origin_ref="INC-F2",
+                       kind="regression", given={"services": cat.services_payload()},
+                       when={"action": "usage", "service_id": "DS-MSG-NEW", "volume_mb": 63, "at": cat.LAUNCH_AT.isoformat()},
+                       expect={"and": [{"in": ["event.service_id", "registry.domestic"]}, {"eq": ["charge.rate", "tariff.domestic_rate"]}]})
+    again = run_rehearsal(RS, "buggy", faults=["F2"], memory_tests=[general])
+    assert again.readiness == Readiness.blocked and [f.test_id for f in again.failures] == ["T-INC-F2"]
+    assert run_rehearsal(RS, "fixed", memory_tests=[general]).readiness == Readiness.ready
 
 
 def test_report_counts_and_duration_are_measured():

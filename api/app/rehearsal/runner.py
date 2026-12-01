@@ -3,8 +3,9 @@
 For every test:  expected = oracle(...)  vs  actual = sut(version, ...)  (docs/PLAN.md «پیش‌آزمون»).
 
 Outcome
-- pass:    actual == expected AND the test's `expect` condition holds on the context built from
-           the SUT's output (item.price_irr := price the system sells at, charge.* := what it did).
+- pass:    actual == expected AND the test's `expect` condition holds on the context built from the SUT's
+           output (item.price_irr := price the system sells at, charge.* := what it did); or the case is
+           outside the rule's scope at run time (`when.applies_if` false on the run's context).
 - fail:    otherwise.
 - unknown: the oracle cannot decide or `expect` needs a field the case does not have.
 - error:   the SUT or the case itself raised (malformed rule, unknown action...).
@@ -105,7 +106,7 @@ def _usage(t: TestCase, sut: SalesSystem) -> tuple[Any, Any, int | None, dict]:
     eligible = [i for i, s in services.items() if oracle.eligible_ratio(s["group"], at)]
     ctx = {"event": {"kind": "usage", "service_id": sid, "volume_mb": w["volume_mb"]},
            "charge": {"charged_mb": got.charged_mb, "rate": got.rate},
-           "registry": {"domestic": eligible}, "tariff": {"domestic_rate": exp.rate}}
+           "registry": {"domestic": eligible, "registered": sut.registered(at)}, "tariff": {"domestic_rate": exp.rate}}
     return exp.charged_mb, got.charged_mb, None, ctx
 
 
@@ -144,6 +145,9 @@ def run_one(t: TestCase, sut: SalesSystem, ruleset: RuleSet | None = None) -> Te
         expected, actual, delta, ctx = action(t, sut)
         if expected is None:
             return TestResult(**base, outcome=TestOutcome.unknown, actual=actual)
+        if "applies_if" in t.when and not evaluate(t.when["applies_if"], ctx):
+            # outside the rule's scope at run time (e.g. a service the operator never registered): nothing to check
+            return TestResult(**base, outcome=TestOutcome.passed, expected=expected, actual=actual)
         holds = evaluate(t.expect, ctx)
     except (MissingData, _Unknown) as e:
         return TestResult(**base, outcome=TestOutcome.unknown, expected=None, actual=f"missing: {e}")
