@@ -33,10 +33,11 @@ from .. import llm
 from ..schemas import AgentStep, Evidence, Hypothesis, Incident, IncidentState
 from ..settings import settings
 from .tools import REGISTRY, EvidenceCounter, ScenarioSource, ToolCall, run_tool
+from .tools.base import MAX_ROWS
 
 MAX_OBSERVATION_CHARS = 6000
 MAX_ROWS_TO_MODEL = 20
-_EV = re.compile(r"^(ev_\d+)(?:\.\d+)?$")
+_EV = re.compile(r"^(ev_\d+)(?:\.(\d+))?$")
 
 
 # ---------------------------------------------------------------- what the model returns
@@ -236,9 +237,17 @@ class Agent:
 _VERDICT_ORDER = {"supported": 0, "insufficient": 1, "rejected": 2}
 
 
-def _norm(ev: str) -> str | None:
+def _norm(ev: str, evidence: dict[str, Evidence] | None = None) -> str | None:
+    """"ev_3" or a row "ev_3.2" -> "ev_3". With `evidence`, a row number the tool never returned
+    (0, or beyond that evidence's rows) is an invented citation -> None."""
     m = _EV.match(ev.strip())
-    return m.group(1) if m else None
+    if not m:
+        return None
+    if m.group(2) is not None and evidence is not None:
+        e = evidence.get(m.group(1))
+        if e is None or not 1 <= int(m.group(2)) <= min(e.rows, MAX_ROWS):
+            return None
+    return m.group(1)
 
 
 def check_hypotheses(proposed: list[ProposedHypothesis], evidence: dict[str, Evidence]) -> tuple[list[Hypothesis], int, str]:
@@ -257,7 +266,7 @@ def check_hypotheses(proposed: list[ProposedHypothesis], evidence: dict[str, Evi
         con: list[str] = []
         for raw, bucket, need_rows in ((p.supporting, sup, True), (p.contradicting, con, False)):
             for ev in raw:
-                n = _norm(ev)
+                n = _norm(ev, evidence)
                 if n is None or n not in evidence or (need_rows and evidence[n].rows == 0):
                     dropped += 1
                 elif n not in bucket:
