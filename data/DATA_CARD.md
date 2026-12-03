@@ -75,3 +75,8 @@
 - `python -m sim.generate --bench` → `data/generated/bench/S01..S30/` (seed ۴۲ تا ۴۶ × شش سناریو، نام پوشه بی‌معنا).
 - `ground_truth.jsonl` و `ticket_labels.jsonl` **کنار** پوشه‌های سناریو نوشته می‌شوند، نه داخلشان؛ فقط `bench/` آن‌ها را می‌خواند (تست ایستا در `sim/tests/` این را برای `api/app` بررسی می‌کند). اثر مالی در ground truth = مجموع قدر مطلق اختلاف با صورتحساب درست؛ برای مصرف داده: حجم اضافه × قیمت هر مگابایت بسته.
 - مجموعه کور (`data/blind/`) جداست، در .gitignore، و نوشتن محتوایش فقط با صاحب WS4 است.
+
+## تطبیق قیمت با منبع رسمی (لر-۳، ۱۳ آذر ۱۴۰۵)
+
+- جلسه ابری Claude Code تلاش کرد قیمت‌ها را از `mci.ir`، `rightel.ir` و `irancell.ir` بخواند. هر سه از جلسه ابری باز نشدند (پروکسی شبکه: 403؛ ابزار WebFetch: نام دامنه resolve نشد). پس **هیچ قیمتی تغییر نکرد** و همه ۱۰۱ ردیف با منبع ثانویه ماندند (`source_type`)، با یادداشت علت در ستون `note` فایل `data/catalog_verification.csv`. تست `test_every_catalog_row_has_a_primary_check_or_a_written_reason`.
+- منبع دست‌اول امروز ۰ از ۱۰۱ (`python -m sim.check_public`). اگر انسانی قیمت‌ها را در اپ یا سایت رسمی دید، همان فرم و `python -m sim.catalog_verify --apply` (دستور در `docs/status/لاولار.md`) کافی است.
