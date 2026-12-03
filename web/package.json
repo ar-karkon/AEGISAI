@@ -11,7 +11,8 @@
     "types": "openapi-typescript openapi.json -o lib/api-types.ts",
     "types:fetch": "curl -sf ${API_ORIGIN:-http://localhost:8000}/openapi.json -o openapi.json && npm run types",
     "types:code": "scripts/openapi-from-code.sh",
-    "check": "npm run typecheck && npm run lint && npm run build"
+    "check": "npm run typecheck && npm run lint && npm run build",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
@@ -25,7 +26,9 @@
     "tailwind-merge": "^3.7.2"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.11.1",
     "@eslint/eslintrc": "^3",
+    "@playwright/test": "1.63.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -35,5 +38,8 @@
     "openapi-typescript": "^7.13.0",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "overrides": {
+    "playwright-core": "1.63.0"
   }
 }
