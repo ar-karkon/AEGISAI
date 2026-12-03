@@ -4,13 +4,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { AlertCard, type Alert } from "@/components/alerts/alert-card";
 import { InvestigateButton } from "@/components/alerts/investigate-button";
-import { ApiErrorBox, Loading } from "@/components/ui/api-status";
+import { ApiErrorBox, Loading, stateValue } from "@/components/ui/api-status";
 import { Button } from "@/components/ui/button";
 import { Empty, Section, Stat } from "@/components/ui/section";
 import { useApi } from "@/hooks/use-api";
 import { useJob } from "@/hooks/use-job";
 import type { Schema } from "@/lib/api";
-import { PENDING, faNum, rial } from "@/lib/format";
+import { faNum, rial } from "@/lib/format";
 import { PendingCard } from "@/components/ui/pending-card";
 import { Clusters } from "./clusters";
 
@@ -85,11 +85,16 @@ export function MonitorView() {
       )}
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Stat label="هشدار باز" value={alerts.data ? faNum(open.length) : PENDING} tone={open.length ? "stop" : "ok"} source="GET /alerts" />
-        <Stat label="اثر مالی هشدارهای باز" value={rial(impact)} tone={impact ? "stop" : undefined} source="جمع impact_irr" />
+        <Stat
+          label="هشدار باز"
+          value={stateValue(alerts, () => faNum(open.length)).value}
+          tone={alerts.data ? (open.length ? "stop" : "ok") : undefined}
+          source={alerts.error?.userMessage ?? "GET /alerts"}
+        />
+        <Stat label="اثر مالی هشدارهای باز" value={stateValue(alerts, () => rial(impact)).value} tone={impact ? "stop" : undefined} source="جمع impact_irr" />
         <Stat
           label="رخدادهای متأثر"
-          value={alerts.data ? faNum(open.reduce((s, a) => s + a.affected_events, 0)) : PENDING}
+          value={stateValue(alerts, () => faNum(open.reduce((s, a) => s + a.affected_events, 0))).value}
           source="جمع affected_events"
         />
       </div>
@@ -116,7 +121,13 @@ export function MonitorView() {
             )}
           </Section>
         </div>
-        {clusters.status === "error" ? <ApiErrorBox error={clusters.error} onRetry={clusters.reload} /> : <Clusters clusters={clusters.data ?? []} />}
+        {clusters.status === "error" ? (
+          <ApiErrorBox error={clusters.error} onRetry={clusters.reload} />
+        ) : clusters.status === "loading" ? (
+          <Loading />
+        ) : (
+          <Clusters clusters={clusters.data} />
+        )}
       </div>
     </div>
   );

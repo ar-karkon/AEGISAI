@@ -218,6 +218,8 @@ export function CircularView({ id }: { id: string }) {
             <Empty>هنوز قاعده‌ای استخراج نشده است.</Empty>
           ) : !loaded && !rsError ? (
             <Loading />
+          ) : !loaded && rsError ? (
+            <Empty>قاعده‌نامه بارگذاری نشد؛ علت در پیام بالای صفحه است.</Empty>
           ) : shown.length === 0 ? (
             <Empty>برای این بند قاعده‌ای نیست.</Empty>
           ) : (
