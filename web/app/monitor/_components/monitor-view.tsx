@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { AlertCard, type Alert } from "@/components/alerts/alert-card";
+import { AlertTable } from "@/components/alerts/alert-table";
 import { InvestigateButton } from "@/components/alerts/investigate-button";
 import { ApiErrorBox, Loading, stateValue } from "@/components/ui/api-status";
 import { Button } from "@/components/ui/button";
@@ -78,11 +79,7 @@ export function MonitorView() {
         </Button>
       </section>
       {job.error && <ApiErrorBox error={job.error} />}
-      {summary && (
-        <p className="ltr-code rounded-xl bg-info-soft px-4 py-3 text-left text-xs text-info-ink" aria-live="polite">
-          {summary}
-        </p>
-      )}
+      {summary && <ReplaySummary text={summary} />}
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat
@@ -120,6 +117,7 @@ export function MonitorView() {
               </div>
             )}
           </Section>
+          {list.length > 0 && <AlertTable alerts={list} />}
         </div>
         {clusters.status === "error" ? (
           <ApiErrorBox error={clusters.error} onRetry={clusters.reload} />
@@ -130,5 +128,33 @@ export function MonitorView() {
         )}
       </div>
     </div>
+  );
+}
+
+// POST /replay answers with a one-line result_ref written by the monitor, e.g.
+// «demo/F2: 49197 events, 104 duplicates dropped, 0 rejected, 1 alerts, embedder local-hashed-ngram».
+// Shown in Persian when it has that shape; otherwise the raw line is shown as it came.
+const REPLAY_RE = /^(\S+): (\d+) events, (\d+) duplicates dropped, (\d+) rejected, (\d+) alerts(?:, embedder (\S+))?/;
+
+function ReplaySummary({ text }: { text: string }) {
+  const m = REPLAY_RE.exec(text);
+  const g = m && { ds: m[1], ev: m[2], dup: m[3], rej: m[4], al: m[5], emb: m[6] };
+  return (
+    <p className="rounded-xl bg-info-soft px-4 py-3 text-[13px] leading-6 text-info-ink" aria-live="polite">
+      {g ? (
+        <>
+          بازپخش <span className="ltr-code">{g.ds}</span> تمام شد: {faNum(Number(g.ev))} رخداد پخش شد، {faNum(Number(g.dup))} تکراری کنار گذاشته شد،{" "}
+          {faNum(Number(g.rej))} رد شد و {faNum(Number(g.al))} هشدار ساخته شد.
+          {g.emb && (
+            <span className="text-xs text-muted">
+              {" "}
+              (خوشه‌بندی تیکت: <span className="ltr-code">{g.emb}</span>)
+            </span>
+          )}
+        </>
+      ) : (
+        <span className="ltr-code block text-left text-xs">{text}</span>
+      )}
+    </p>
   );
 }

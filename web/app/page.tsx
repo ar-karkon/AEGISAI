@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { SEVERITY, type Alert } from "@/components/alerts/alert-card";
+import { LastRehearsal } from "./_components/last-rehearsal";
 import { ApiErrorBox, Loading, stateValue } from "@/components/ui/api-status";
 import { Badge } from "@/components/ui/badge";
 import { PendingCard } from "@/components/ui/pending-card";
@@ -19,7 +20,7 @@ type Job = Schema<"Job">;
 export default function Page() {
   const alerts = useApi<Alert[]>("/alerts");
   const audit = useApi<Audit[]>("/audit?limit=200");
-  const jobs = useApi<Job[]>("/jobs?limit=20&type=rehearsal");
+  const jobs = useApi<Job[]>("/jobs?limit=20&type=rehearsal.run");
 
   const open = (alerts.data ?? []).filter((a) => a.state !== "closed");
   const impact = open.some((a) => a.impact_irr != null) ? open.reduce((s, a) => s + (a.impact_irr ?? 0), 0) : null;
@@ -62,12 +63,14 @@ export default function Page() {
         <Stat label="تست‌های حافظه" value={PENDING} source="endpoint فهرست حافظه هنوز نیست" />
       </div>
 
+      <PendingCard
+        title="خط عرضه کمپین‌ها"
+        reason="API هنوز فهرست کمپین‌ها و ایستگاه فعلی هر کمپین (بخشنامه، پیش‌آزمون، عرضه، پایش، تحقیق، یادگیری) را نمی‌دهد."
+      />
+
       <div className="grid gap-5 xl:grid-cols-2">
-        <PendingCard
-          title="خط عرضه کمپین‌ها"
-          reason="API هنوز فهرست کمپین‌ها و ایستگاه فعلی هر کمپین (بخشنامه، پیش‌آزمون، عرضه، پایش، تحقیق، یادگیری) را نمی‌دهد."
-        />
         <PendingCard title="نرخ مغایرت مبلغ · ۳۰ روز" reason="سری زمانی شاخص‌ها هنوز endpoint ندارد؛ نمودار پس از آمدن آن رسم می‌شود." />
+        <LastRehearsal rehearsalId={lastRehearsal} jobsState={jobs.status} />
       </div>
 
       <div className="grid gap-5 xl:grid-cols-2">

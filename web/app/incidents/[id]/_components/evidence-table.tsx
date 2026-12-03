@@ -1,3 +1,4 @@
+import { ApiText } from "@/components/ui/api-text";
 import { Empty, Section } from "@/components/ui/section";
 import { faNum } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -36,7 +37,9 @@ export function EvidenceTable({ incident }: { incident: Incident }) {
                   <td className="px-2 py-3">
                     <span className="ltr-code text-xs">{e.tool}</span>
                   </td>
-                  <td className="px-2 py-3 leading-6">{e.summary}</td>
+                  <td className="px-2 py-3 leading-6">
+                    <ApiText text={e.summary} />
+                  </td>
                   <td className="px-2 py-3">{faNum(e.rows)}</td>
                   <td className="px-2 py-3">
                     <div className="flex flex-wrap gap-1">
