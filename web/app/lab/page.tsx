@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Empty, Section } from "@/components/ui/section";
 import { ApiError, get, post, type Schema } from "@/lib/api";
 import { FAULTS, WHERE_LABEL, type Family } from "@/lib/faults";
-import { DASH, PENDING, faNum } from "@/lib/format";
+import { DASH, UNMEASURED, faNum } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 type Injection = Schema<"FaultInjection">;
@@ -170,7 +170,7 @@ function ResultRow({ r }: { r: Result }) {
       </div>
       <div className="flex flex-col-reverse">
         <dt className="text-xs text-muted">رتبه علت درست</dt>
-        <dd className="font-bold">{r.correct_cause_rank == null ? PENDING : faNum(r.correct_cause_rank)}</dd>
+        <dd className="font-bold">{r.correct_cause_rank == null ? UNMEASURED : faNum(r.correct_cause_rank)}</dd>
       </div>
     </dl>
   );
