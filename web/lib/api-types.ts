@@ -169,6 +169,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/monitor/series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Series
+         * @description Hourly mismatch rate of the served replay with the expected band (issue #25). 404 before any replay.
+         */
+        get: operations["get_series_api_v1_monitor_series_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/faults": {
         parameters: {
             query?: never;
@@ -1002,6 +1022,49 @@ export interface components {
          * @enum {string}
          */
         JobState: "queued" | "running" | "done" | "failed";
+        /**
+         * MetricPoint
+         * @description One hour of one monitor metric (issue #25). Rates in basis points; the band is computed by code, never a model.
+         */
+        MetricPoint: {
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /** Events */
+            events: number;
+            /** Mismatches */
+            mismatches: number;
+            /** Rate Bp */
+            rate_bp?: number | null;
+            /** Baseline Median Bp */
+            baseline_median_bp?: number | null;
+            /** Baseline Upper Bp */
+            baseline_upper_bp?: number | null;
+        };
+        /** MetricSeries */
+        MetricSeries: {
+            /** Dataset */
+            dataset: string;
+            /**
+             * Metric
+             * @enum {string}
+             */
+            metric: "price" | "usage" | "payment" | "band";
+            /**
+             * Bucket Minutes
+             * @default 60
+             */
+            bucket_minutes: number;
+            /** Z Threshold */
+            z_threshold: number;
+            /**
+             * Points
+             * @default []
+             */
+            points: components["schemas"]["MetricPoint"][];
+        };
         /** ProposedTest */
         ProposedTest: {
             /** Incident Id */
@@ -1587,6 +1650,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ComplaintCluster"][];
+                };
+            };
+        };
+    };
+    get_series_api_v1_monitor_series_get: {
+        parameters: {
+            query?: {
+                metric?: "price" | "usage" | "payment" | "band";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetricSeries"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -288,6 +288,24 @@ class ComplaintCluster(Model):
     sample_ticket_ids: list[str] = []
 
 
+class MetricPoint(Model):
+    """One hour of one monitor metric (issue #25). Rates in basis points; the band is computed by code, never a model."""
+    start: datetime  # UTC, start of the hour
+    events: int
+    mismatches: int
+    rate_bp: int | None = None  # mismatches / events × 10000; None when the hour had no event
+    baseline_median_bp: int | None = None  # same hour of the previous days (median), None until there is history
+    baseline_upper_bp: int | None = None  # median + z_threshold × 1.4826 × MAD (the detector's statistical threshold)
+
+
+class MetricSeries(Model):
+    dataset: str
+    metric: Literal["price", "usage", "payment", "band"]
+    bucket_minutes: int = 60
+    z_threshold: float
+    points: list[MetricPoint] = []
+
+
 # ---------------------------------------------------------------- investigation
 
 class Evidence(Model):

@@ -12,8 +12,8 @@ import { useApi } from "@/hooks/use-api";
 import { useJob } from "@/hooks/use-job";
 import type { Schema } from "@/lib/api";
 import { faNum, rial } from "@/lib/format";
-import { PendingCard } from "@/components/ui/pending-card";
 import { Clusters } from "./clusters";
+import { RateChart } from "./rate-chart";
 
 type Cluster = Schema<"ComplaintCluster">;
 
@@ -32,6 +32,7 @@ export function MonitorView() {
   const params = useSearchParams();
   const [dataset, setDataset] = useState(params.get("dataset") ?? "demo/F2");
   const [summary, setSummary] = useState<string | null>(null);
+  const [version, setVersion] = useState(0);
   const alerts = useApi<Alert[]>("/alerts");
   const clusters = useApi<Cluster[]>("/complaint-clusters");
   const job = useJob();
@@ -43,6 +44,7 @@ export function MonitorView() {
       router.replace(`/monitor?dataset=${encodeURIComponent(dataset)}`, { scroll: false });
       alerts.reload();
       clusters.reload();
+      setVersion((v) => v + 1);
     }
   }
 
@@ -98,10 +100,7 @@ export function MonitorView() {
 
       <div className="grid gap-5 xl:grid-cols-[1fr_380px]">
         <div className="flex min-w-0 flex-col gap-4">
-          <PendingCard
-            title="نرخ مغایرت و شکایت در زمان"
-            reason="API هنوز سری زمانی شاخص‌ها (نرخ مغایرت، robust z، حجم شکایت با بازه مورد انتظار) را نمی‌دهد. وقتی endpoint آن آمد، نمودار Recharts همین‌جا رسم می‌شود."
-          />
+          <RateChart version={version} />
           <Section title="هشدارها" note="کنترل قطعی + آمار مقاوم + موج شکایت، ادغام‌شده">
             {alerts.status === "loading" ? (
               <Loading />

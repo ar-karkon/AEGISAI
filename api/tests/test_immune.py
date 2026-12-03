@@ -208,3 +208,27 @@ def test_signal_summaries_are_persian_for_every_metric():
     assert set(SIGNAL_FA) == set(METRICS)
     for text in SIGNAL_FA.values():
         assert not re.search(r"[A-Za-z]{3,}", text.replace("oracle", "")), text
+
+
+def test_monitor_series_hourly_with_band(use_root):
+    """Issue #25: the monitor chart reads measured hourly rates and a code-computed band, never invented points."""
+    from fastapi.testclient import TestClient
+
+    from app.immune import service as svc
+    from app.main import app
+
+    c = TestClient(app)
+    svc._STATE.update(dataset=None, result=None)
+    assert c.get("/api/v1/monitor/series").status_code == 404
+    assert c.post("/api/v1/replay", json={"dataset": "demo/F2"}).status_code == 200
+    s = c.get("/api/v1/monitor/series", params={"metric": "usage"}).json()
+    pts = s["points"]
+    assert s["metric"] == "usage" and len(pts) > 24 * 20
+    assert sum(p["mismatches"] for p in pts) == sum(b for _, b in svc.current().window_rates["usage"].values())
+    for p in pts:
+        assert p["rate_bp"] is None or 0 <= p["rate_bp"] <= 10000
+        if p["baseline_upper_bp"] is not None:
+            assert p["baseline_upper_bp"] >= p["baseline_median_bp"]
+    assert pts[0]["baseline_median_bp"] is None  # no history on day one
+    assert any(p["rate_bp"] and p["baseline_upper_bp"] is not None and p["rate_bp"] > p["baseline_upper_bp"] for p in pts)  # the fault
+    assert c.get("/api/v1/monitor/series", params={"metric": "nope"}).status_code == 422
