@@ -22,6 +22,8 @@ jobs:
       - name: fixtures are up to date with contracts
         run: make fixtures && git diff --exit-code contracts/fixtures
       - run: make test
+      - name: RESULTS.md matches docs/results/ and every deck/video number has a source
+        run: make check-numbers
   web:
     runs-on: ubuntu-latest
     steps:

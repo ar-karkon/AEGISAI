@@ -2,7 +2,7 @@
 # Code under api/ imports the repo's sim/ (rehearsal, oracle), so targets that run it from api/ put the
 # repo root on PYTHONPATH, like pytest does (pyproject: pythonpath = [".", ".."]) and compose (/srv).
 API_ENV = PYTHONPATH=$(CURDIR)/api:$(CURDIR)
-.PHONY: setup fixtures test api-mock up down logs backup migrate worker seed bench demo demo-status submission
+.PHONY: setup fixtures test api-mock up down logs backup migrate worker seed bench demo demo-status submission probe eval results check-numbers
 
 setup:            ## local dev deps
 	cd api && pip install -e ".[dev]"
@@ -59,3 +59,20 @@ demo-status:      ## what the demo database holds now
 submission:       ## Quera ZIP (ROADMAP ع-۱۷): make submission DECK=… VIDEO=… REPO_URL=…/tree/v0.1 DEMO_URL=https://… [VIDEO_URL=…]
 	python api/scripts/make_submission.py --deck "$(DECK)" --video "$(VIDEO)" --repo-url "$(REPO_URL)" --demo-url "$(DEMO_URL)" \
 		$(if $(VIDEO_URL),--video-url "$(VIDEO_URL)")
+
+probe:            ## Arvan gateway test (ع-۲): needs ARVAN_* in .env; output kept in docs/results/probe.txt
+	cd api && $(API_ENV) python scripts/probe_arvan.py | tee ../docs/results/probe.txt
+
+eval:             ## agent evaluation with the real model, both roles (ع-۵), then refresh docs/RESULTS.md
+	@test -f data/generated/demo/ground_truth.jsonl || $(MAKE) seed
+	cd api && $(API_ENV) python scripts/eval_agent.py --out ../docs/results
+	cd api && $(API_ENV) python scripts/eval_agent.py --role compare --out ../docs/results
+	$(MAKE) results
+
+results:          ## docs/RESULTS.md table from docs/results/ (copies the last `make bench` output first, if any)
+	@if [ -f bench/out/metrics.json ]; then cp bench/out/metrics.json docs/results/bench_metrics.json; fi
+	$(API_ENV) python api/scripts/results.py
+	$(API_ENV) python api/scripts/check_numbers.py
+
+check-numbers:    ## every number in the deck text and the video script has a source (ع-۲۲; also in CI)
+	python api/scripts/results.py --check && python api/scripts/check_numbers.py
