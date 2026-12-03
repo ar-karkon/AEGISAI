@@ -11,10 +11,10 @@ test("every page renders its heading without errors", async ({ page, errors }) =
 });
 
 test("1 circular: clauses beside rules, each rule cites its clause", async ({ page, errors }) => {
-  await page.goto("/circulars/CIRC-1405-07?ruleset=RS-07-DEMO");
+  await page.goto("/circulars/CIRC-1405-07?ruleset=RS-07-v3");
   await expect(page.getByRole("heading", { name: "متن بندها" })).toBeVisible();
   await expect(main(page)).toContainText("CIRC-1405-07");
-  await expect(main(page)).toContainText("RS-07-DEMO");
+  await expect(main(page)).toContainText("RS-07-v3");
   void errors;
 });
 

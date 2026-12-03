@@ -32,3 +32,26 @@ def test_every_literal_http_error_message_is_persian():
                 if text is not None and text.strip() and not PERSIAN.search(text):
                     english.append(f"{f.relative_to(APP)}:{node.lineno}: {text!r}")
     assert english == []
+
+
+def test_audit_verify_without_a_chain(monkeypatch):
+    """Mock mode has no chain: ok is null with a Persian reason. A database that does not answer: 503, not a 500."""
+    from dataclasses import replace
+
+    from sqlalchemy.exc import OperationalError
+
+    from app import audit, main
+
+    c = TestClient(app)
+    monkeypatch.setattr(main, "settings", replace(main.settings, mock=True))
+    r = c.get("/api/v1/audit/verify").json()
+    assert r["ok"] is None and PERSIAN.search(r["reason"])
+
+    monkeypatch.setattr(main, "settings", replace(main.settings, mock=False))
+
+    def down(*a, **k):
+        raise OperationalError("SELECT 1", {}, Exception("refused"))
+
+    monkeypatch.setattr(audit, "verify", down)
+    r = c.get("/api/v1/audit/verify")
+    assert r.status_code == 503 and PERSIAN.search(r.json()["detail"])

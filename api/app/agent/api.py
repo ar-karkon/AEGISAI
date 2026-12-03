@@ -129,6 +129,8 @@ class ExtractionOut(BaseModel):
 def get_extraction(ruleset_id: str) -> ExtractionOut:
     store = get_store()
     rs = store.get_ruleset(ruleset_id)
+    if rs is None and settings.mock:  # like the other WS2 routes: an unknown id serves the fixture in mock mode
+        rs = RuleSet.model_validate(_fixture("ruleset"))
     if rs is None:
         raise HTTPException(404, f"قاعده‌نامه {ruleset_id} پیدا نشد")
     detail = store.extraction_detail(ruleset_id) or {}

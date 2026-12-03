@@ -21,7 +21,7 @@ import httpx
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import OperationalError, SQLAlchemyError
 
 from . import __version__, audit, db, models, worker
 from .agent.api import router as ws2_router
@@ -134,8 +134,15 @@ def get_audit(limit: int = Query(100, ge=1, le=1000), action: str | None = None,
 
 @app.get("/api/v1/audit/verify")
 def get_audit_verify() -> dict:
-    """Recompute the hash chain: {"ok": bool, "entries": n, "first_bad_seq": ..., "reason": ...}."""
-    r = audit.verify()
+    """Recompute the hash chain: {"ok": bool, "entries": n, "first_bad_seq": ..., "reason": ...}.
+
+    ok is null when there is no chain to check (mock mode); 503 when the database does not answer."""
+    if settings.mock:
+        return {"ok": None, "entries": 0, "first_bad_seq": None, "reason": "در حالت داده نمونه (mock) پایگاه داده‌ای نیست؛ زنجیره بررسی نشد"}
+    try:
+        r = audit.verify()
+    except SQLAlchemyError as e:
+        raise HTTPException(503, "پایگاه داده در دسترس نیست؛ زنجیره ممیزی بررسی نشد") from e
     return {"ok": r.ok, "entries": r.entries, "first_bad_seq": r.first_bad_seq, "reason": r.reason}
 
 

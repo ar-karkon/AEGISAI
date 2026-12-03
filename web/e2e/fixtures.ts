@@ -21,7 +21,7 @@ export const main = (page: Page) => page.locator("main");
 export const PAGES: { path: string; heading: string }[] = [
   { path: "/", heading: "پیشخوان" },
   { path: "/circulars", heading: "بخشنامه و قواعد" },
-  { path: "/circulars/CIRC-1405-07?ruleset=RS-07-DEMO", heading: "قواعد پیشنهادی" },
+  { path: "/circulars/CIRC-1405-07?ruleset=RS-07-v3", heading: "قواعد پیشنهادی" },
   { path: "/rehearsal", heading: "پیش‌آزمون" },
   { path: "/monitor", heading: "هشدارها" },
   { path: "/incidents", heading: "پرونده‌ها" },

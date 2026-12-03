@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 type Audit = Schema<"AuditEvent">;
 type Job = Schema<"Job">;
 interface Verify {
-  ok: boolean;
+  ok: boolean | null; // null: nothing to check (mock mode); reason says why
   entries: number;
   first_bad_seq: number | null;
   reason: string | null;
@@ -61,7 +61,9 @@ export function TracesView() {
         title="زنجیره ممیزی"
         note="لاگ فقط‌افزودنی با hash زنجیره‌ای"
         action={
-          verify.status === "ok" ? (
+          verify.status === "ok" && verify.data.ok === null ? (
+            <Badge tone="warn">{verify.data.reason ?? "زنجیره بررسی نشد"}</Badge>
+          ) : verify.status === "ok" ? (
             <Badge tone={verify.data.ok ? "ok" : "stop"}>
               {verify.data.ok
                 ? `سالم · ${faNum(verify.data.entries)} ردیف`
