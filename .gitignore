@@ -20,3 +20,4 @@ bench/out/
 # submission ZIP (make submission): built locally, never committed
 LavanCo_*.zip
 bench/out_*/
+.coverage
