@@ -58,12 +58,12 @@ app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000"], allo
 def _fixture(name: str):
     path = FIXTURES / f"{name}.json"
     if not path.exists():
-        raise HTTPException(404, f"fixture {name} missing; run `make fixtures`")
+        raise HTTPException(404, f"fixture {name} پیدا نشد؛ `make fixtures` را اجرا کنید")
     return json.loads(path.read_text(encoding="utf-8"))
 
 
 def _todo(owner: str):
-    raise HTTPException(501, f"not implemented yet (owner: {owner}, see docs/TEAM.md)")
+    raise HTTPException(501, f"هنوز ساخته نشده است (مالک: {owner}، docs/TEAM.md)")
 
 
 def _timed(fn) -> tuple[bool, str, int]:
@@ -120,7 +120,7 @@ def get_job(job_id: str) -> Job:
         return Job.model_validate(_fixture("jobs")[0] | {"job_id": job_id})
     job = worker.get_job(job_id)
     if job is None:
-        raise HTTPException(404, f"job {job_id} not found")
+        raise HTTPException(404, f"کار {job_id} پیدا نشد")
     return job
 
 
@@ -160,7 +160,7 @@ def get_ruleset(ruleset_id: str) -> RuleSet:
         pass
     if ruleset_id == DEMO_RULESET_ID:
         return demo_ruleset()
-    raise HTTPException(404, f"ruleset {ruleset_id} not found")
+    raise HTTPException(404, f"قاعده‌نامه {ruleset_id} پیدا نشد")
 
 
 # route -> (fixture name, owning workstream). Replace each with a real handler.

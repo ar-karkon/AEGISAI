@@ -68,5 +68,5 @@ def get_series(metric: Literal["price", "usage", "payment", "band"] = "usage") -
         return schemas.MetricSeries(dataset="mock", metric=metric, z_threshold=4.0, points=[])
     s = service.metric_series(metric)
     if s is None:
-        raise HTTPException(404, "no replay yet: POST /api/v1/replay first")
+        raise HTTPException(404, "هنوز بازپخشی اجرا نشده است؛ اول یک سناریو را بازپخش کنید")
     return s

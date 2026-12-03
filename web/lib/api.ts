@@ -29,6 +29,8 @@ export class ApiError extends Error {
   get userMessage(): string {
     if (this.status === 0 && this.detail === TIMEOUT) return `سرور در ${faSeconds(TIMEOUT_MS)} ثانیه پاسخ نداد. دوباره تلاش کنید.`;
     if (this.status === 0) return "ارتباط با سرور برقرار نشد.";
+    // the API writes a Persian `detail` for errors a user can act on (wrong state, missing item, invalid input): show it
+    if (this.status >= 400 && this.status < 500 && this.status !== 401 && PERSIAN.test(this.detail)) return this.detail;
     if (this.status === 401 || this.status === 403) return "دسترسی رد شد (کلید API).";
     if (this.status === 404) return "پیدا نشد.";
     if (this.status === 501) return "این بخش در بک‌اند هنوز ساخته نشده است.";
@@ -38,6 +40,8 @@ export class ApiError extends Error {
     return `خطای سرور (${new Intl.NumberFormat("fa-IR", { useGrouping: false }).format(this.status)}).`;
   }
 }
+
+const PERSIAN = /[\u0600-\u06FF]/;
 
 function detailOf(body: unknown, fallback: string): string {
   if (body && typeof body === "object" && "detail" in body) {

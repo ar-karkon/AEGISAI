@@ -68,7 +68,7 @@ def _audit(actor: str, action: str, ref: str, detail: dict[str, Any]) -> None:
 
 def _human(actor: str) -> None:
     if not _HUMAN.match(actor):
-        raise HTTPException(403, f"only a human may do this (actor must be human:<role>, got {actor!r})")
+        raise HTTPException(403, f"این کار فقط با تأیید انسان انجام می‌شود (actor باید human:<نقش> باشد، نه {actor!r})")
 
 
 def _ruleset(ruleset_id: str) -> RuleSet:
@@ -78,7 +78,7 @@ def _ruleset(ruleset_id: str) -> RuleSet:
 
         if ruleset_id == DEMO_RULESET_ID:
             return demo_ruleset()
-        raise HTTPException(404, f"ruleset {ruleset_id} not found")
+        raise HTTPException(404, f"قاعده‌نامه {ruleset_id} پیدا نشد")
     return rs
 
 
@@ -86,14 +86,14 @@ def _rule(rs: RuleSet, rule_id: str) -> tuple[int, Rule]:
     for i, r in enumerate(rs.rules):
         if r.rule_id == rule_id:
             return i, r
-    raise HTTPException(404, f"rule {rule_id} not in {rs.id}")
+    raise HTTPException(404, f"قاعده {rule_id} در {rs.id} نیست")
 
 
 def _approvable(rule: Rule) -> None:
     if problems := rule_problems(rule):
-        raise HTTPException(422, f"{rule.rule_id}: {problems[0]}")
+        raise HTTPException(422, f"{rule.rule_id}: شرط قاعده نامعتبر است ({problems[0]})")
     if not rule.source.document_id.strip() or not rule.source.clause_no.strip():
-        raise HTTPException(422, f"{rule.rule_id}: a rule without a source clause cannot be approved")
+        raise HTTPException(422, f"{rule.rule_id}: قاعده بدون بند مرجع تأیید نمی‌شود")
 
 
 def _save(rs: RuleSet) -> None:
@@ -115,7 +115,7 @@ def patch_rule(ruleset_id: str, rule_id: str, body: RulePatch) -> Rule:
     _human(body.actor)
     rs = _ruleset(ruleset_id)
     if rs.locked:
-        raise HTTPException(409, f"{ruleset_id} is locked; edit a new version")
+        raise HTTPException(409, f"{ruleset_id} قفل است؛ نسخه تازه بسازید و آن را ویرایش کنید")
     i, rule = _rule(rs, rule_id)
     update: dict[str, Any] = {}
     if body.description is not None:
@@ -131,10 +131,10 @@ def patch_rule(ruleset_id: str, rule_id: str, body: RulePatch) -> Rule:
     if body.status is not None:
         update["status"] = body.status
     if not update:
-        raise HTTPException(422, "nothing to change")
+        raise HTTPException(422, "تغییری فرستاده نشد")
     edited = rule.model_copy(update=update)
     if problems := rule_problems(edited):
-        raise HTTPException(422, f"{rule_id}: {problems[0]}")
+        raise HTTPException(422, f"{rule_id}: شرط قاعده نامعتبر است ({problems[0]})")
     if edited.status == RuleStatus.approved:
         _approvable(edited)
     if edited.when != rule.when or edited.assert_ != rule.assert_:
@@ -152,23 +152,23 @@ def approve_ruleset(ruleset_id: str, body: ApproveIn) -> RuleSet:
     _human(body.actor)
     rs = _ruleset(ruleset_id)
     if rs.locked:
-        raise HTTPException(409, f"{ruleset_id} is already locked by {rs.locked_by}")
+        raise HTTPException(409, f"{ruleset_id} پیش‌تر به دست {rs.locked_by} قفل شده است")
     ids = set(body.rule_ids) if body.rule_ids is not None else {r.rule_id for r in rs.rules if r.status == RuleStatus.draft}
     unknown = ids - {r.rule_id for r in rs.rules}
     if unknown:
-        raise HTTPException(404, f"rules not in {ruleset_id}: {sorted(unknown)}")
+        raise HTTPException(404, f"این قاعده‌ها در {ruleset_id} نیستند: {sorted(unknown)}")
     rules = []
     for r in rs.rules:
         if r.rule_id in ids:
             if r.status == RuleStatus.unresolved:
-                raise HTTPException(409, f"{r.rule_id} cites an ambiguous clause; resolve it first (PATCH status)")
+                raise HTTPException(409, f"{r.rule_id} به بندی مبهم ارجاع می‌دهد؛ اول ابهام را رفع کنید")
             if r.status == RuleStatus.rejected:
-                raise HTTPException(409, f"{r.rule_id} was rejected; PATCH it back to draft to approve it")
+                raise HTTPException(409, f"{r.rule_id} رد شده است؛ برای تأیید، اول آن را به پیش‌نویس برگردانید")
             r = r.model_copy(update={"status": RuleStatus.approved})
             _approvable(r)
         rules.append(r)
     if not any(r.status == RuleStatus.approved for r in rules):
-        raise HTTPException(422, "a locked ruleset needs at least one approved rule")
+        raise HTTPException(422, "قاعده‌نامه قفل‌شده دست‌کم یک قاعده تأییدشده لازم دارد")
     locked = rs.model_copy(update={"rules": rules, "locked": True, "locked_by": body.actor, "locked_at": datetime.now(UTC)})
     _save(locked)
     _audit(body.actor, "ruleset.lock", ruleset_id,

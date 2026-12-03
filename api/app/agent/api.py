@@ -66,7 +66,7 @@ def _enqueue(type_: str, payload: dict) -> Job:
 
 def _http(e: Exception) -> HTTPException:
     if isinstance(e, NotFound):
-        return HTTPException(404, f"not found: {e}")
+        return HTTPException(404, f"پیدا نشد: {e}")
     if isinstance(e, PermissionError):
         return HTTPException(403, str(e))
     return HTTPException(409, str(e))  # wrong state, not confirmed, or no replay loaded (LookupError)
@@ -89,7 +89,7 @@ class DocumentIn(BaseModel):
 def post_document(body: DocumentIn) -> Document:
     clauses = split_clauses(body.text)
     if not clauses:
-        raise HTTPException(422, "no clauses found in text")
+        raise HTTPException(422, "در متن هیچ بندی پیدا نشد؛ بندها باید شماره داشته باشند")
     doc = Document(id=body.id, title=body.title, sha256=hashlib.sha256(body.text.encode()).hexdigest(), clauses=clauses,
                    uploaded_at=datetime.now(UTC))
     get_store().save_document(doc, body.text)
@@ -103,7 +103,7 @@ def get_document(doc_id: str) -> Document:
     if doc is None and settings.mock:
         return Document.model_validate(_fixture("document"))
     if doc is None:
-        raise HTTPException(404, f"document {doc_id} not found")
+        raise HTTPException(404, f"بخشنامه {doc_id} پیدا نشد")
     return doc
 
 
@@ -130,7 +130,7 @@ def get_extraction(ruleset_id: str) -> ExtractionOut:
     store = get_store()
     rs = store.get_ruleset(ruleset_id)
     if rs is None:
-        raise HTTPException(404, f"ruleset {ruleset_id} not found")
+        raise HTTPException(404, f"قاعده‌نامه {ruleset_id} پیدا نشد")
     detail = store.extraction_detail(ruleset_id) or {}
     unresolved = sorted({r.source.clause_no for r in rs.rules if r.status == RuleStatus.unresolved})
     return ExtractionOut(ruleset=rs, rejected=list(detail.get("rejected", [])), unresolved_clauses=unresolved)
@@ -142,7 +142,7 @@ def get_extraction(ruleset_id: str) -> ExtractionOut:
 @router.post("/alerts/{alert_id}/investigate", response_model=Job, status_code=201)
 def post_investigate(alert_id: str) -> Job:
     if not re.match(r"^ALR-\d{1,8}$", alert_id):
-        raise HTTPException(422, "alert id must look like ALR-0001")
+        raise HTTPException(422, "شناسه هشدار باید به شکل ALR-0001 باشد")
     try:
         src = service.source_for_api()
         alert = service.check_investigation(src, alert_id)
@@ -162,7 +162,7 @@ def get_incident(incident_id: str) -> Incident:
     if inc is None and settings.mock:
         return Incident.model_validate(_fixture("incident"))
     if inc is None:
-        raise HTTPException(404, f"incident {incident_id} not found")
+        raise HTTPException(404, f"پرونده {incident_id} پیدا نشد")
     return inc
 
 
@@ -201,7 +201,7 @@ def get_proposed_test(incident_id: str) -> ProposedTest:
     if got is None and settings.mock:
         return ProposedTest.model_validate(_fixture("proposed_test"))
     if got is None:
-        raise HTTPException(404, f"no proposed test for {incident_id}")
+        raise HTTPException(404, f"برای پرونده {incident_id} هنوز تستی پیشنهاد نشده است")
     test, attempts = got
     validation, _ = validate_test(test, attempts=attempts)
     return ProposedTest(incident_id=incident_id, test=test, validation=validation)
@@ -217,7 +217,7 @@ def post_approve_test(test_id: str, body: ApproveIn) -> TestCase:
     store = get_store()
     got = store.get_test(test_id)
     if got is None:
-        raise HTTPException(404, f"test {test_id} not found")
+        raise HTTPException(404, f"تست {test_id} پیدا نشد")
     validation, _ = validate_test(got[0], attempts=got[1])  # re-run: approval only of a test that is valid now
     try:
         return store.approve_test(test_id, f"human:{body.by}", valid=validation.valid)
