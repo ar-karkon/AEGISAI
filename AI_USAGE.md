@@ -37,3 +37,4 @@
 | ۱۴۰۵-۰۹-۱۲ | WS3 | Claude Code (علیرضا) | اجرای محلی بنچمارک و `docs/RESULTS.md` (جدول اعداد اسلاید ۶ با منبع) |
 | ۱۴۰۵-۰۹-۱۲ | WS3 | Claude Code (علیرضا) | متن اسلایدهای باقی‌مانده `docs/DECK_CONTENT.md` از `docs/RESULTS.md` و `docs/EVIDENCE.md` |
 | ۱۴۰۵-۰۹-۱۲ | WS3 | Claude Code (علیرضا) | متن ویدیو ۵ دقیقه‌ای `docs/VIDEO_SCRIPT.md` |
+| ۱۴۰۵-۰۹-۱۲ | WS3 | Claude Code (علیرضا) | اسکریپت ساخت و بررسی ZIP ارسال (`api/scripts/make_submission.py`، `make submission`) و تست‌هایش |
