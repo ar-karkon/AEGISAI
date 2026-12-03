@@ -2,6 +2,9 @@
 FROM node:22-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
+# compose.yaml passes this from .env when registry.npmjs.org is unreachable from the server (docs/DEPLOY.md step 4)
+ARG NPM_CONFIG_REGISTRY=https://registry.npmjs.org/
+ENV NPM_CONFIG_REGISTRY=$NPM_CONFIG_REGISTRY
 RUN npm ci
 
 FROM node:22-alpine AS build
