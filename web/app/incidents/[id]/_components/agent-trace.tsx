@@ -1,3 +1,4 @@
+import { ApiText } from "@/components/ui/api-text";
 import { ProposalBadge } from "@/components/ui/badge";
 import { Empty, Section } from "@/components/ui/section";
 import { faNum } from "@/lib/format";
@@ -27,7 +28,7 @@ export function AgentTrace({ incident }: { incident: Incident }) {
                   <span className="ltr-code rounded-md bg-brand px-2 py-0.5 text-[11px] font-semibold text-white">{PHASE[s.phase]}</span>
                   <span className="ltr-code text-xs break-all text-ink-2">{s.call}</span>
                 </div>
-                <span className="text-[13px] leading-6 text-ink">{s.summary}</span>
+                <ApiText className="text-[13px] leading-6 text-ink" text={s.summary} />
                 {s.evidence_ids.length > 0 && (
                   <div className="flex flex-wrap gap-1">
                     {s.evidence_ids.map((id) => (

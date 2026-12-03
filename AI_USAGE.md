@@ -47,3 +47,4 @@
 | ۱۴۰۵-۰۹-۱۲ | WS3 | Claude Code (علیرضا) | متن ویدیو ۵ دقیقه‌ای `docs/VIDEO_SCRIPT.md` |
 | ۱۴۰۵-۰۹-۱۲ | WS3 | Claude Code (علیرضا) | اسکریپت ساخت و بررسی ZIP ارسال (`api/scripts/make_submission.py`، `make submission`) و تست‌هایش |
 | ۱۴۰۵-۰۹-۱۲ | WS3 | Claude Code (علیرضا) | گزارش نهایی جلسه در `docs/status/علیرضا.md` |
+| ۱۴۰۵-۰۹-۱۳ | WS5 | Claude Code (لواراک) | لو-۱ مرور رابط روی استک محلی با Playwright و ثبت issueها؛ لو-۲ وضعیت خالی، کند (پیام کندی و timeout) و خطا در همه صفحه‌ها، اسکریپت `web/scripts/ui-states/`؛ لو-۳ رفع issueهای مرور (bidi متن API، خلاصه بازپخش فارسی، خطای درگاه مدل در پرونده، کارت آخرین پیش‌آزمون، جدول همه هشدارها) |

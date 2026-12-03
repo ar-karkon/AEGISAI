@@ -1,3 +1,4 @@
+import { ApiText } from "@/components/ui/api-text";
 import { Badge, ProposalBadge } from "@/components/ui/badge";
 import { Empty, Section } from "@/components/ui/section";
 import { faNum } from "@/lib/format";
@@ -5,15 +6,25 @@ import { cn } from "@/lib/utils";
 import { EvidenceChip } from "./evidence-chip";
 import { RELATION, VERDICT, type Incident, type Relation } from "./types";
 
+const MODEL_ERROR = "خطای مدل";
+
 export function Hypotheses({ incident }: { incident: Incident }) {
   const hyps = [...incident.hypotheses].sort((a, b) => a.rank - b.rank);
+  // the agent marks a failed model call in its step summary with this prefix (api/app/agent/orchestrator.py)
+  const modelError = incident.steps.find((st) => st.summary.startsWith(MODEL_ERROR))?.summary.slice(MODEL_ERROR.length).replace(/^[:\s]+/, "") ?? null;
   return (
     <Section title="درخت فرضیه‌ها" action={<ProposalBadge />}>
       <p className="-mt-2 text-xs text-muted">
         هر شاخه با شاهد تأیید یا رد شده است؛ ادعای بدون شاهد را کد حذف می‌کند
         {incident.dropped_unsupported_claims > 0 && <> ({faNum(incident.dropped_unsupported_claims)} ادعا حذف شد)</>}.
       </p>
-      {hyps.length === 0 ? (
+      {hyps.length === 0 && modelError ? (
+        <div role="alert" className="flex flex-col gap-1.5 rounded-xl border border-[#F6DFAE] bg-warn-soft p-4 text-[13px]">
+          <span className="font-bold text-warn-ink">درگاه مدل در دسترس نبود؛ ایجنت نتوانست فرضیه بسازد.</span>
+          <ApiText className="text-ink-2" text={modelError} />
+          <span className="text-xs text-muted">این شکست ایجنت نیست و فرضیه‌ای حدس زده نشد. پس از وصل شدن درگاه، تحقیق را دوباره اجرا کنید.</span>
+        </div>
+      ) : hyps.length === 0 ? (
         <Empty>ایجنت فرضیه‌ای با شاهد کافی نساخت. ردپای ایجنت را ببینید.</Empty>
       ) : (
         <ol className="flex flex-col gap-3">
@@ -33,7 +44,9 @@ export function Hypotheses({ incident }: { incident: Incident }) {
                   <Badge tone={v.tone}>{v.label}</Badge>
                   {confirmed && <Badge tone="ok">تأییدشده توسط انسان</Badge>}
                 </div>
-                <span className={cn("text-[15px] leading-7 font-bold", h.verdict === "rejected" && "text-muted")}>{h.cause}</span>
+                <span className={cn("text-[15px] leading-7 font-bold", h.verdict === "rejected" && "text-muted")}>
+                  <ApiText text={h.cause} />
+                </span>
                 <EvidenceRow label="موافق" ids={h.supporting} rel="supporting" />
                 <EvidenceRow label="مخالف" ids={h.contradicting} rel="contradicting" />
                 <EvidenceRow label="گم‌شده" ids={h.missing} rel="missing" />

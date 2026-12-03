@@ -1,5 +1,6 @@
 "use client";
 
+import { ApiText } from "@/components/ui/api-text";
 import Link from "next/link";
 import { useState } from "react";
 import { ApiErrorBox } from "@/components/ui/api-status";
@@ -54,7 +55,7 @@ export function ConfirmPanel({ incident, onConfirmed }: { incident: Incident; on
                 <label key={h.rank} className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl bg-card px-3 text-[13px]">
                   <input type="radio" name="rank" checked={rank === h.rank} onChange={() => setRank(h.rank)} className="size-4 accent-[var(--brand)]" />
                   <span className="font-bold">{faNum(h.rank)}.</span>
-                  <span className="flex-1">{h.cause}</span>
+                  <ApiText className="flex-1" text={h.cause} />
                   <span className="text-[11px] text-muted">{VERDICT[h.verdict].label}</span>
                 </label>
               ))}

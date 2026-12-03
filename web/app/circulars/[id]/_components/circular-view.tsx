@@ -1,5 +1,6 @@
 "use client";
 
+import { ApiText } from "@/components/ui/api-text";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ApiErrorBox, Loading } from "@/components/ui/api-status";
@@ -246,7 +247,7 @@ export function CircularView({ id }: { id: string }) {
                 <span className="font-bold">§{faDigits(String(r.clause_no ?? "—"))}</span>
                 {r.rule_id != null && <span className="ltr-code text-xs">{String(r.rule_id)}</span>}
                 <span className="text-warn-ink">{REJECT_REASON[String(r.reason)] ?? String(r.reason)}</span>
-                {r.detail ? <span className="text-muted">{String(r.detail)}</span> : null}
+                {r.detail ? <ApiText className="text-muted" text={String(r.detail)} /> : null}
               </li>
             ))}
           </ul>
