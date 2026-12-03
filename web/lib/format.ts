@@ -1,7 +1,10 @@
 // Display helpers. A value the API leaves null is shown as «—», never as an invented number.
 
 export const DASH = "—";
+/** A feature or run that has not happened yet (no endpoint, version not run in this session). */
 export const PENDING = "[در انتظار اجرا]";
+/** A metric with no measured value yet: never shown as 0. */
+export const UNMEASURED = "اندازه‌گیری نشده";
 
 const num = new Intl.NumberFormat("fa-IR");
 

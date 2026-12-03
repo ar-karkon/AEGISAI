@@ -3,14 +3,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { SEVERITY, type Alert } from "@/components/alerts/alert-card";
-import { ApiErrorBox, Loading } from "@/components/ui/api-status";
+import { ApiErrorBox, Loading, stateValue } from "@/components/ui/api-status";
 import { Badge } from "@/components/ui/badge";
 import { PendingCard } from "@/components/ui/pending-card";
 import { Empty, Section, Stat } from "@/components/ui/section";
 import { useApi } from "@/hooks/use-api";
 import type { Schema } from "@/lib/api";
 import { FAULTS, WHERE_LABEL } from "@/lib/faults";
-import { PENDING, faDateTime, faNum, rial, toman } from "@/lib/format";
+import { PENDING, UNMEASURED, faDateTime, faNum, rial, toman } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 type Audit = Schema<"AuditEvent">;
@@ -26,6 +26,9 @@ export default function Page() {
   const cost = audit.data ? audit.data.reduce((s, e) => s + e.cost_irr, 0) : null;
   const lastRehearsal = jobs.data?.find((j) => j.state === "done" && j.result_ref)?.result_ref ?? null;
   const sorted = [...(alerts.data ?? [])].sort((a, b) => (b.impact_irr ?? 0) - (a.impact_irr ?? 0));
+  const openStat = stateValue(alerts, () => faNum(open.length));
+  const impactStat = stateValue(alerts, () => rial(impact));
+  const costStat = stateValue(audit, () => toman(cost));
 
   return (
     <div className="flex flex-col gap-5">
@@ -49,9 +52,13 @@ export default function Page() {
       </section>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="هشدارهای باز" value={alerts.data ? faNum(open.length) : PENDING} tone={open.length ? "stop" : "ok"} source="GET /alerts" />
-        <Stat label="مبلغ مغایرت برآوردی" value={rial(impact)} tone={impact ? "stop" : undefined} source="جمع اثر مالی هشدارهای باز" />
-        <Stat label="هزینه مدل (ثبت‌شده در ممیزی)" value={toman(cost)} source={audit.data ? `${faNum(audit.data.length)} رویداد اخیر` : "GET /audit"} />
+        <Stat label="هشدارهای باز" value={openStat.value} tone={openStat.ok ? (open.length ? "stop" : "ok") : undefined} source={openStat.error?.userMessage ?? "GET /alerts"} />
+        <Stat label="مبلغ مغایرت برآوردی" value={impactStat.value} tone={impact ? "stop" : undefined} source={impactStat.error?.userMessage ?? "جمع اثر مالی هشدارهای باز"} />
+        <Stat
+          label="هزینه مدل (ثبت‌شده در ممیزی)"
+          value={costStat.value}
+          source={costStat.error?.userMessage ?? (audit.data ? `${faNum(audit.data.length)} رویداد اخیر` : "GET /audit")}
+        />
         <Stat label="تست‌های حافظه" value={PENDING} source="endpoint فهرست حافظه هنوز نیست" />
       </div>
 
@@ -138,7 +145,7 @@ export default function Page() {
                   <td className="px-2 py-3">
                     <Badge tone={f.where === "rehearsal" ? "ok" : "info"}>{WHERE_LABEL[f.where]}</Badge>
                   </td>
-                  <td className="px-2 py-3 text-xs text-muted-2">{PENDING}</td>
+                  <td className="px-2 py-3 text-xs text-muted-2">{UNMEASURED}</td>
                 </tr>
               ))}
             </tbody>

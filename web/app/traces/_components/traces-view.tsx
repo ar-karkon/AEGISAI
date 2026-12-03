@@ -2,13 +2,13 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { ApiErrorBox, Loading } from "@/components/ui/api-status";
+import { ApiErrorBox, Loading, stateValue } from "@/components/ui/api-status";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Empty, Section, Stat } from "@/components/ui/section";
 import { useApi } from "@/hooks/use-api";
 import type { Schema } from "@/lib/api";
-import { PENDING, bpPercent, faDateTime, faNum, toman } from "@/lib/format";
+import { bpPercent, faDateTime, faNum, toman } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 type Audit = Schema<"AuditEvent">;
@@ -51,10 +51,10 @@ export function TracesView() {
   return (
     <div className="flex flex-col gap-5">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="رویدادهای نمایش‌داده‌شده" value={audit.data ? faNum(rows.length) : PENDING} source="GET /audit" />
-        <Stat label="فراخوانی مدل" value={audit.data ? faNum(llmCalls) : PENDING} tone="info" source="action = llm.call" />
-        <Stat label="توکن (ورودی + خروجی)" value={audit.data ? faNum(tokens) : PENDING} source="جمع tokens_in + tokens_out" />
-        <Stat label="هزینه واقعی مدل" value={audit.data ? toman(cost) : PENDING} source="جمع cost_irr ÷ ۱۰" />
+        <Stat label="رویدادهای نمایش‌داده‌شده" value={stateValue(audit, () => faNum(rows.length)).value} source="GET /audit" />
+        <Stat label="فراخوانی مدل" value={stateValue(audit, () => faNum(llmCalls)).value} tone="info" source="action = llm.call" />
+        <Stat label="توکن (ورودی + خروجی)" value={stateValue(audit, () => faNum(tokens)).value} source="جمع tokens_in + tokens_out" />
+        <Stat label="هزینه واقعی مدل" value={stateValue(audit, () => toman(cost)).value} source="جمع cost_irr ÷ ۱۰" />
       </div>
 
       <Section

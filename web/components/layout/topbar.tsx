@@ -16,6 +16,8 @@ export function Topbar() {
   const cur = STAGES.findIndex((s) => s.key === item.stage);
   const alerts = useApi<Alert[]>("/alerts");
   const health = useApi<Health>("/health");
+  // the dot sits next to «آروان», so it shows the model gateway, not overall health
+  const gateway = health.data?.services.find((x) => x.name === "arvan_gateway");
   const hasOpenAlert = alerts.data?.some((a) => a.state !== "closed") ?? false;
 
   return (
@@ -38,7 +40,11 @@ export function Topbar() {
             داده نمونه مصنوعی
           </span>
           <span className="flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1.5 text-ink-2">
-            <span className={cn("size-[7px] rounded-full", health.data == null ? "bg-warn" : health.data.ok ? "bg-ok" : "bg-stop")} />
+            <span
+              role="img"
+              aria-label={gateway == null ? "وضعیت درگاه نامعلوم" : gateway.ok ? "درگاه متصل" : "درگاه قطع"}
+              className={cn("size-[7px] rounded-full", gateway == null ? "bg-warn" : gateway.ok ? "bg-ok" : "bg-stop")}
+            />
             آروان · <span className="ltr-code">aegis-demo</span>
           </span>
           <Link
