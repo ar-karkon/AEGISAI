@@ -101,14 +101,14 @@ def rows() -> list[tuple[str, str, str, str, str, str]]:
                             f"{vsrc}، ردیف «{name}»", vgit))
         if "F2" in fv:
             out.append(("۳-ج", f"F2 در پایش{at}", "—",
-                        f"کشف **{fa(fv['F2'].detected)}**؛ میانه **{fa(fv['F2'].median_time_to_detect)}** از شروع خطا؛ "
-                        f"سیگنال‌ها: {fv['F2'].signals}", f"{vsrc}، جدول «به تفکیک خانواده خطا»، ردیف F2", vgit))
+                        (f"کشف **{fa(fv['F2'].detected)}**؛ میانه **{fa(fv['F2'].median_time_to_detect)}** از شروع خطا؛ "
+                         f"سیگنال‌ها: {fv['F2'].signals}"), f"{vsrc}، جدول «به تفکیک خانواده خطا»، ردیف F2", vgit))
     ratios = [f"{k}: {fa(v.impact_ratio)}" for k, v in sorted(fams.items()) if v.impact_ratio not in ("", "—")]
     out.append(("۴", "نسبت اثر مالی (اثر ریالی هشدار ÷ اثر واقعی)", "نزدیک ۱", f"**{' · '.join(ratios)}**" if ratios else NOT,
                 f"`{report}`، جدول «به تفکیک خانواده خطا»، ستون «اثر مالی هشدار / واقعی»" if ratios else "—",
                 git if ratios else "—"))
 
-    for rid_main, role in (("main", "main"), ("compare", "compare")):
+    for role in ("main", "compare"):
         a = agent_summary(SRC / ("eval_agent.json" if role == "main" else "eval_agent_compare.json"), role)
         src = f"`docs/results/{'eval_agent' if role == 'main' else 'eval_agent_compare'}.json`"
         ids = ("۵", "۶", "۵-الف", "۵-ب", "۵-ج") if role == "main" else ("۸", "۸-الف", "۸-ب", "۸-ج", "۸-د")
