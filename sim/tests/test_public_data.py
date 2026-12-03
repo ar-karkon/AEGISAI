@@ -78,6 +78,33 @@ def test_detects_wrong_data_card_count(copy, tmp_path):
     assert cp.check_data_card(copy, card) == ["DATA_CARD.md: incidents_public.csv stated 7 rows, file has 6"]
 
 
+def test_no_phone_numbers_in_tracked_files():
+    import subprocess
+    try:
+        out = subprocess.run(["git", "ls-files", "-z"], cwd=cp.REPO, capture_output=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        pytest.skip("not a git checkout")
+    files = [cp.REPO / f for f in out.decode().split("\0") if f]
+    assert cp.find_phone_numbers(files) == []
+
+
+_N = "0935" + "1112233"  # assembled at run time so the repo itself holds no phone number
+
+
+@pytest.mark.parametrize(("text", "found"), [
+    ("تماس " + _N.translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")), [_N]),
+    ("call +98" + _N[1:] + " now", [_N]),
+    ("x " + _N, [_N]),
+    ("synthetic 09120000000", []),
+    ('str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")', []),
+    ("SUB-00042 and 912345", []),
+])
+def test_phone_finder(tmp_path, text, found):
+    f = tmp_path / "x.txt"
+    f.write_text(text, encoding="utf-8")
+    assert [h.rsplit(": ", 1)[1] for h in cp.find_phone_numbers([f])] == found
+
+
 def test_checker_shares_no_code_with_oracle_or_sut():
     tree = ast.parse((SIM / "check_public.py").read_text(encoding="utf-8"))
     mods = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}

@@ -36,3 +36,4 @@
 | ۱۴۰۵-۰۹-۱۲ | WS4 (لاولار) | Claude Code | بررسی خودکار داده عمومی `sim/check_public.py` و تست آن (منبع، تاریخ برداشت، قیمت صحیح، سازگاری مالیات و قیمت هر گیگ، تعداد ردیف DATA_CARD)؛ ستون `retrieved` در سه CSV |
 | ۱۴۰۵-۰۹-۱۲ | WS4 (لاولار) | Claude Code | فرم تطبیق دست‌اول کاتالوگ `data/catalog_verification.csv` و ابزار اعمالش `sim/catalog_verify.py` با تست (لر-۳، بخش کدی) |
 | ۱۴۰۵-۰۹-۱۲ | WS4 (لاولار) | Claude Code | `audit_templates` در `sim/tickets/` و تست اعتبارسنجی قالب‌های تیکت `sim/tests/test_ticket_templates.py` (لر-۲؛ متن قالب‌ها را انسان می‌نویسد) |
+| ۱۴۰۵-۰۹-۱۲ | WS4 (لاولار) | Claude Code | بازبینی داده لر-۸: جست‌وجوی شماره تلفن در همه فایل‌های ردیابی‌شده (`find_phone_numbers` و تست)، بخش «بازبینی داده» در `data/DATA_CARD.md` با اعداد `make seed` |

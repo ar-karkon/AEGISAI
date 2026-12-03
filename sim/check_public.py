@@ -167,6 +167,35 @@ def check_data_card(directory: Path = PUBLIC, card: Path = DATA_CARD) -> list[st
     return problems
 
 
+# documented synthetic numbers allowed in tracked files (tests of the phone-number filter), see DATA_CARD.md
+SYNTHETIC_PHONES = frozenset({"09120000000"})
+_DIGIT_RUN = re.compile(r"(\+98)?[0-9۰-۹]+")
+_MOBILE = re.compile(r"(\+989|09)\d{9}")
+
+
+def find_phone_numbers(paths: list[Path]) -> list[str]:
+    """Iranian mobile numbers (ASCII or Persian digits) in the given files, except SYNTHETIC_PHONES.
+
+    A digit run that holds a whole digit alphabet ("0123456789", a translation table) is not a number.
+    """
+    hits = []
+    for path in paths:
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        for no, line in enumerate(text.splitlines(), start=1):
+            for m in _DIGIT_RUN.finditer(line):
+                run = m.group(0).translate(_FA)
+                if "0123456789" in run:
+                    continue
+                for p in _MOBILE.finditer(run):
+                    num = p.group(0).replace("+98", "0")
+                    if num not in SYNTHETIC_PHONES:
+                        hits.append(f"{path.relative_to(REPO) if path.is_relative_to(REPO) else path}:{no}: {num}")
+    return hits
+
+
 def primary_coverage(directory: Path = PUBLIC) -> dict[str, tuple[int, int]]:
     """operator -> (rows with a primary source, rows). Primary = source_type starts with 'primary'."""
     total, primary = Counter(), Counter()

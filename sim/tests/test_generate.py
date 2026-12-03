@@ -144,7 +144,7 @@ def test_template_loader_rejects_bad_lines(tmp_path):
     (tmp_path / "coverage.txt").write_text("سلام {phone}\n", encoding="utf-8")
     with pytest.raises(ValueError, match="unknown placeholder"):
         load_templates(tmp_path)
-    (tmp_path / "coverage.txt").write_text("شماره من ۰۹۱۲۱۲۳۴۵۶۷ است\n", encoding="utf-8")
+    (tmp_path / "coverage.txt").write_text("شماره من ۰۹۱۲۰۰۰۰۰۰۰ است\n", encoding="utf-8")
     with pytest.raises(ValueError, match="phone"):
         load_templates(tmp_path)
 
