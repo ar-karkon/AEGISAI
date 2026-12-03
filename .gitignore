@@ -19,3 +19,4 @@ bench/out/
 *.egg-info/
 # submission ZIP (make submission): built locally, never committed
 LavanCo_*.zip
+bench/out_*/
