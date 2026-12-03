@@ -9,7 +9,8 @@ for (const p of PAGES) {
     await page.goto(p.path);
     await expect(page.getByRole("heading", { name: p.heading, exact: true }).first()).toBeVisible();
     await page.waitForLoadState("networkidle");
-    const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+    // @axe-core/playwright types follow a newer playwright-core Page than the pinned 1.63 (same runtime API)
+    const r = await new AxeBuilder({ page: page as unknown as ConstructorParameters<typeof AxeBuilder>[0]["page"] }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     const found = r.violations.map((v) => `${v.id} (${v.impact}) ×${v.nodes.length}: ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`);
     expect(found, p.path).toEqual([]);
     void errors;

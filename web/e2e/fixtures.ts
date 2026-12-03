@@ -2,13 +2,13 @@ import { test as base, expect, type Page } from "@playwright/test";
 
 /** Every test fails if a page throws or logs a console error: the demo must run clean. */
 export const test = base.extend<{ errors: string[] }>({
-  errors: async ({ page }, use) => {
+  errors: async ({ page }, provide) => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
     page.on("console", (m) => {
       if (m.type() === "error") errors.push(`console: ${m.text()}`);
     });
-    await use(errors);
+    await provide(errors);
     expect(errors, "no page errors").toEqual([]);
   },
 });
