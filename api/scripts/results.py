@@ -2,6 +2,8 @@
 
 Inputs, all committed in docs/results/ (a file that is missing leaves its rows «اندازه‌گیری نشده»):
     bench_metrics.json        `make bench` → bench/out/metrics.json, copied by `make results`
+    bench_metrics_volume.json the same bench at a second traffic volume (ROADMAP لا-۷):
+                              `python -m bench.run --subscribers N --out bench/out_volume`, copied by `make results`
     eval_agent.json           `make eval` (scripts/eval_agent.py --out docs/results), main model
     eval_agent_compare.json   same, compare model
 
@@ -14,6 +16,7 @@ Row ids are stable: the deck and the video cite them («RESULTS ردیف ۳-ال
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -81,6 +84,25 @@ def rows() -> list[tuple[str, str, str, str, str, str]]:
     out.append(("۳-الف", "F2 (خدمت داخلی ثبت‌نشده) در پایش", "—",
                 f"کشف **{fa(f2.detected)}**؛ میانه **{fa(f2.median_time_to_detect)}** از شروع خطا" if f2 else NOT,
                 f"`{report}`، جدول «به تفکیک خانواده خطا»، ردیف F2" if f2 else "—", git if f2 else "—"))
+    # لا-۷: the same bench at a second traffic volume, reported beside the default, never instead of it
+    vol = SRC / "bench_metrics_volume.json"
+    bv = bench_summary(vol) if vol.exists() else None
+    if bv:
+        subs = json.loads(vol.read_text(encoding="utf-8")).get("meta", {}).get("subscribers")
+        mv = {x.name: x for x in bv.metrics}
+        fv = {f.family: f for f in bv.families}
+        at = f" با {fa(f'{subs:,}')} مشترک" if subs else " در حجم دوم"
+        vsrc, vgit = "`docs/bench_report_volume.md`", f"`{bv.git}`"
+        for rid, name, label in (("۲-ب", "هشدار اشتباه", f"هشدار اشتباه{at}"),
+                                 ("۳-ب", "تأخیر کشف پس از عرضه", f"میانه تأخیر کشف پس از عرضه{at}")):
+            x = mv.get(name)
+            if x and x.status != "اندازه‌گیری نشد":
+                out.append((rid, label, x.target, f"**{fa(x.value)}**" + ("" if x.status == "برآورده" else f" ({x.status})"),
+                            f"{vsrc}، ردیف «{name}»", vgit))
+        if "F2" in fv:
+            out.append(("۳-ج", f"F2 در پایش{at}", "—",
+                        f"کشف **{fa(fv['F2'].detected)}**؛ میانه **{fa(fv['F2'].median_time_to_detect)}** از شروع خطا؛ "
+                        f"سیگنال‌ها: {fv['F2'].signals}", f"{vsrc}، جدول «به تفکیک خانواده خطا»، ردیف F2", vgit))
     ratios = [f"{k}: {fa(v.impact_ratio)}" for k, v in sorted(fams.items()) if v.impact_ratio not in ("", "—")]
     out.append(("۴", "نسبت اثر مالی (اثر ریالی هشدار ÷ اثر واقعی)", "نزدیک ۱", f"**{' · '.join(ratios)}**" if ratios else NOT,
                 f"`{report}`، جدول «به تفکیک خانواده خطا»، ستون «اثر مالی هشدار / واقعی»" if ratios else "—",

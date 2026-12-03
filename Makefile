@@ -74,6 +74,8 @@ eval:             ## agent evaluation with the real model, both roles (ع-۵), t
 
 results:          ## docs/RESULTS.md table from docs/results/ (copies the last `make bench` output first, if any)
 	@if [ -f bench/out/metrics.json ]; then cp bench/out/metrics.json docs/results/bench_metrics.json; fi
+	@if [ -f bench/out_volume/metrics.json ]; then cp bench/out_volume/metrics.json docs/results/bench_metrics_volume.json; \
+	  cp bench/out_volume/report.md docs/bench_report_volume.md; fi
 	$(API_ENV) python api/scripts/results.py
 	$(API_ENV) python api/scripts/check_numbers.py
 
