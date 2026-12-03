@@ -13,7 +13,7 @@
   --ink: #0b1b2b;
   --ink-2: #33475b;
   --muted: #5b6b7c;
-  --muted-2: #7a8898;
+  --muted-2: #626e7b; /* DESIGN.md #7A8898 darkened to WCAG AA 4.5:1 on every surface (لو-۹) */
   --brand: #0a2540;
 
   --ok: #12c9a8;
@@ -101,6 +101,13 @@ html, body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
+}
+
+/* keyboard focus is always visible (WCAG 2.4.7); mouse clicks do not draw it */
+:where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
 /* code, ids and paths read left-to-right inside the RTL page */

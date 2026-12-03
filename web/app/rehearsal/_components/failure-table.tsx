@@ -5,6 +5,7 @@ import { useState } from "react";
 import { faDigits, faNum, rial } from "@/lib/format";
 import type { TestResult } from "./types";
 import { TestValue } from "./value";
+import { scrollRegion } from "@/lib/a11y";
 
 const PAGE = 20;
 
@@ -20,7 +21,7 @@ export function FailureTable({ failures }: { failures: TestResult[] }) {
           {faNum(rows.length)} از {faNum(failures.length)}
         </span>
       </div>
-      <div className="relative overflow-x-auto">
+      <div className="relative overflow-x-auto" {...scrollRegion("جدول تست‌های شکست‌خورده")}>
         <table className="w-full min-w-[760px] border-collapse text-[13px]">
           <thead>
             <tr className="border-b border-line text-right text-xs text-muted">

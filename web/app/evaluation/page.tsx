@@ -7,6 +7,7 @@ import { Empty, Section, Stat } from "@/components/ui/section";
 import { useApi } from "@/hooks/use-api";
 import type { Schema } from "@/lib/api";
 import { UNMEASURED, faNum, rial } from "@/lib/format";
+import { scrollRegion } from "@/lib/a11y";
 
 type Report = Schema<"EvaluationReport">;
 type Bench = Schema<"BenchSummary">;
@@ -72,7 +73,7 @@ function BenchView({ b }: { b: Bench }) {
       </div>
 
       <Section title="شاخص‌ها در برابر هدف و مرجع" note="جدول PLAN «ارزیابی و بنچمارک» · bench/out/metrics.json">
-        <div className="relative overflow-x-auto">
+        <div className="relative overflow-x-auto" {...scrollRegion("جدول شاخص‌ها")}>
           <table className="w-full min-w-[860px] border-collapse text-[13px]">
             <thead>
               <tr className="border-b border-line text-right text-xs text-muted">
@@ -119,7 +120,7 @@ function BenchView({ b }: { b: Bench }) {
         {families.length === 0 ? (
           <Empty>سناریوی معیوبی در این اجرا نبود.</Empty>
         ) : (
-          <div className="relative overflow-x-auto">
+          <div className="relative overflow-x-auto" {...scrollRegion("جدول خانواده‌های خطا")}>
             <table className="w-full min-w-[720px] border-collapse text-[13px]">
               <thead>
                 <tr className="border-b border-line text-right text-xs text-muted">

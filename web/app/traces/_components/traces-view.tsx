@@ -10,6 +10,7 @@ import { useApi } from "@/hooks/use-api";
 import type { Schema } from "@/lib/api";
 import { bpPercent, faDateTime, faNum, toman } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { scrollRegion } from "@/lib/a11y";
 
 type Audit = Schema<"AuditEvent">;
 type Job = Schema<"Job">;
@@ -102,7 +103,7 @@ export function TracesView() {
         ) : rows.length === 0 ? (
           <Empty>رویدادی نیست.</Empty>
         ) : (
-          <div className="relative overflow-x-auto">
+          <div className="relative overflow-x-auto" {...scrollRegion("جدول ردپاها")}>
             <table className="w-full min-w-[880px] border-collapse text-[12.5px]">
               <thead>
                 <tr className="border-b border-line text-right text-xs text-muted">
@@ -136,7 +137,7 @@ export function TracesView() {
                         {Object.keys(e.detail).length > 0 && (
                           <details>
                             <summary className="cursor-pointer text-[11px] text-info-ink">جزئیات</summary>
-                            <pre className="ltr-code mt-1 max-w-md overflow-x-auto rounded-lg bg-bg p-2 text-left text-[11px]">{JSON.stringify(e.detail, null, 1)}</pre>
+                            <pre className="ltr-code mt-1 max-w-md overflow-x-auto rounded-lg bg-bg p-2 text-left text-[11px]" {...scrollRegion("جزئیات رخداد")}>{JSON.stringify(e.detail, null, 1)}</pre>
                           </details>
                         )}
                       </td>

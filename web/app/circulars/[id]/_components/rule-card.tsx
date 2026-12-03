@@ -2,6 +2,7 @@ import { Badge, ProposalBadge, type Tone } from "@/components/ui/badge";
 import type { Schema } from "@/lib/api";
 import { compact } from "@/lib/cond";
 import { bpPercent, faDigits } from "@/lib/format";
+import { scrollRegion } from "@/lib/a11y";
 
 type Rule = Schema<"Rule-Output">;
 
@@ -55,7 +56,7 @@ export function RuleCard({
       {rule.source.quote && <blockquote className="border-r-2 border-ai/40 pr-3 text-[13px] leading-6 text-ink-2">«{rule.source.quote}»</blockquote>}
       <details className="text-xs">
         <summary className="inline-flex min-h-9 cursor-pointer items-center font-semibold text-info-ink">شرط قاعده (DSL)</summary>
-        <pre className="ltr-code mt-2 overflow-x-auto rounded-xl bg-[#0B1B2B] p-3 text-left text-[11.5px] leading-5 text-[#E3E8EF]">
+        <pre className="ltr-code mt-2 overflow-x-auto rounded-xl bg-[#0B1B2B] p-3 text-left text-[11.5px] leading-5 text-[#E3E8EF]" {...scrollRegion("متن DSL قاعده")}>
           {JSON.stringify(compact({ when: rule.when, assert: rule.assert }), null, 2)}
         </pre>
       </details>

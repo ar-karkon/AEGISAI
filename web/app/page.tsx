@@ -14,6 +14,7 @@ import type { Schema } from "@/lib/api";
 import { FAULTS, WHERE_LABEL } from "@/lib/faults";
 import { PENDING, faDateTime, faNum, rial, toman } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { scrollRegion } from "@/lib/a11y";
 
 type Audit = Schema<"AuditEvent">;
 type Job = Schema<"Job">;
@@ -130,7 +131,7 @@ export default function Page() {
       </div>
 
       <Section title="پوشش پنج خانواده خطا" action={<Link href="/evaluation" className="inline-flex min-h-11 items-center text-sm font-semibold text-info-ink hover:underline">بنچمارک</Link>}>
-        <div className="relative overflow-x-auto">
+        <div className="relative overflow-x-auto" {...scrollRegion("جدول کمپین‌ها")}>
           <table className="w-full min-w-[640px] border-collapse text-[13px]">
             <thead>
               <tr className="border-b border-line text-right text-xs text-muted">

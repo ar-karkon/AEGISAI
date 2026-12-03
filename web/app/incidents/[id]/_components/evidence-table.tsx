@@ -3,6 +3,7 @@ import { Empty, Section } from "@/components/ui/section";
 import { faNum } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { RELATION, type Incident, type Relation } from "./types";
+import { scrollRegion } from "@/lib/a11y";
 
 export function EvidenceTable({ incident }: { incident: Incident }) {
   // relation of each evidence id to each hypothesis (an id can support one and contradict another)
@@ -17,7 +18,7 @@ export function EvidenceTable({ incident }: { incident: Incident }) {
       {incident.evidence.length === 0 ? (
         <Empty>شاهدی ثبت نشده است.</Empty>
       ) : (
-        <div className="relative overflow-x-auto">
+        <div className="relative overflow-x-auto" {...scrollRegion("جدول شاهدها")}>
           <table className="w-full min-w-[620px] border-collapse text-[13px]">
             <thead>
               <tr className="border-b border-line text-right text-xs text-muted">

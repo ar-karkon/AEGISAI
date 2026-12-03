@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { faDateTime, faNum, rial } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { ALERT_STATE, SEVERITY, type Alert } from "./alert-card";
+import { scrollRegion } from "@/lib/a11y";
 
 /** «همه هشدارها»: one row per alert, every cell straight from GET /alerts. z = the largest robust z among its signals. */
 export function AlertTable({ alerts }: { alerts: Alert[] }) {
@@ -16,7 +17,7 @@ export function AlertTable({ alerts }: { alerts: Alert[] }) {
           <Badge>بسته {faNum(alerts.length - open)}</Badge>
         </span>
       </div>
-      <div className="relative overflow-x-auto">
+      <div className="relative overflow-x-auto" {...scrollRegion("جدول همه هشدارها")}>
         <table className="w-full min-w-[760px] border-collapse text-[13px]">
           <thead>
             <tr className="border-b border-line text-right text-xs text-muted">
