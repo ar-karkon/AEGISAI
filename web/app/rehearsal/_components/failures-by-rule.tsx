@@ -27,16 +27,16 @@ export function FailuresByRule({ failures }: { failures: TestResult[] }) {
       ) : (
         <div dir="ltr" className="h-[220px]" role="img" aria-label={data.map((d) => `${d.rule}: ${faNum(d.n)}`).join("، ")}>
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data} layout="vertical" margin={{ left: 8, right: 16, top: 4, bottom: 4 }}>
+            <BarChart data={data} layout="vertical" margin={{ left: 16, right: 8, top: 4, bottom: 4 }}>
               <CartesianGrid horizontal={false} stroke="var(--line)" />
-              <XAxis type="number" allowDecimals={false} tickFormatter={(v: number) => faNum(v)} tick={{ fontSize: 11, fill: "var(--muted)" }} />
-              <YAxis type="category" dataKey="rule" width={150} tick={{ fontSize: 11, fill: "var(--ink-2)", fontFamily: "var(--font-mono)" }} />
+              <XAxis type="number" reversed allowDecimals={false} tickFormatter={(v: number) => faNum(v)} tick={{ fontSize: 11, fill: "var(--muted)" }} />
+              <YAxis type="category" orientation="right" dataKey="rule" width={150} tick={{ fontSize: 11, fill: "var(--ink-2)", fontFamily: "var(--font-mono)" }} />
               <Tooltip
                 cursor={{ fill: "var(--bg)" }}
                 formatter={(v, _n, item) => [`${faNum(Number(v))} تست · ${rial((item.payload as { delta: number }).delta)}`, "شکست"]}
                 contentStyle={{ direction: "rtl", fontFamily: "var(--font-sans)", borderRadius: 10, borderColor: "var(--line)" }}
               />
-              <Bar dataKey="n" fill="var(--stop)" radius={[0, 6, 6, 0]} barSize={18} />
+              <Bar dataKey="n" fill="var(--stop)" radius={[0, 6, 6, 0]} barSize={18} animationDuration={900} />
             </BarChart>
           </ResponsiveContainer>
         </div>

@@ -40,7 +40,7 @@ export function AgentTrace({ incident }: { incident: Incident }) {
               <div className="col-start-2 flex flex-col gap-1 text-[11.5px] text-muted sm:col-start-3">
                 <span>{faNum(s.latency_ms)} ms</span>
                 <div className="h-1.5 overflow-hidden rounded bg-line">
-                  <div className="h-full rounded bg-ai" style={{ width: `${(s.latency_ms / maxLat) * 100}%` }} />
+                  <div className="h-full origin-right animate-bar-grow rounded bg-ai" style={{ width: `${(s.latency_ms / maxLat) * 100}%` }} />
                 </div>
                 <span>{faNum(s.tokens)} توکن</span>
               </div>

@@ -24,7 +24,7 @@ export function CompareVersions({ byVersion }: { byVersion: Partial<Record<Versi
               )}
             </div>
             <div
-              className="flex h-2.5 overflow-hidden rounded-md bg-line"
+              className="flex h-2.5 origin-right animate-bar-grow overflow-hidden rounded-md bg-line"
               aria-label={r ? `عبور ${bpPercent(bp("pass"))}، نامعلوم ${bpPercent(bp("unknown"))}، شکست ${bpPercent(bp("fail"))}` : undefined}
               role={r ? "img" : undefined}
             >
