@@ -2,7 +2,7 @@ import { defineConfig } from "@playwright/test";
 
 // End-to-end tests of the demo path (لو-۱۰) and accessibility checks (لو-۹), against `make api-mock`.
 // The API serves contracts/fixtures/, so every number on screen comes from the contract, never from the test.
-//   npm run build && npm run e2e            # starts the mock API (:8000) and `next start` (:3000) itself
+//   make seed && npm run build && npm run e2e   # starts the mock API (:8000) and `next start` (:3000) itself; the replay scene needs data/generated/demo
 // Set E2E_BASE to run against servers that are already up (then no server is started).
 const external = process.env.E2E_BASE;
 const base = external ?? "http://localhost:3000";

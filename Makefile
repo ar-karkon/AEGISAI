@@ -16,7 +16,7 @@ test:             ## all python tests (api, sim, bench)
 api-mock:         ## API serving fixtures, for web development (WS5)
 	cd api && $(API_ENV) AEGIS_MOCK=1 uvicorn app.main:app --reload --port 8000
 
-e2e:              ## demo path + axe WCAG AA in Chromium against the mock API (web: npm run build first)
+e2e:              ## demo path + axe WCAG AA in Chromium against the mock API (needs make seed and npm run build first)
 	cd web && npm run e2e
 
 migrate:          ## apply database migrations (DATABASE_URL)
