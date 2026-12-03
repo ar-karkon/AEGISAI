@@ -296,13 +296,29 @@ def load_truth(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def ensure_bench_data(regen: bool) -> None:
+def bench_subscribers() -> int | None:
+    """Subscribers per scenario of the bench data on disk (from a scenario manifest), None if unknown."""
+    for m in sorted(BENCH_DATA.glob("*/manifest.json"))[:1]:
+        return json.loads(m.read_text(encoding="utf-8")).get("subscribers")
+    return None
+
+
+def ensure_bench_data(regen: bool, subscribers: int | None = None) -> None:
+    """subscribers: traffic volume (ROADMAP لا-۷); a value different from the data on disk regenerates it."""
+    if subscribers is not None and bench_subscribers() != subscribers:
+        regen = True
     if regen or not (BENCH_DATA / "ground_truth.jsonl").exists():
         sys.path.insert(0, str(ROOT))
         from sim import generate
 
-        print("generating bench scenarios …", file=sys.stderr)
-        generate.generate_bench(DATA / "generated", generate.load_templates())
+        saved = generate.P["subscribers"]
+        if subscribers is not None:
+            generate.P["subscribers"] = subscribers
+        print(f"generating bench scenarios ({generate.P['subscribers']} subscribers) …", file=sys.stderr)
+        try:
+            generate.generate_bench(DATA / "generated", generate.load_templates())
+        finally:
+            generate.P["subscribers"] = saved
 
 
 def _git_rev() -> str:
@@ -331,7 +347,7 @@ def write_outputs(rows: list[Row], metrics: list[Metric], probes: dict[str, int]
     report = f"""# گزارش بنچمارک AEGIS
 
 تولید خودکار با `make bench` — هیچ عددی دستی وارد نشده است. زمان اجرا {meta['ran_at']}، کامیت `{meta['git']}`،
-نسخه مولد {meta['generator_version']}، embedder تیکت: {meta['embedder']}، API: {meta['api']}.
+نسخه مولد {meta['generator_version']}، embedder تیکت: {meta['embedder']}، API: {meta['api']}، مشترک در هر سناریو: {meta.get('subscribers') or '?'}.
 
 **صداقت در گزارش:** این بنچمارک روی داده مصنوعی و شبیه‌ساز خودمان است؛ نتیجه «اثبات امکان‌پذیری» است، نه دقت در محیط واقعی.
 عدد زیر هدف همان‌طور آمده است. شاخصی که endpoint آن هنوز ساخته نشده «اندازه‌گیری نشد» است و کد وضعیت HTTP دلیل آن است.
@@ -362,9 +378,11 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--regen", action="store_true", help="regenerate data/generated/bench first")
     ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--subscribers", type=int, default=None,
+                    help="synthetic subscribers per scenario (default: the generator's; ROADMAP لا-۷ second volume)")
     args = ap.parse_args(argv)
 
-    ensure_bench_data(args.regen)
+    ensure_bench_data(args.regen, args.subscribers)
     client = make_client()
     rows: list[Row] = []
     truth = load_truth(BENCH_DATA / "ground_truth.jsonl")
@@ -386,7 +404,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"embedder unknown: {e}", file=sys.stderr)
     meta = {"ran_at": datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"), "git": _git_rev(),
             "generator_version": truth[0].get("generator_version", "?") if truth else "?", "embedder": embedder,
-            "api": os.environ.get("AEGIS_API_URL", "in-process")}
+            "api": os.environ.get("AEGIS_API_URL", "in-process"), "subscribers": bench_subscribers()}
     metrics = aggregate(rows, probes)
     write_outputs(rows, metrics, probes, meta, args.out)
     print(f"wrote {args.out / 'report.md'} and {args.out / 'results.csv'}", file=sys.stderr)

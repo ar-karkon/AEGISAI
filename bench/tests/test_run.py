@@ -102,3 +102,25 @@ def test_rehearsal_through_the_api():
     clean = run.Row("bench", "S0", 42, None, None)
     run.rehearse(TestClient(app), clean, None)
     assert clean.detected_rehearsal is False
+
+
+def test_second_volume_regenerates_only_when_the_volume_differs(tmp_path, monkeypatch):
+    """لا-۷: --subscribers N regenerates the bench data at that volume and restores the generator default after."""
+    import json as _json
+
+    from sim import generate
+
+    bench = tmp_path / "generated" / "bench"
+    (bench / "S01").mkdir(parents=True)
+    (bench / "ground_truth.jsonl").write_text("{}\n", encoding="utf-8")
+    (bench / "S01" / "manifest.json").write_text(_json.dumps({"subscribers": 2200}), encoding="utf-8")
+    monkeypatch.setattr(run, "BENCH_DATA", bench)
+    monkeypatch.setattr(run, "DATA", tmp_path)
+    seen = []
+    monkeypatch.setattr(generate, "generate_bench", lambda out, tpl: seen.append(generate.P["subscribers"]))
+    default = generate.P["subscribers"]
+    run.ensure_bench_data(False, 2200)
+    assert seen == []  # same volume on disk: nothing regenerated
+    run.ensure_bench_data(False, 35200)
+    assert seen == [35200] and generate.P["subscribers"] == default
+    assert run.bench_subscribers() == 2200
