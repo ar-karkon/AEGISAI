@@ -35,3 +35,4 @@
 | ۱۴۰۵-۰۹-۱۳ | WS3 | Claude | برنامه اجرایی `docs/ROADMAP.md`، پرامت `docs/AGENT_PROMPT.md` و فایل‌های وضعیت `docs/status/` برای چهار نفر |
 | ۱۴۰۵-۰۹-۱۲ | WS3 | Claude Code (علیرضا) | اجرای محلی بنچمارک و `docs/RESULTS.md` (جدول اعداد اسلاید ۶ با منبع) |
 | ۱۴۰۵-۰۹-۱۲ | WS3 | Claude Code (علیرضا) | متن اسلایدهای باقی‌مانده `docs/DECK_CONTENT.md` از `docs/RESULTS.md` و `docs/EVIDENCE.md` |
+| ۱۴۰۵-۰۹-۱۲ | WS3 | Claude Code (علیرضا) | متن ویدیو ۵ دقیقه‌ای `docs/VIDEO_SCRIPT.md` |
