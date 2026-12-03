@@ -2,7 +2,7 @@
 # Code under api/ imports the repo's sim/ (rehearsal, oracle), so targets that run it from api/ put the
 # repo root on PYTHONPATH, like pytest does (pyproject: pythonpath = [".", ".."]) and compose (/srv).
 API_ENV = PYTHONPATH=$(CURDIR)/api:$(CURDIR)
-.PHONY: setup fixtures test api-mock up down logs backup migrate worker seed bench demo demo-status
+.PHONY: setup fixtures test api-mock up down logs backup migrate worker seed bench demo demo-status submission
 
 setup:            ## local dev deps
 	cd api && pip install -e ".[dev]"
@@ -55,3 +55,7 @@ demo-status:      ## what the demo database holds now
 	else \
 		cd api && $(API_ENV) python -m app.demo status; \
 	fi
+
+submission:       ## Quera ZIP (ROADMAP ع-۱۷): make submission DECK=… VIDEO=… REPO_URL=…/tree/v0.1 DEMO_URL=https://… [VIDEO_URL=…]
+	python api/scripts/make_submission.py --deck "$(DECK)" --video "$(VIDEO)" --repo-url "$(REPO_URL)" --demo-url "$(DEMO_URL)" \
+		$(if $(VIDEO_URL),--video-url "$(VIDEO_URL)")

@@ -17,3 +17,5 @@ bench/out/
 *.sqlite
 .DS_Store
 *.egg-info/
+# submission ZIP (make submission): built locally, never committed
+LavanCo_*.zip
