@@ -23,7 +23,7 @@ export function Topbar() {
   return (
     <header className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <label className="flex h-11 min-w-55 flex-[0_1_380px] items-center gap-2.5 rounded-xl border border-line bg-card px-3.5 text-muted-2">
+        <label data-tech className="flex h-11 min-w-55 flex-[0_1_380px] items-center gap-2.5 rounded-xl border border-line bg-card px-3.5 text-muted-2">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <circle cx="11" cy="11" r="7" />
             <path d="M21 21l-4.3-4.3" />

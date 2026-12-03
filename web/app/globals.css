@@ -13,7 +13,7 @@
   --ink: #0b1b2b;
   --ink-2: #33475b;
   --muted: #5b6b7c;
-  --muted-2: #7a8898;
+  --muted-2: #627080; /* ≥4.5:1 on --bg and --card (WCAG AA, لو-۹) */
   --brand: #0a2540;
 
   --ok: #12c9a8;
@@ -101,6 +101,13 @@ html, body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
+}
+
+:root[data-present] {  /* لو-۱۱ presentation mode (components/layout/present-mode.tsx) */
+  zoom: 1.2;
+}
+:root[data-present] [data-tech] {
+  display: none !important;
 }
 
 /* code, ids and paths read left-to-right inside the RTL page */

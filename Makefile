@@ -2,7 +2,7 @@
 # Code under api/ imports the repo's sim/ (rehearsal, oracle), so targets that run it from api/ put the
 # repo root on PYTHONPATH, like pytest does (pyproject: pythonpath = [".", ".."]) and compose (/srv).
 API_ENV = PYTHONPATH=$(CURDIR)/api:$(CURDIR)
-.PHONY: setup fixtures test api-mock up down logs backup migrate worker seed bench demo demo-status submission probe eval results check-numbers
+.PHONY: setup fixtures test api-mock up down logs backup migrate worker seed bench demo demo-status submission probe eval results check-numbers e2e
 
 setup:            ## local dev deps
 	cd api && pip install -e ".[dev]"
@@ -15,6 +15,9 @@ test:             ## all python tests (api, sim, bench)
 
 api-mock:         ## API serving fixtures, for web development (WS5)
 	cd api && $(API_ENV) AEGIS_MOCK=1 uvicorn app.main:app --reload --port 8000
+
+e2e:              ## demo path + axe WCAG AA in Chromium against the mock API (web: npm run build first)
+	cd web && npm run e2e
 
 migrate:          ## apply database migrations (DATABASE_URL)
 	cd api && alembic upgrade head

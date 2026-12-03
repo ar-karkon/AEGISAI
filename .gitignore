@@ -21,3 +21,7 @@ bench/out/
 LavanCo_*.zip
 bench/out_*/
 .coverage
+
+# Playwright (web/e2e)
+web/test-results/
+web/playwright-report/
