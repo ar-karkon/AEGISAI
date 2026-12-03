@@ -41,3 +41,9 @@
 | ۱۴۰۵-۰۹-۱۲ | WS4 (لاولار) | Claude Code | `audit_templates` در `sim/tickets/` و تست اعتبارسنجی قالب‌های تیکت `sim/tests/test_ticket_templates.py` (لر-۲؛ متن قالب‌ها را انسان می‌نویسد) |
 | ۱۴۰۵-۰۹-۱۲ | WS4 (لاولار) | Claude Code | بازبینی داده لر-۸: جست‌وجوی شماره تلفن در همه فایل‌های ردیابی‌شده (`find_phone_numbers` و تست)، بخش «بازبینی داده» در `data/DATA_CARD.md` با اعداد `make seed` |
 | ۱۴۰۵-۰۹-۱۲ | WS4 (لاولار) | Claude Code | گزینه `--subscribers` در `sim/generate.py` (پیشنهاد لا-۲) با تست؛ بازبینی اعداد دک لر-۹ در فایل وضعیت |
+| ۱۴۰۵-۰۹-۱۲ | WS3 | Claude Code (علیرضا) | بررسی گام ۵ تا ۱۰ `docs/DEPLOY.md` با Docker واقعی، رفع `compose.yaml` (web، restart، npm mirror)، تست `test_compose.py`، تمرین پشتیبان و بازیابی |
+| ۱۴۰۵-۰۹-۱۲ | WS3 | Claude Code (علیرضا) | اجرای محلی بنچمارک و `docs/RESULTS.md` (جدول اعداد اسلاید ۶ با منبع) |
+| ۱۴۰۵-۰۹-۱۲ | WS3 | Claude Code (علیرضا) | متن اسلایدهای باقی‌مانده `docs/DECK_CONTENT.md` از `docs/RESULTS.md` و `docs/EVIDENCE.md` |
+| ۱۴۰۵-۰۹-۱۲ | WS3 | Claude Code (علیرضا) | متن ویدیو ۵ دقیقه‌ای `docs/VIDEO_SCRIPT.md` |
+| ۱۴۰۵-۰۹-۱۲ | WS3 | Claude Code (علیرضا) | اسکریپت ساخت و بررسی ZIP ارسال (`api/scripts/make_submission.py`، `make submission`) و تست‌هایش |
+| ۱۴۰۵-۰۹-۱۲ | WS3 | Claude Code (علیرضا) | گزارش نهایی جلسه در `docs/status/علیرضا.md` |
