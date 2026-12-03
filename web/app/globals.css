@@ -110,6 +110,14 @@ html, body {
   border-radius: 6px;
 }
 
+/* presentation mode (?present=1, lib/present.ts): larger, and only what the audience needs */
+html[data-present="1"] {
+  zoom: 1.25;
+}
+html[data-present="1"] .tech-detail {
+  display: none !important;
+}
+
 /* code, ids and paths read left-to-right inside the RTL page */
 .ltr-code {
   direction: ltr;

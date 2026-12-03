@@ -135,7 +135,7 @@ export function TracesView() {
                       <td className="px-2 py-2.5">
                         <span className="ltr-code">{e.action}</span>
                         {Object.keys(e.detail).length > 0 && (
-                          <details>
+                          <details className="tech-detail">
                             <summary className="cursor-pointer text-[11px] text-info-ink">جزئیات</summary>
                             <pre className="ltr-code mt-1 max-w-md overflow-x-auto rounded-lg bg-bg p-2 text-left text-[11px]" {...scrollRegion("جزئیات رخداد")}>{JSON.stringify(e.detail, null, 1)}</pre>
                           </details>

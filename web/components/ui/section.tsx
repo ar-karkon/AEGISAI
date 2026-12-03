@@ -29,14 +29,33 @@ export function Section({
   );
 }
 
-/** A big number with its label; `source` names where the number comes from. */
-export function Stat({ label, value, tone, source }: { label: string; value: ReactNode; tone?: "ok" | "stop" | "warn" | "info"; source?: ReactNode }) {
+/**
+ * A big number with its label. `source` names where the number comes from (an endpoint or a field: technical, so hidden in
+ * presentation mode); `error`, when set, replaces it with a Persian message that is always shown.
+ */
+export function Stat({
+  label,
+  value,
+  tone,
+  source,
+  error,
+}: {
+  label: string;
+  value: ReactNode;
+  tone?: "ok" | "stop" | "warn" | "info";
+  source?: ReactNode;
+  error?: string | null;
+}) {
   const color = tone ? { ok: "text-ok-ink", stop: "text-stop-ink", warn: "text-warn-ink", info: "text-info-ink" }[tone] : "text-ink";
   return (
     <div className="flex min-w-0 flex-col gap-1.5 rounded-card border border-line bg-card p-5 animate-card-in">
       <span className="text-[13px] text-muted">{label}</span>
       <span className={cn("text-[28px] leading-tight font-black", color)}>{value}</span>
-      {source && <span className="text-[11.5px] text-muted-2">{source}</span>}
+      {error ? (
+        <span className="text-[11.5px] text-warn-ink">{error}</span>
+      ) : (
+        source && <span className="tech-detail text-[11.5px] text-muted-2">{source}</span>
+      )}
     </div>
   );
 }

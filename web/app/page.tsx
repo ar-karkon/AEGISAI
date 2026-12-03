@@ -56,12 +56,13 @@ export default function Page() {
       </section>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="هشدارهای باز" value={openStat.value} tone={openStat.ok ? (open.length ? "stop" : "ok") : undefined} source={openStat.error?.userMessage ?? "GET /alerts"} />
-        <Stat label="مبلغ مغایرت برآوردی" value={impactStat.value} tone={impact ? "stop" : undefined} source={impactStat.error?.userMessage ?? "جمع اثر مالی هشدارهای باز"} />
+        <Stat label="هشدارهای باز" value={openStat.value} tone={openStat.ok ? (open.length ? "stop" : "ok") : undefined} source="GET /alerts" error={openStat.error?.userMessage} />
+        <Stat label="مبلغ مغایرت برآوردی" value={impactStat.value} tone={impact ? "stop" : undefined} source="جمع اثر مالی هشدارهای باز" error={impactStat.error?.userMessage} />
         <Stat
           label="هزینه مدل (ثبت‌شده در ممیزی)"
           value={costStat.value}
-          source={costStat.error?.userMessage ?? (audit.data ? `${faNum(audit.data.length)} رویداد اخیر` : "GET /audit")}
+          source={audit.data ? `${faNum(audit.data.length)} رویداد اخیر` : "GET /audit"}
+          error={costStat.error?.userMessage}
         />
         <Stat label="تست‌های حافظه" value={PENDING} source="endpoint فهرست حافظه هنوز نیست" />
       </div>

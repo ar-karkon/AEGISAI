@@ -86,7 +86,8 @@ export function MonitorView() {
           label="هشدار باز"
           value={stateValue(alerts, () => faNum(open.length)).value}
           tone={alerts.data ? (open.length ? "stop" : "ok") : undefined}
-          source={alerts.error?.userMessage ?? "GET /alerts"}
+          source="GET /alerts"
+          error={alerts.error?.userMessage}
         />
         <Stat label="اثر مالی هشدارهای باز" value={stateValue(alerts, () => rial(impact)).value} tone={impact ? "stop" : undefined} source="جمع impact_irr" />
         <Stat
@@ -146,7 +147,7 @@ function ReplaySummary({ text }: { text: string }) {
           بازپخش <span className="ltr-code">{g.ds}</span> تمام شد: {faNum(Number(g.ev))} رخداد پخش شد، {faNum(Number(g.dup))} تکراری کنار گذاشته شد،{" "}
           {faNum(Number(g.rej))} رد شد و {faNum(Number(g.al))} هشدار ساخته شد.
           {g.emb && (
-            <span className="text-xs text-muted">
+            <span className="tech-detail text-xs text-muted">
               {" "}
               (خوشه‌بندی تیکت: <span className="ltr-code">{g.emb}</span>)
             </span>

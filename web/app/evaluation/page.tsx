@@ -28,8 +28,11 @@ export default function Page() {
     <div className="flex flex-col gap-5">
       <p className="rounded-card border border-line bg-card p-4 text-xs leading-6 text-muted animate-card-in">
         این بنچمارک روی داده مصنوعی و شبیه‌ساز خودمان است؛ نتیجه «اثبات امکان‌پذیری» است، نه دقت در محیط واقعی. عدد زیر هدف همان‌طور
-        نمایش داده می‌شود. منبع:{" "}
-        {sources.length ? sources.map((s) => <span key={s} className="ltr-code me-2">{s}</span>) : <span>هنوز هیچ گزارشی نوشته نشده است.</span>}
+        نمایش داده می‌شود.{" "}
+        <span className="tech-detail">
+          منبع:{" "}
+          {sources.length ? sources.map((s) => <span key={s} className="ltr-code me-2">{s}</span>) : <span>هنوز هیچ گزارشی نوشته نشده است.</span>}
+        </span>
       </p>
       {bench ? <BenchView b={bench} /> : <NotRun title="بنچمارک" how="make bench" why="خروجی bench/out/metrics.json هنوز ساخته نشده است." />}
       <Section title="ارزیابی ایجنت با مدل واقعی" note={<><span className="ltr-code">api/scripts/eval_agent.py</span> · روی سناریوهای دمو <span className="ltr-code">F1</span> تا <span className="ltr-code">F5</span></>}>
