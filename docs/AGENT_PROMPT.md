@@ -23,6 +23,11 @@
 ۱. آماده‌سازی
 - git fetch origin
 - شاخه‌ات (جدول «شاخه‌ها» در docs/AGENT_PROMPT.md): اگر روی origin هست، git checkout <شاخه> && git merge origin/main. وگرنه git checkout -b <شاخه> origin/main.
+- کار قدیمی را گم نکن: PRهای باز خودت از جلسه‌های قبل را پیدا کن:
+  gh api "repos/ar-karkon/AEGISAI/pulls?state=open&per_page=100" --jq '.[]|[.number,.head.ref]|@tsv'
+  هر شاخه‌ای که مال پوشه‌های توست (پیشوند ws همان نفر) و شاخه بلندمدتت نیست: git merge origin/<آن شاخه>، تداخل را حل کن، تست، push. بعد آن PR را ببند:
+  gh api -X PATCH repos/ar-karkon/AEGISAI/pulls/<شماره> -f state=closed
+  (این مرج به main نیست، فقط آوردن کار به شاخه خودت است.)
 - این‌ها را کامل بخوان: CLAUDE.md، docs/ROADMAP.md، docs/PLAN.md، docs/TEAM.md، docs/status/<نام>.md، و CLAUDE.md داخل پوشه‌های خودت (جدول «اعضا و مالکیت» در ROADMAP؛ این جدول بر TEAM.md مقدم است). فایل وضعیت دیگران را هم بخوان و هر «پیشنهاد برای <نام>» را به فهرست کارت اضافه کن.
 - make setup
 - Postgres برای تست: اگر روی localhost:5432 نیست:
