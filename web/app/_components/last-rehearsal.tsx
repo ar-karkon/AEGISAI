@@ -27,6 +27,9 @@ export function LastRehearsal({ rehearsalId, jobsState }: { rehearsalId: string 
     >
       {jobsState === "loading" || (rehearsalId && rep.status === "loading") ? (
         <Loading />
+      ) : jobsState === "error" ? (
+        // without the job list we do not know whether a rehearsal ran; never claim that none did
+        <Empty>فهرست کارها بارگذاری نشد؛ آخرین پیش‌آزمون معلوم نیست. صفحه را دوباره باز کنید.</Empty>
       ) : !rehearsalId ? (
         <Empty>هنوز پیش‌آزمونی در این جلسه اجرا نشده است.</Empty>
       ) : rep.status === "error" ? (
