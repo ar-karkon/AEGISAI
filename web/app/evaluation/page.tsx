@@ -31,7 +31,7 @@ export default function Page() {
         {sources.length ? sources.map((s) => <span key={s} className="ltr-code me-2">{s}</span>) : <span>هنوز هیچ گزارشی نوشته نشده است.</span>}
       </p>
       {bench ? <BenchView b={bench} /> : <NotRun title="بنچمارک" how="make bench" why="خروجی bench/out/metrics.json هنوز ساخته نشده است." />}
-      <Section title="ارزیابی ایجنت با مدل واقعی" note="api/scripts/eval_agent.py · روی سناریوهای دمو F1 تا F5">
+      <Section title="ارزیابی ایجنت با مدل واقعی" note={<><span className="ltr-code">api/scripts/eval_agent.py</span> · روی سناریوهای دمو <span className="ltr-code">F1</span> تا <span className="ltr-code">F5</span></>}>
         {agents.length === 0 ? (
           <Empty>
             {UNMEASURED}. این ارزیابی فقط با درگاه واقعی آروان اجرا می‌شود (<span className="ltr-code">cd api && python scripts/eval_agent.py</span>)؛ هیچ عددی از مدل
@@ -66,7 +66,7 @@ function BenchView({ b }: { b: Bench }) {
     <>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="آخرین اجرا" value={<ApiText className="text-lg" text={b.ran_at} />} source="make bench" />
-        <Stat label="کامیت" value={<span className="ltr-code text-lg">{b.git}</span>} source={b.generator_version ? `مولد ${b.generator_version}` : undefined} />
+        <Stat label="کامیت" value={<span className="ltr-code text-lg">{b.git}</span>} source={b.generator_version ? <>مولد <span className="ltr-code">{b.generator_version}</span></> : undefined} />
         <Stat label="API" value={<span className="ltr-code text-lg">{b.api || "—"}</span>} source="in-process یا نشانی استقرار" />
         <Stat label="embedder تیکت" value={<span className="ltr-code text-lg">{b.embedder || "—"}</span>} source="خوشه‌بندی موج شکایت" />
       </div>
