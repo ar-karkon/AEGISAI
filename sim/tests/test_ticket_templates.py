@@ -61,10 +61,10 @@ def test_audit_accepts_clean_files(tmp_path):
 
 
 @pytest.mark.parametrize(("line", "expect"), [
-    ("تماس با ۰۹۱۲۱۲۳۴۵۶۷", "phone"),
-    ("تلفن ثابت 02188776655", "phone"),
-    ("کد ملی 0012345678 من", "long digit run"),
-    ("کارت ۶۰۳۷۹۹۱۱۲۲۳۳۴۴۵۵", "long digit run"),
+    ("تماس با ۰۹۱۲۰۰۰۰۰۰۰", "phone"),
+    ("تلفن ثابت 02100000000", "phone"),
+    ("کد ملی 0000000000 من", "long digit run"),
+    ("کارت ۱۱۱۱۲۲۲۲۳۳۳۳۴۴۴۴", "long digit run"),
     ("ایمیل a.b@example.com", "e-mail"),
     ("پیج @someone را ببینید", "@handle"),
     ("در www.example.com دیدم", "web address"),
