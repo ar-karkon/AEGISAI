@@ -48,3 +48,31 @@ cd web && npm install && npm run dev   # http://localhost:3000
 ```bash
 npm run check   # typecheck + lint + build
 ```
+
+## اسکرین‌شات دک و ویدیو (لو-۶)
+
+پنج صفحه دمو با وضوح ۲x، از سرور (پس از `make demo`):
+
+```bash
+BASE=https://<دامنه> DEMO_USER=demo DEMO_PASS='…' NODE_PATH=$(npm root -g) node web/scripts/screens.cjs
+```
+
+اسکریپت مسیر دمو را مثل بیننده طی می‌کند (بخشنامه و قاعده‌نامه قفل‌شده ← پیش‌آزمون روی نسخه خطادار ← بازپخش `demo/F2` ← پرونده هشدار ← حافظه) و `design/assets/screens/01-circular.png` تا `05-memory.png` را می‌نویسد. هیچ چیزی جز انتخاب‌های ارائه‌دهنده وارد صفحه نمی‌شود. تحقیق ایجنت با مدل واقعی اجرا می‌شود، پس کلید آروان باید روی سرور باشد.
+
+## حالت ارائه (لو-۷)
+
+پیش از **هر** ضبط:
+
+1. روی سرور: `make demo` (داده از نو، api و worker دوباره راه می‌افتند).
+2. مرورگر تمیز با زوم ۱۲۵٪ و بدون نوار ابزار:
+   - `web/scripts/present.sh chrome https://<دامنه>` (پنجره app، پروفایل موقت بی‌افزونه)
+   - `web/scripts/present.sh firefox https://<دامنه>` (kiosk تمام‌صفحه)
+3. یک بار Basic Auth را وارد کنید؛ سپس مسیر ویدیو (`docs/VIDEO_SCRIPT.md`) را یک دور بی‌ضبط طی کنید.
+4. فهرست بررسی در هر دو مرورگر: بدون اسکرول افقی، اعداد فارسی، نوار چهارمرحله‌ای پیداست، کارت هشدار با نبض قرمز، هیچ کارت «خطا» یا «سرور API در دسترس نیست».
+
+بررسی خودکار در جلسه Claude Code (Chromium headless، ۱۵۳۶×۸۶۴ CSS px = ۱۹۲۰×۱۰۸۰ با زوم ۱۲۵٪): هیچ صفحه‌ای اسکرول افقی ندارد و هیچ خطای صفحه‌ای نیست. Firefox و پنجره واقعی را انسان بررسی می‌کند.
+
+## بررسی وضعیت‌ها
+
+- `scripts/ui-states/check.cjs` با `scripts/ui-states/fake_api.py`: هر صفحه وقتی API ۵۰۱، خالی، کند یا قطع است.
+- `scripts/ui-states/digits.cjs`: رقم لاتین بیرون از شناسه و کد.
