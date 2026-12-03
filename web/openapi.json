@@ -1251,10 +1251,118 @@
      }
     }
    }
+  },
+  "/api/v1/evaluation": {
+   "get": {
+    "summary": "Get Evaluation",
+    "operationId": "get_evaluation_api_v1_evaluation_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EvaluationReport"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
   "schemas": {
+   "AgentEvalSummary": {
+    "properties": {
+     "role": {
+      "type": "string",
+      "enum": [
+       "main",
+       "compare"
+      ],
+      "title": "Role"
+     },
+     "model": {
+      "type": "string",
+      "title": "Model"
+     },
+     "ran_at": {
+      "type": "string",
+      "title": "Ran At"
+     },
+     "git": {
+      "type": "string",
+      "title": "Git"
+     },
+     "alerts": {
+      "type": "integer",
+      "title": "Alerts"
+     },
+     "families": {
+      "type": "integer",
+      "title": "Families"
+     },
+     "top1_families": {
+      "type": "integer",
+      "title": "Top1 Families"
+     },
+     "top3_families": {
+      "type": "integer",
+      "title": "Top3 Families"
+     },
+     "tests_tried": {
+      "type": "integer",
+      "title": "Tests Tried"
+     },
+     "tests_valid": {
+      "type": "integer",
+      "title": "Tests Valid"
+     },
+     "dropped_unsupported_claims": {
+      "type": "integer",
+      "title": "Dropped Unsupported Claims"
+     },
+     "median_latency_s": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Median Latency S"
+     },
+     "median_cost_irr": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Median Cost Irr"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "role",
+     "model",
+     "ran_at",
+     "git",
+     "alerts",
+     "families",
+     "top1_families",
+     "top3_families",
+     "tests_tried",
+     "tests_valid",
+     "dropped_unsupported_claims"
+    ],
+    "title": "AgentEvalSummary"
+   },
    "AgentStep": {
     "properties": {
      "n": {
@@ -1471,6 +1579,62 @@
      "hash"
     ],
     "title": "AuditEvent"
+   },
+   "BenchSummary": {
+    "properties": {
+     "ran_at": {
+      "type": "string",
+      "title": "Ran At"
+     },
+     "git": {
+      "type": "string",
+      "title": "Git"
+     },
+     "api": {
+      "type": "string",
+      "title": "Api",
+      "default": ""
+     },
+     "embedder": {
+      "type": "string",
+      "title": "Embedder",
+      "default": ""
+     },
+     "generator_version": {
+      "type": "string",
+      "title": "Generator Version",
+      "default": ""
+     },
+     "metrics": {
+      "items": {
+       "$ref": "#/components/schemas/EvalMetric"
+      },
+      "type": "array",
+      "title": "Metrics"
+     },
+     "families": {
+      "items": {
+       "$ref": "#/components/schemas/EvalFamily"
+      },
+      "type": "array",
+      "title": "Families"
+     },
+     "blind": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Blind"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "ran_at",
+     "git",
+     "metrics"
+    ],
+    "title": "BenchSummary"
    },
    "Clause": {
     "properties": {
@@ -2161,6 +2325,125 @@
      "text"
     ],
     "title": "DocumentIn"
+   },
+   "EvalFamily": {
+    "properties": {
+     "family": {
+      "type": "string",
+      "title": "Family"
+     },
+     "scenarios": {
+      "type": "string",
+      "title": "Scenarios"
+     },
+     "detected": {
+      "type": "string",
+      "title": "Detected"
+     },
+     "median_time_to_detect": {
+      "type": "string",
+      "title": "Median Time To Detect"
+     },
+     "median_from_first_effect": {
+      "type": "string",
+      "title": "Median From First Effect"
+     },
+     "impact_ratio": {
+      "type": "string",
+      "title": "Impact Ratio"
+     },
+     "signals": {
+      "type": "string",
+      "title": "Signals"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "family",
+     "scenarios",
+     "detected",
+     "median_time_to_detect",
+     "median_from_first_effect",
+     "impact_ratio",
+     "signals"
+    ],
+    "title": "EvalFamily"
+   },
+   "EvalMetric": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "definition": {
+      "type": "string",
+      "title": "Definition"
+     },
+     "target": {
+      "type": "string",
+      "title": "Target"
+     },
+     "value": {
+      "type": "string",
+      "title": "Value"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "basis": {
+      "type": "string",
+      "title": "Basis",
+      "default": ""
+     },
+     "reference": {
+      "type": "string",
+      "title": "Reference",
+      "default": "—"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name",
+     "definition",
+     "target",
+     "value",
+     "status"
+    ],
+    "title": "EvalMetric"
+   },
+   "EvaluationReport": {
+    "properties": {
+     "bench": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BenchSummary"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "agents": {
+      "items": {
+       "$ref": "#/components/schemas/AgentEvalSummary"
+      },
+      "type": "array",
+      "title": "Agents"
+     },
+     "sources": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Sources"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "EvaluationReport"
    },
    "Evidence": {
     "properties": {

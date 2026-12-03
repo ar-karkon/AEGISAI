@@ -408,6 +408,64 @@ class Health(Model):
     version: str
 
 
+# ---------------------------------------------------------------- evaluation (GET /api/v1/evaluation)
+# Read-only view of what `make bench` (bench/out/metrics.json) and api/scripts/eval_agent.py (eval_agent*.json) wrote.
+# Values are the strings those reports print (no number is computed for display); a report not run yet is null / empty.
+
+
+class EvalMetric(Model):
+    name: str
+    definition: str
+    target: str
+    value: str  # as bench/run.py formats it, e.g. "100% (10/10)"; "—" when not measured
+    status: str  # «برآورده» | «زیر هدف» | «اندازه‌گیری نشد» | «گزارش» | «—»
+    basis: str = ""
+    reference: str = "—"
+
+
+class EvalFamily(Model):
+    family: str
+    scenarios: str
+    detected: str
+    median_time_to_detect: str
+    median_from_first_effect: str
+    impact_ratio: str
+    signals: str
+
+
+class BenchSummary(Model):
+    ran_at: str
+    git: str
+    api: str = ""
+    embedder: str = ""
+    generator_version: str = ""
+    metrics: list[EvalMetric]
+    families: list[EvalFamily] = Field(default_factory=list)
+    blind: list[str] = Field(default_factory=list)  # aggregate lines only; empty = blind set not run
+
+
+class AgentEvalSummary(Model):
+    role: Literal["main", "compare"]
+    model: str
+    ran_at: str
+    git: str
+    alerts: int
+    families: int
+    top1_families: int  # families whose correct cause is hypothesis 1 (best alert of the family)
+    top3_families: int
+    tests_tried: int
+    tests_valid: int
+    dropped_unsupported_claims: int
+    median_latency_s: float | None = None
+    median_cost_irr: int | None = None  # null if any call's price was unknown
+
+
+class EvaluationReport(Model):
+    bench: BenchSummary | None = None  # null = `make bench` has not written bench/out/metrics.json yet
+    agents: list[AgentEvalSummary] = Field(default_factory=list)  # empty = eval_agent.py not run (needs the real model)
+    sources: list[str] = Field(default_factory=list)  # files read, relative to the repo
+
+
 Cond.model_rebuild()
 
 # keep pytest from collecting contract classes whose names start with "Test"

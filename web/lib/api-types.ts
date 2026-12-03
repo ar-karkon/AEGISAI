@@ -459,10 +459,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/evaluation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Evaluation */
+        get: operations["get_evaluation_api_v1_evaluation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AgentEvalSummary */
+        AgentEvalSummary: {
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "main" | "compare";
+            /** Model */
+            model: string;
+            /** Ran At */
+            ran_at: string;
+            /** Git */
+            git: string;
+            /** Alerts */
+            alerts: number;
+            /** Families */
+            families: number;
+            /** Top1 Families */
+            top1_families: number;
+            /** Top3 Families */
+            top3_families: number;
+            /** Tests Tried */
+            tests_tried: number;
+            /** Tests Valid */
+            tests_valid: number;
+            /** Dropped Unsupported Claims */
+            dropped_unsupported_claims: number;
+            /** Median Latency S */
+            median_latency_s?: number | null;
+            /** Median Cost Irr */
+            median_cost_irr?: number | null;
+        };
         /** AgentStep */
         AgentStep: {
             /** N */
@@ -577,6 +626,34 @@ export interface components {
             prev_hash: string;
             /** Hash */
             hash: string;
+        };
+        /** BenchSummary */
+        BenchSummary: {
+            /** Ran At */
+            ran_at: string;
+            /** Git */
+            git: string;
+            /**
+             * Api
+             * @default
+             */
+            api: string;
+            /**
+             * Embedder
+             * @default
+             */
+            embedder: string;
+            /**
+             * Generator Version
+             * @default
+             */
+            generator_version: string;
+            /** Metrics */
+            metrics: components["schemas"]["EvalMetric"][];
+            /** Families */
+            families?: components["schemas"]["EvalFamily"][];
+            /** Blind */
+            blind?: string[];
         };
         /** Clause */
         Clause: {
@@ -701,6 +778,54 @@ export interface components {
             title: string;
             /** Text */
             text: string;
+        };
+        /** EvalFamily */
+        EvalFamily: {
+            /** Family */
+            family: string;
+            /** Scenarios */
+            scenarios: string;
+            /** Detected */
+            detected: string;
+            /** Median Time To Detect */
+            median_time_to_detect: string;
+            /** Median From First Effect */
+            median_from_first_effect: string;
+            /** Impact Ratio */
+            impact_ratio: string;
+            /** Signals */
+            signals: string;
+        };
+        /** EvalMetric */
+        EvalMetric: {
+            /** Name */
+            name: string;
+            /** Definition */
+            definition: string;
+            /** Target */
+            target: string;
+            /** Value */
+            value: string;
+            /** Status */
+            status: string;
+            /**
+             * Basis
+             * @default
+             */
+            basis: string;
+            /**
+             * Reference
+             * @default —
+             */
+            reference: string;
+        };
+        /** EvaluationReport */
+        EvaluationReport: {
+            bench?: components["schemas"]["BenchSummary"] | null;
+            /** Agents */
+            agents?: components["schemas"]["AgentEvalSummary"][];
+            /** Sources */
+            sources?: string[];
         };
         /** Evidence */
         Evidence: {
@@ -2047,6 +2172,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_evaluation_api_v1_evaluation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluationReport"];
                 };
             };
         };

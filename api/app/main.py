@@ -25,6 +25,7 @@ from sqlalchemy.exc import OperationalError
 
 from . import __version__, audit, db, models, worker
 from .agent.api import router as ws2_router
+from .evaluation import router as evaluation_router
 from .faults import router as faults_router
 from .immune.api import router as immune_router
 from .rehearsal.api import router as rehearsal_router
@@ -181,6 +182,7 @@ app.include_router(faults_router)  # WS4: /faults (demo only, AEGIS_DEMO=1)
 app.include_router(rehearsal_router)  # WS1: /rehearsals, /rehearsals/{id}/report (mock mode handled inside)
 app.include_router(rules_router)  # WS1: rule review, /rulesets/{id}/approve
 app.include_router(ws2_router)  # WS2: documents, extraction, investigation, incidents, test proposal and approval
+app.include_router(evaluation_router)  # /evaluation: bench/out/metrics.json + eval_agent*.json, read-only (web /evaluation)
 
 for _path, (_fx, _owner) in _MOCK_GET.items():
     app.add_api_route(_path, _make(_fx, _owner), methods=["GET"], name=_fx)
