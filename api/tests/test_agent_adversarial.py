@@ -1,3 +1,4 @@
+# ruff: noqa: F811  (pytest fixtures imported from test_agent are re-bound as test parameters)
 """ع-۲۰: adversarial runs of the investigation agent with a fake model (no network, no key).
 
 Covered elsewhere (test_agent.py): a ticket telling the agent to close alerts, the 12-tool and 5-minute budgets,
