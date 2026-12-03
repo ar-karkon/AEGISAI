@@ -197,3 +197,14 @@ def test_reference_loads_announced_changes(use_root):
     sku = changed[0]
     (_, p0), (t1, p1) = ref.prices[sku][0], ref.prices[sku][-1]
     assert ref.price_at(sku, t1 - timedelta(seconds=1)) == p0 and ref.price_at(sku, t1) == p1
+
+
+def test_signal_summaries_are_persian_for_every_metric():
+    """Issue #23: a Persian-speaking reviewer must not see the oracle's English notes in the alert card."""
+    import re
+
+    from app.immune.detector import METRICS, SIGNAL_FA
+
+    assert set(SIGNAL_FA) == set(METRICS)
+    for text in SIGNAL_FA.values():
+        assert not re.search(r"[A-Za-z]{3,}", text.replace("oracle", "")), text

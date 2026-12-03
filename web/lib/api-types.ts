@@ -965,6 +965,8 @@ export interface components {
              * @default 0
              */
             dropped_unsupported_claims: number;
+            /** Outcome */
+            outcome?: ("hypotheses" | "insufficient_evidence" | "model_unavailable" | "alert_not_found") | null;
         };
         /**
          * IncidentState

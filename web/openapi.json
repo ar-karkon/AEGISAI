@@ -2810,6 +2810,23 @@
       "type": "integer",
       "title": "Dropped Unsupported Claims",
       "default": 0
+     },
+     "outcome": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "hypotheses",
+         "insufficient_evidence",
+         "model_unavailable",
+         "alert_not_found"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Outcome"
      }
     },
     "additionalProperties": false,

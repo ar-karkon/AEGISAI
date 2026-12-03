@@ -328,6 +328,26 @@ class Incident(Model):
     confirmed_rank: int | None = None
     confirmed_by: str | None = None
     dropped_unsupported_claims: int = 0
+    # how the agent's investigation ended (issue #24); None = not finished / unknown. Derived from steps by incident_outcome()
+    outcome: Literal["hypotheses", "insufficient_evidence", "model_unavailable", "alert_not_found"] | None = None
+
+
+MODEL_ERROR_PREFIX = "خطای مدل"  # orchestrator step summary when the gateway call failed
+
+
+def incident_outcome(hypotheses: list, steps: list) -> str | None:
+    """Outcome of a finished investigation from its record alone, so stored incidents get it without a migration."""
+    summaries = [(s.summary if isinstance(s, AgentStep) else str(s.get("summary", ""))) for s in steps]
+    phases = [(s.phase if isinstance(s, AgentStep) else s.get("phase")) for s in steps]
+    if "review" not in phases:
+        return None
+    if hypotheses:
+        return "hypotheses"
+    if any("هشدار پیدا نشد" in x for x in summaries):
+        return "alert_not_found"
+    if any(x.startswith(MODEL_ERROR_PREFIX) for x in summaries):
+        return "model_unavailable"
+    return "insufficient_evidence"
 
 
 class TestValidation(Model):

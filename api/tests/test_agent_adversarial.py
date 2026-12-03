@@ -128,3 +128,21 @@ def test_endless_tool_requests_stop_at_the_budget(src, n):
     assert inc.tool_calls_used <= inc.tool_calls_budget == 12
     _unconfirmed(inc)
     json.dumps(inc.model_dump(mode="json"))  # the record stays serialisable
+
+
+def test_outcome_says_how_the_investigation_ended(src):
+    """Issue #24: the UI must know the investigation finished, and why, even with no hypothesis."""
+    aid = usage_alert(src)
+    from app.llm import LLMError
+    down = Agent(src, complete=Script([LLMError("ARVAN_BASE_URL / ARVAN_API_KEY not set")] * 3)).investigate(aid)
+    assert down.outcome == "model_unavailable" and down.state == IncidentState.investigating
+    empty = Agent(src, complete=Script([_final()])).investigate(aid)
+    assert empty.outcome == "insufficient_evidence"
+    assert Agent(src, complete=Script([])).investigate("ALR-9999").outcome == "alert_not_found"
+    ok = Agent(src, complete=Script([call("get_rules", scope="usage"),
+                                     lambda s: {"thought_summary": "x", "action": "final",
+                                                "hypotheses": [{"cause": "علت", "supporting": [s.ev("get_rules")]}]}])).investigate(aid)
+    assert ok.outcome == "hypotheses"
+    from app.schemas import incident_outcome
+    assert incident_outcome([], [s.model_dump() for s in down.steps]) == "model_unavailable"  # stored form (models.py)
+    assert incident_outcome([], []) is None
