@@ -2,7 +2,7 @@
 
 Runs every scenario (F1..F5 x 5 seeds + 5 clean scenarios, and the blind set in data/blind/ when it
 exists) THROUGH THE HTTP API, the way a user would, then compares what AEGIS reported with the
-ground truth that only this script reads. Output: bench/out/report.md and bench/out/results.csv.
+ground truth that only this script reads. Output: bench/out/report.md, bench/out/results.csv and bench/out/metrics.json (for GET /api/v1/evaluation).
 
     python -m bench.run                       # in-process API (FastAPI TestClient)
     AEGIS_API_URL=https://… python -m bench.run   # a running deployment (X-API-Key from AEGIS_API_KEY)
@@ -243,10 +243,10 @@ def aggregate(rows: list[Row], probes: dict[str, int]) -> list[Metric]:
     return m
 
 
-def extra_tables(rows: list[Row]) -> str:
+def family_rows(rows: list[Row]) -> list[dict[str, str]]:
+    """Per fault family (monitor): the cells of the report table, also written to metrics.json for GET /evaluation."""
     bench = [r for r in rows if r.set == "bench" and r.family]
-    lines = ["| خانواده | سناریو | کشف در پایش | میانه زمان تا کشف | میانه از اولین اثر | اثر مالی هشدار / واقعی | سیگنال‌ها |",
-             "| --- | --- | --- | --- | --- | --- | --- |"]
+    out = []
     for fam in ("F1", "F2", "F3", "F4", "F5"):
         rs = [r for r in bench if r.family == fam]
         if not rs:
@@ -256,10 +256,19 @@ def extra_tables(rows: list[Row]) -> str:
         e = [r.time_from_first_effect_s for r in det if r.time_from_first_effect_s is not None]
         imp_a = sum(r.impact_irr_alert or 0 for r in det)
         imp_t = sum(r.impact_irr_truth or 0 for r in det)
-        ratio = f"{imp_a / imp_t:.3f}" if imp_t else "—"
         sig = sorted({r.merged_signals for r in det if r.merged_signals})
-        lines.append(f"| {fam} | {len(rs)} | {_pct(len(det), len(rs))} | {_hours(statistics.median(t)) if t else '—'} | "
-                     f"{_hours(statistics.median(e)) if e else '—'} | {ratio} | {', '.join(sig) or '—'} |")
+        out.append({"family": fam, "scenarios": str(len(rs)), "detected": _pct(len(det), len(rs)),
+                    "median_time_to_detect": _hours(statistics.median(t)) if t else "—",
+                    "median_from_first_effect": _hours(statistics.median(e)) if e else "—",
+                    "impact_ratio": f"{imp_a / imp_t:.3f}" if imp_t else "—", "signals": ", ".join(sig) or "—"})
+    return out
+
+
+def extra_tables(rows: list[Row]) -> str:
+    lines = ["| خانواده | سناریو | کشف در پایش | میانه زمان تا کشف | میانه از اولین اثر | اثر مالی هشدار / واقعی | سیگنال‌ها |",
+             "| --- | --- | --- | --- | --- | --- | --- |"]
+    lines += [f"| {f['family']} | {f['scenarios']} | {f['detected']} | {f['median_time_to_detect']} | {f['median_from_first_effect']} | "
+              f"{f['impact_ratio']} | {f['signals']} |" for f in family_rows(rows)]
     return "\n".join(lines)
 
 
@@ -300,6 +309,11 @@ def _git_rev() -> str:
 
 def write_outputs(rows: list[Row], metrics: list[Metric], probes: dict[str, int], meta: dict, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
+    # the same numbers as report.md, machine-readable, for GET /api/v1/evaluation (web /evaluation). Aggregates only:
+    # nothing about the blind set beyond the lines report.md already prints.
+    summary = {"meta": meta, "metrics": [asdict(m) for m in metrics], "families": family_rows(rows),
+               "blind": [ln[2:] for ln in blind_section(rows).splitlines() if ln.startswith("- ")], "probes": probes}
+    (out / "metrics.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     with open(out / "results.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(asdict(rows[0]).keys()) if rows else ["set"])
         w.writeheader()

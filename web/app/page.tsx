@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { SEVERITY, type Alert } from "@/components/alerts/alert-card";
+import { BenchCells } from "./_components/bench-cells";
 import { LastRehearsal } from "./_components/last-rehearsal";
 import { ApiErrorBox, Loading, stateValue } from "@/components/ui/api-status";
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +12,7 @@ import { Empty, Section, Stat } from "@/components/ui/section";
 import { useApi } from "@/hooks/use-api";
 import type { Schema } from "@/lib/api";
 import { FAULTS, WHERE_LABEL } from "@/lib/faults";
-import { PENDING, UNMEASURED, faDateTime, faNum, rial, toman } from "@/lib/format";
+import { PENDING, faDateTime, faNum, rial, toman } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 type Audit = Schema<"AuditEvent">;
@@ -20,6 +21,7 @@ type Job = Schema<"Job">;
 export default function Page() {
   const alerts = useApi<Alert[]>("/alerts");
   const audit = useApi<Audit[]>("/audit?limit=200");
+  const evaluation = useApi<Schema<"EvaluationReport">>("/evaluation");
   const jobs = useApi<Job[]>("/jobs?limit=20&type=rehearsal.run");
 
   const open = (alerts.data ?? []).filter((a) => a.state !== "closed");
@@ -137,6 +139,7 @@ export default function Page() {
                 <th className="px-2 py-2.5 font-semibold">الگوی واقعی</th>
                 <th className="px-2 py-2.5 font-semibold">کجا باید کشف شود</th>
                 <th className="px-2 py-2.5 font-semibold">کشف در بنچمارک</th>
+                <th className="px-2 py-2.5 font-semibold">تأخیر کشف</th>
               </tr>
             </thead>
             <tbody>
@@ -148,7 +151,7 @@ export default function Page() {
                   <td className="px-2 py-3">
                     <Badge tone={f.where === "rehearsal" ? "ok" : "info"}>{WHERE_LABEL[f.where]}</Badge>
                   </td>
-                  <td className="px-2 py-3 text-xs text-muted-2">{UNMEASURED}</td>
+                  <BenchCells code={f.code} where={f.where} report={evaluation.data} />
                 </tr>
               ))}
             </tbody>

@@ -40,6 +40,9 @@ services:
       - "./sim:/srv/sim:ro"
       - "./data:/srv/data:ro"
       - "./data/generated:/srv/data/generated"
+      # GET /api/v1/evaluation reads what `make bench` and scripts/eval_agent.py wrote on the host (read-only)
+      - "./bench/out:/srv/bench/out:ro"
+      - "./api/scripts/out:/srv/api/scripts/out:ro"
     restart: unless-stopped
 
   worker:
