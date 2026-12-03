@@ -281,12 +281,14 @@ def blind_section(rows: list[Row]) -> str:
     blind = [r for r in rows if r.set == "blind"]
     if not blind:
         return "مجموعه کور در `data/blind/` پیدا نشد؛ اجرا نشد.\n"
-    det = [r for r in blind if r.detected_monitor]
+    faulty = [r for r in blind if r.family]
+    clean = [r for r in blind if not r.family]
+    det = [r for r in faulty if r.detected_monitor]
     t = [r.time_to_detect_s for r in det if r.time_to_detect_s is not None]
-    fa = sum(r.false_alarms for r in blind)
-    return (f"- خطاهای کور: {len(blind)}؛ کشف در پایش: {_pct(len(det), len(blind))}\n"
+    return (f"- خطاهای کور: {len(faulty)}؛ کشف در پایش: {_pct(len(det), len(faulty))}\n"
             f"- میانه زمان تا کشف: {_hours(statistics.median(t)) if t else '—'}\n"
-            f"- هشدار پیش از شروع خطا: {fa}\n"
+            f"- هشدار پیش از شروع خطا در سناریوهای معیوب: {sum(r.false_alarms for r in faulty)}\n"
+            f"- سناریوی سالم کور: {len(clean)}؛ هشدار اشتباه روی آن‌ها: {sum(r.false_alarms for r in clean)}\n"
             "- شرح خطاها عمداً در این گزارش نیامده است (فقط صاحب WS4).\n")
 
 

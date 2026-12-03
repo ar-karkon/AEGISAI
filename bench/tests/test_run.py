@@ -64,12 +64,14 @@ def test_aggregate_reports_misses_and_unmeasured():
 
 def test_report_and_blind_privacy(tmp_path):
     rows = [run.Row("bench", "S2", 42, "F2", "monitor", detected_monitor=True, time_to_detect_s=3600),
-            run.Row("blind", "blind/secret-name", 42, None, "monitor", detected_monitor=True, time_to_detect_s=600)]
+            run.Row("blind", "blind/secret-name", 42, "F3", "monitor", detected_monitor=True, time_to_detect_s=600),
+            run.Row("blind", "blind/clean-one", 43, None, None, false_alarms=2)]
     probes = {"rehearsal (WS1)": 404}
     run.write_outputs(rows, run.aggregate(rows, probes), probes,
                       {"ran_at": "x", "git": "x", "generator_version": "x", "embedder": "x", "api": "x"}, tmp_path)
     report = (tmp_path / "report.md").read_text(encoding="utf-8")
-    assert "خطاهای کور: 1" in report and "secret-name" not in report
+    assert "خطاهای کور: 1؛ کشف در پایش: 100% (1/1)" in report and "secret-name" not in report  # clean ones not in the denominator
+    assert "سناریوی سالم کور: 1؛ هشدار اشتباه روی آن‌ها: 2" in report
     assert (tmp_path / "results.csv").read_text(encoding="utf-8").startswith("set,scenario_id")
     metrics = (tmp_path / "metrics.json").read_text(encoding="utf-8")  # GET /api/v1/evaluation reads this file
     assert "secret-name" not in metrics and '"family": "F2"' in metrics
