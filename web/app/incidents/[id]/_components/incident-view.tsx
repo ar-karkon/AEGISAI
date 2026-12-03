@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { Alert } from "@/components/alerts/alert-card";
 import { ApiErrorBox, Loading } from "@/components/ui/api-status";
 import { useApi } from "@/hooks/use-api";
@@ -95,7 +95,7 @@ export function IncidentView({ id }: { id: string }) {
               <h2 className="text-base font-extrabold">خط زمان</h2>
               <ol className="flex flex-col gap-3 border-r-2 border-line pr-4 text-[13px]">
                 <TimelineItem at={faDateTime(alert.started_at)} what="شروع مغایرت" />
-                <TimelineItem at={faDateTime(alert.detected_at)} what={`هشدار ${alert.alert_id}`} />
+                <TimelineItem at={faDateTime(alert.detected_at)} what={<>هشدار <span className="ltr-code">{alert.alert_id}</span></>} />
                 <TimelineItem at="—" what={`${faNum(incident.steps.length)} قدم ایجنت`} />
                 {incident.confirmed_rank != null && <TimelineItem at="—" what="تأیید علت توسط انسان" />}
               </ol>
@@ -119,7 +119,7 @@ function Fact({ k, v, tone }: { k: string; v: string; tone?: string }) {
   );
 }
 
-function TimelineItem({ at, what }: { at: string; what: string }) {
+function TimelineItem({ at, what }: { at: string; what: ReactNode }) {
   return (
     <li className="relative flex flex-col">
       <span className="absolute top-1.5 -right-[21px] size-2.5 rounded-full bg-info" />

@@ -3,6 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { SEVERITY, type Alert } from "@/components/alerts/alert-card";
+import { BenchCells } from "./_components/bench-cells";
+import { LastRehearsal } from "./_components/last-rehearsal";
 import { ApiErrorBox, Loading, stateValue } from "@/components/ui/api-status";
 import { Badge } from "@/components/ui/badge";
 import { PendingCard } from "@/components/ui/pending-card";
@@ -10,7 +12,7 @@ import { Empty, Section, Stat } from "@/components/ui/section";
 import { useApi } from "@/hooks/use-api";
 import type { Schema } from "@/lib/api";
 import { FAULTS, WHERE_LABEL } from "@/lib/faults";
-import { PENDING, UNMEASURED, faDateTime, faNum, rial, toman } from "@/lib/format";
+import { PENDING, faDateTime, faNum, rial, toman } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 type Audit = Schema<"AuditEvent">;
@@ -19,7 +21,8 @@ type Job = Schema<"Job">;
 export default function Page() {
   const alerts = useApi<Alert[]>("/alerts");
   const audit = useApi<Audit[]>("/audit?limit=200");
-  const jobs = useApi<Job[]>("/jobs?limit=20&type=rehearsal");
+  const evaluation = useApi<Schema<"EvaluationReport">>("/evaluation");
+  const jobs = useApi<Job[]>("/jobs?limit=20&type=rehearsal.run");
 
   const open = (alerts.data ?? []).filter((a) => a.state !== "closed");
   const impact = open.some((a) => a.impact_irr != null) ? open.reduce((s, a) => s + (a.impact_irr ?? 0), 0) : null;
@@ -62,12 +65,14 @@ export default function Page() {
         <Stat label="تست‌های حافظه" value={PENDING} source="endpoint فهرست حافظه هنوز نیست" />
       </div>
 
+      <PendingCard
+        title="خط عرضه کمپین‌ها"
+        reason="API هنوز فهرست کمپین‌ها و ایستگاه فعلی هر کمپین (بخشنامه، پیش‌آزمون، عرضه، پایش، تحقیق، یادگیری) را نمی‌دهد."
+      />
+
       <div className="grid gap-5 xl:grid-cols-2">
-        <PendingCard
-          title="خط عرضه کمپین‌ها"
-          reason="API هنوز فهرست کمپین‌ها و ایستگاه فعلی هر کمپین (بخشنامه، پیش‌آزمون، عرضه، پایش، تحقیق، یادگیری) را نمی‌دهد."
-        />
         <PendingCard title="نرخ مغایرت مبلغ · ۳۰ روز" reason="سری زمانی شاخص‌ها هنوز endpoint ندارد؛ نمودار پس از آمدن آن رسم می‌شود." />
+        <LastRehearsal rehearsalId={lastRehearsal} jobsState={jobs.status} />
       </div>
 
       <div className="grid gap-5 xl:grid-cols-2">
@@ -134,6 +139,7 @@ export default function Page() {
                 <th className="px-2 py-2.5 font-semibold">الگوی واقعی</th>
                 <th className="px-2 py-2.5 font-semibold">کجا باید کشف شود</th>
                 <th className="px-2 py-2.5 font-semibold">کشف در بنچمارک</th>
+                <th className="px-2 py-2.5 font-semibold">تأخیر کشف</th>
               </tr>
             </thead>
             <tbody>
@@ -145,7 +151,7 @@ export default function Page() {
                   <td className="px-2 py-3">
                     <Badge tone={f.where === "rehearsal" ? "ok" : "info"}>{WHERE_LABEL[f.where]}</Badge>
                   </td>
-                  <td className="px-2 py-3 text-xs text-muted-2">{UNMEASURED}</td>
+                  <BenchCells code={f.code} where={f.where} report={evaluation.data} />
                 </tr>
               ))}
             </tbody>

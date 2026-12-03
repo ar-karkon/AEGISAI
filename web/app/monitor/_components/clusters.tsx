@@ -28,7 +28,7 @@ export function Clusters({ clusters }: { clusters: Cluster[] }) {
                     </span>
                   </div>
                   <div className="h-2 overflow-hidden rounded bg-line">
-                    <div className={cn("h-full rounded", surge ? "bg-warn" : "bg-info")} style={{ width: `${(c.size / max) * 100}%` }} />
+                    <div className={cn("h-full origin-right animate-bar-grow rounded", surge ? "bg-warn" : "bg-info")} style={{ width: `${(c.size / max) * 100}%` }} />
                   </div>
                   {c.sample_ticket_ids.length > 0 && (
                     <span className="ltr-code text-right text-[11px] text-muted-2">{c.sample_ticket_ids.slice(0, 4).join("  ")}</span>

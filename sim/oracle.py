@@ -4,7 +4,7 @@ Independence (docs/PLAN.md, sim/CLAUDE.md): this module never imports `sim/sut/`
 calculation code with it. It reads the public CSVs with its own loader, converts the Jalali
 effective date itself, and maps tariff rules to service groups by their text — the SUT does each
 of these differently, so a mistake in one does not silently repeat in the other.
-sim/tests/test_independence.py enforces the import boundary in both directions.
+sim/tests/test_oracle_sut.py enforces the import boundary in both directions.
 
 What it decides
 - price(item, at)         approved list price: the catalog price, moved by a published tariff change

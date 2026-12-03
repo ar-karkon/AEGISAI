@@ -34,3 +34,19 @@
 | ۱۴۰۵-۰۹-۱۰ | WS5 | Claude Code | صفحه‌های پرونده حادثه، حافظه تست‌ها، پایش، بخشنامه و قواعد، پیشخوان، آزمایشگاه خطا، ردپا، ارزیابی، تنظیمات؛ هوک `useJob`؛ آزمون مرورگری مسیر دمو روی API واقعی |
 | ۱۴۰۵-۰۹-۱۳ | WS3 | Claude | برنامه اجرایی `docs/ROADMAP.md`، پرامت `docs/AGENT_PROMPT.md` و فایل‌های وضعیت `docs/status/` برای چهار نفر |
 | ۱۴۰۵-۰۹-۱۳ | WS5 | Claude Code (لواراک) | لو-۱ مرور رابط روی استک محلی با Playwright و ثبت issueها؛ لو-۲ وضعیت خالی، کند (پیام کندی و timeout) و خطا در همه صفحه‌ها، اسکریپت `web/scripts/ui-states/` |
+| ۱۴۰۵-۰۹-۱۳ | WS4 (پایش) | Claude Code (لاوان) | مسیر هشدار قطعی در `api/app/immune/detector.py` (۳ مغایرت oracle در ۶۰ دقیقه، بدون حد ۱۰۰ رخداد) و تست‌های واحد و Hypothesis آن |
+| ۱۴۰۵-۰۹-۱۳ | WS1، WS4 (پایش و بنچ) | Claude Code (لاوان) | تست‌های مرزی Hypothesis برای همه قواعد عمومی تعرفه (`sim/tests/test_oracle_edges.py`)، علت سناریوهای کشف‌نشده در `bench/README.md`، سنجش حجم ترافیک و اجرای محلی `make demo` |
+| ۱۴۰۵-۰۹-۱۲ | WS4 (لاولار) | Claude Code | بررسی خودکار داده عمومی `sim/check_public.py` و تست آن (منبع، تاریخ برداشت، قیمت صحیح، سازگاری مالیات و قیمت هر گیگ، تعداد ردیف DATA_CARD)؛ ستون `retrieved` در سه CSV |
+| ۱۴۰۵-۰۹-۱۲ | WS4 (لاولار) | Claude Code | فرم تطبیق دست‌اول کاتالوگ `data/catalog_verification.csv` و ابزار اعمالش `sim/catalog_verify.py` با تست (لر-۳، بخش کدی) |
+| ۱۴۰۵-۰۹-۱۲ | WS4 (لاولار) | Claude Code | `audit_templates` در `sim/tickets/` و تست اعتبارسنجی قالب‌های تیکت `sim/tests/test_ticket_templates.py` (لر-۲؛ متن قالب‌ها را انسان می‌نویسد) |
+| ۱۴۰۵-۰۹-۱۲ | WS4 (لاولار) | Claude Code | بازبینی داده لر-۸: جست‌وجوی شماره تلفن در همه فایل‌های ردیابی‌شده (`find_phone_numbers` و تست)، بخش «بازبینی داده» در `data/DATA_CARD.md` با اعداد `make seed` |
+| ۱۴۰۵-۰۹-۱۲ | WS4 (لاولار) | Claude Code | گزینه `--subscribers` در `sim/generate.py` (پیشنهاد لا-۲) با تست؛ بازبینی اعداد دک لر-۹ در فایل وضعیت |
+| ۱۴۰۵-۰۹-۱۲ | WS3 | Claude Code (علیرضا) | بررسی گام ۵ تا ۱۰ `docs/DEPLOY.md` با Docker واقعی، رفع `compose.yaml` (web، restart، npm mirror)، تست `test_compose.py`، تمرین پشتیبان و بازیابی |
+| ۱۴۰۵-۰۹-۱۲ | WS3 | Claude Code (علیرضا) | اجرای محلی بنچمارک و `docs/RESULTS.md` (جدول اعداد اسلاید ۶ با منبع) |
+| ۱۴۰۵-۰۹-۱۲ | WS3 | Claude Code (علیرضا) | متن اسلایدهای باقی‌مانده `docs/DECK_CONTENT.md` از `docs/RESULTS.md` و `docs/EVIDENCE.md` |
+| ۱۴۰۵-۰۹-۱۲ | WS3 | Claude Code (علیرضا) | متن ویدیو ۵ دقیقه‌ای `docs/VIDEO_SCRIPT.md` |
+| ۱۴۰۵-۰۹-۱۲ | WS3 | Claude Code (علیرضا) | اسکریپت ساخت و بررسی ZIP ارسال (`api/scripts/make_submission.py`، `make submission`) و تست‌هایش |
+| ۱۴۰۵-۰۹-۱۲ | WS3 | Claude Code (علیرضا) | گزارش نهایی جلسه در `docs/status/علیرضا.md` |
+| ۱۴۰۵-۰۹-۱۳ | WS5 | Claude Code (لواراک) | لو-۱ مرور رابط روی استک محلی با Playwright و ثبت issueها؛ لو-۲ وضعیت خالی، کند (پیام کندی و timeout) و خطا در همه صفحه‌ها، اسکریپت `web/scripts/ui-states/`؛ لو-۳ رفع issueهای مرور (bidi متن API، خلاصه بازپخش فارسی، خطای درگاه مدل در پرونده، کارت آخرین پیش‌آزمون، جدول همه هشدارها) |
+| ۱۴۰۵-۰۹-۱۳ | WS5 | Claude Code (لواراک) | لو-۱ مرور رابط روی استک محلی با Playwright و ثبت issueها؛ لو-۲ وضعیت خالی، کند (پیام کندی و timeout) و خطا در همه صفحه‌ها، اسکریپت `web/scripts/ui-states/`؛ لو-۳ رفع issueهای مرور (bidi متن API، خلاصه بازپخش فارسی، خطای درگاه مدل در پرونده، کارت آخرین پیش‌آزمون، جدول همه هشدارها)؛ لو-۴ endpoint خواندنی `GET /api/v1/evaluation` از خروجی `make bench` و `eval_agent.py` و صفحه ارزیابی بدون عدد ثابت |
+| ۱۴۰۵-۰۹-۱۳ | WS5 | Claude Code (لواراک) | لو-۱ مرور رابط روی استک محلی با Playwright و ثبت issueها؛ لو-۲ وضعیت خالی، کند (پیام کندی و timeout) و خطا در همه صفحه‌ها، اسکریپت `web/scripts/ui-states/`؛ لو-۳ رفع issueهای مرور (bidi متن API، خلاصه بازپخش فارسی، خطای درگاه مدل در پرونده، کارت آخرین پیش‌آزمون، جدول همه هشدارها)؛ لو-۵ انیمیشن رشد میله RTL، نمودار شکست راست‌به‌چپ و ممیزی رقم فارسی در همه صفحه‌ها |

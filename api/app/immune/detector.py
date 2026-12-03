@@ -8,13 +8,20 @@
 4. An alert fires when z > 4 in 2 consecutive non-empty windows AND the episode (from its first
    anomalous window) has seen at least 100 checked events — cumulative, agreed with the WS4 owner,
    because a single 15-minute window rarely holds 100 events in the demo data.
-5. Complaint clusters that grow suddenly raise their own signal; alerts that share a root are merged.
+   This is the statistical signal; the 100-event floor applies to it only.
+5. Deterministic path: a mismatch against the oracle is proof, not a sample. When a metric collects
+   `det_min_mismatches` (default 3) mismatches within the last `det_window_min` minutes (default 60,
+   i.e. the closing window and the three before it), an alert fires at that window's close, with no
+   baseline and no event floor. It re-arms after `episode_quiet_h` without a mismatch. Both knobs are
+   settings (AEGIS_DET_MIN_MISMATCHES, AEGIS_DET_WINDOW_MIN), not constants.
+6. Complaint clusters that grow suddenly raise their own signal; alerts that share a root are merged.
 
 Money is int rials; impact = sum of |actual - expected| over mismatched events of the alert.
 """
 
 from __future__ import annotations
 
+import os
 import statistics
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
@@ -35,8 +42,15 @@ METRICS: tuple[Metric, ...] = ("price", "usage", "payment", "band")
 CHANNEL_FA = {"app": "اپلیکیشن", "ussd": "کد دستوری", "web": "سایت", "dealer": "نمایندگی"}
 
 
+def _env_int(name: str, default: int) -> int:
+    return int(os.environ.get(name, default))
+
+
 @dataclass
 class Params:
+    # deterministic path (oracle mismatches): count and look-back, from settings
+    det_min_mismatches: int = field(default_factory=lambda: _env_int("AEGIS_DET_MIN_MISMATCHES", 3))
+    det_window_min: int = field(default_factory=lambda: _env_int("AEGIS_DET_WINDOW_MIN", 60))
     z_threshold: float = 4.0
     consecutive_windows: int = 2
     min_events: int = 100  # cumulative checked events since the episode's first anomalous window
@@ -75,6 +89,7 @@ class RawAlert:
     started_at: datetime
     detected_at: datetime
     title: str
+    trigger: str = "statistical"  # metric alerts: "statistical" (robust z) or "deterministic" (mismatch count)
     max_z: float | None = None
     windows: int | None = None
     campaign_id: str | None = None
@@ -116,6 +131,7 @@ class Detector:
         self.counts: dict[Metric, dict[int, list[int]]] = {m: defaultdict(lambda: [0, 0]) for m in METRICS}
         self.mismatches: dict[Metric, list[Mismatch]] = {m: [] for m in METRICS}
         self.episodes: dict[Metric, Episode | None] = dict.fromkeys(METRICS)
+        self.det_last: dict[Metric, int | None] = dict.fromkeys(METRICS)  # last mismatch window of a fired deterministic alert
         self.alerts: list[RawAlert] = []
         self.closed_upto: int | None = None  # all windows < closed_upto are evaluated
         self.events_checked = 0
@@ -187,6 +203,32 @@ class Detector:
         return (x - med) / max(1.4826 * mad, self.p.min_scale)
 
     def _evaluate(self, m: Metric, w: int, end: datetime) -> None:
+        self._evaluate_deterministic(m, w, end)
+        self._evaluate_statistical(m, w, end)
+
+    def _evaluate_deterministic(self, m: Metric, w: int, end: datetime) -> None:
+        cell = self.counts[m].get(w)
+        bad_now = cell[1] if cell else 0
+        last = self.det_last[m]
+        if last is not None:  # already alerted on this burst: extend it, or re-arm after a quiet period
+            if bad_now:
+                self.det_last[m] = w
+            elif w - last > self.p.episode_quiet_h * 3600 // WINDOW_S:
+                self.det_last[m] = None
+            return
+        if not bad_now:
+            return
+        span = max(1, self.p.det_window_min * 60 // WINDOW_S)
+        bad = sum(c[1] for j in range(w - span + 1, w + 1) if (c := self.counts[m].get(j)))
+        if bad < self.p.det_min_mismatches:
+            return
+        self.det_last[m] = w
+        first = self._burst_start(m, w)
+        if first is not None:
+            self.alerts.append(RawAlert(alert_id=self._next_id(), kind=m, started_at=first.event.occurred_at, detected_at=end,
+                                        title="", trigger="deterministic", episode_start=first.window))
+
+    def _evaluate_statistical(self, m: Metric, w: int, end: datetime) -> None:
         ep = self.episodes[m]
         if ep and w - ep.last_anomalous > self.p.episode_quiet_h * 3600 // WINDOW_S:
             ep = self.episodes[m] = None
@@ -297,8 +339,9 @@ class Detector:
             if g.kind in METRICS:
                 signals.append(schemas.Signal(kind="deterministic",
                                               summary=f"{len(g.mismatches)} رخداد ({g.kind}): {g.mismatches[0].check.note}"))
-                signals.append(schemas.Signal(kind="statistical", summary=f"robust z بالای {self.p.z_threshold:g} در پنجره‌های پیاپی",
-                                              robust_z=round(g.max_z, 2), windows=g.windows))
+                if g.trigger == "statistical":
+                    signals.append(schemas.Signal(kind="statistical", summary=f"robust z بالای {self.p.z_threshold:g} در پنجره‌های پیاپی",
+                                                  robust_z=round(g.max_z, 2), windows=g.windows))
             else:
                 size, growth = g.growth
                 signals.append(schemas.Signal(kind="complaints",

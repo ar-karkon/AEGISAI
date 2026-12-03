@@ -2,6 +2,8 @@
 
 راهنمای گام‌به‌گام برای علیرضا. هر بلوک دستور را روی ماشینی که بالای آن نوشته شده اجرا کن. Claude Code به سرور وصل نمی‌شود؛ اگر گامی خطا داد، خروجی را برایش بفرست.
 
+> **بررسی‌شده (۱۴۰۵-۰۹-۱۲، شاخه `ws3/deploy-check`):** گام‌های ۵ تا ۱۰ روی Ubuntu 24.04 با Docker و Compose واقعی از یک clone تازه اجرا شدند: `make up` (هر شش سرویس)، `/api/v1/health`، `401` بدون رمز، `audit/verify`، صفحه اصلی `200`، `make demo`، `make demo-status`، `deploy/backup.sh` و هر دو بازیابی بخش ۱۰. گام‌های ۱ تا ۴ و ۷ (پنل آروان، SSH، DNS) فقط روی سرور واقعی امتحان می‌شوند.
+
 **نتیجه نهایی:** `https://<دامنه>` با رمز دمو باز می‌شود و `/api/v1/health` برای `db` و `arvan_gateway` سبز است. `pg_dump` هر شب اجرا می‌شود. روی سرور فقط پورت ۴۴۳ و SSH باز است.
 
 | بخش | چه چیزی | زمان تقریبی |
@@ -91,15 +93,17 @@ sudo ufw status
 
 سرور:
 ```bash
-sudo apt-get install -y docker.io docker-compose-v2 make git rclone
+sudo apt-get install -y docker.io docker-compose-v2 docker-buildx make git rclone
 sudo usermod -aG docker "$USER"
 ```
+
+`docker-buildx` لازم است: Compose نسخه اوبونتو ۲۴.۰۴ (2.40) بدون buildx ایمیج نمی‌سازد و `make up` با خطای «compose build requires buildx» می‌ایستد. بسته `docker.io` آن را فقط پیشنهاد می‌کند، نصب نمی‌کند.
 
 یک بار خارج شو و دوباره وارد شو تا عضویت گروه `docker` اعمال شود. بعد:
 
 سرور:
 ```bash
-docker version && docker compose version
+docker version && docker compose version && docker buildx version
 ```
 
 **آینه Docker Hub.** آروان یک آینه Docker Hub دارد (`docker.arvancloud.ir`). آدرس را پیش از استفاده با مستندات فعلی آروان تطبیق بده.
@@ -113,13 +117,14 @@ sudo systemctl restart docker
 docker info | grep -A1 "Registry Mirrors"
 ```
 
-**آزمون دسترسی.** هر سه ایمیج پروژه باید pull شوند:
+**آزمون دسترسی.** هر چهار ایمیج پروژه باید pull شوند:
 
 سرور:
 ```bash
 docker pull pgvector/pgvector:pg16
 docker pull python:3.12-slim
 docker pull caddy:2
+docker pull node:22-alpine
 ```
 
 اگر pull خطای 403 یا timeout داد، آینه دیگری را جای آدرس بالا در `daemon.json` بگذار (هر آینه Docker Hub که از سرور در دسترس است) و دوباره امتحان کن.
@@ -132,6 +137,15 @@ curl -s -o /dev/null -w '%{http_code}\n' https://pypi.org/simple/fastapi/
 ```
 
 اگر `200` نبود، در گام ۶ متغیر `PIP_INDEX_URL` را در `.env` روی یک آینه PyPI در دسترس بگذار. `compose.yaml` آن را به build می‌دهد.
+
+**npm.** ساخت ایمیج رابط (`web/`) بسته‌های Node را از npm می‌گیرد:
+
+سرور:
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' https://registry.npmjs.org/next
+```
+
+اگر `200` نبود، در گام ۶ متغیر `NPM_CONFIG_REGISTRY` را روی یک آینه npm در دسترس بگذار. `compose.yaml` آن را به build رابط می‌دهد.
 
 ## ۵. گرفتن کد
 
@@ -200,6 +214,7 @@ docker run --rm -it caddy:2 caddy hash-password
 | `DEMO_PASS_HASH` | hash بالا، **داخل تک‌کوتیشن**: `DEMO_PASS_HASH='$2a$14$...'` |
 | `AEGIS_MOCK` | `0` |
 | `PIP_INDEX_URL` | فقط اگر در گام ۴ دسترسی به PyPI نبود |
+| `NPM_CONFIG_REGISTRY` | فقط اگر در گام ۴ دسترسی به npm نبود |
 
 تک‌کوتیشن دور hash لازم است. بدون آن، Compose علامت‌های `$` را متغیر می‌خواند و رمز خراب می‌شود.
 
@@ -233,10 +248,10 @@ docker compose ps
 
 1. `db` سالم (healthy) می‌شود.
 2. `migrate` مهاجرت‌ها را اجرا می‌کند و با `Exited (0)` تمام می‌شود.
-3. `api` و `worker` بالا می‌آیند.
+3. `api`، `worker` و `web` بالا می‌آیند.
 4. `caddy` گواهی را می‌گیرد.
 
-سرویس `web` تا وقتی WS5 فرانت را نساخته در profile `full` است و بالا نمی‌آید. تا آن موقع صفحه اصلی 502 می‌دهد، ولی `/api/` کار می‌کند.
+اولین `make up` چند دقیقه طول می‌کشد، چون ایمیج API و رابط ساخته می‌شوند (روی ماشین آزمون حدود ۱ دقیقه برای رابط). `migrate` باید `Exited (0)` باشد و بقیه `Up`.
 
 لپ‌تاپ:
 ```bash
@@ -252,6 +267,25 @@ curl -s -u demo https://aegis.example.ir/api/v1/audit/verify
 ```
 
 دستور اول باید `401` بدهد، یعنی بدون رمز بسته است. دومی باید `{"ok": true, ...}` برگرداند.
+
+صفحه اصلی:
+
+لپ‌تاپ:
+```bash
+curl -s -u demo -o /dev/null -w '%{http_code}\n' https://aegis.example.ir/
+```
+
+باید `200` بدهد. `502` یعنی `web` بالا نیست: `docker compose logs web`.
+
+داده دمو را بساز و ببین:
+
+سرور:
+```bash
+make demo
+make demo-status
+```
+
+`demo-status` باید برای هر شش مجموعه `demo/normal` و `demo/F1` تا `demo/F5` رخداد نشان دهد و `"audit_chain_ok": true`.
 
 اگر `arvan_gateway` سبز نبود، `detail` آن را بخوان:
 
@@ -317,6 +351,26 @@ EOF
 پشتیبانی که بازیابی نشده، پشتیبان نیست. یک بار پیش از جمعه ۱۸ آذر (فریز کد) این را اجرا کن. داده دمو قابل بازسازی است (`make demo`)، پس ریسکی ندارد.
 
 سرور:
+**۱۰-۱. بازیابی روی دیتابیس آزمایشی** (دیتابیس اصلی دست نمی‌خورد):
+
+سرور:
+```bash
+cd /opt/aegis
+f=$(ls -t /var/backups/aegis/aegis-*.dump | head -1)
+docker compose exec -T db dropdb -U aegis --if-exists aegis_restore_test
+docker compose exec -T db createdb -U aegis aegis_restore_test
+docker compose exec -T db pg_restore -U aegis -d aegis_restore_test --no-owner < "$f"
+q="select (select count(*) from events), (select count(*) from audit_events), (select version_num from alembic_version)"
+docker compose exec -T db psql -U aegis -d aegis -tAc "$q"
+docker compose exec -T db psql -U aegis -d aegis_restore_test -tAc "$q"
+docker compose exec -T db dropdb -U aegis aegis_restore_test
+```
+
+دو خط خروجی باید یکی باشند (تعداد رخداد، تعداد ردیف ممیزی، نسخه مهاجرت).
+
+**۱۰-۲. بازیابی روی دیتابیس اصلی** (وقتی واقعاً لازم شد):
+
+سرور:
 ```bash
 cd /opt/aegis
 docker compose stop api worker
@@ -325,6 +379,10 @@ docker compose exec -T db pg_restore -U aegis -d aegis --clean --if-exists < "$f
 docker compose start api worker
 curl -s -u demo https://aegis.example.ir/api/v1/audit/verify
 ```
+
+خروجی آخر باید `{"ok": true, ...}` باشد.
+
+هر دو دستور بالا در ۱۴۰۵-۰۹-۱۲ روی همان `compose.yaml` امتحان شدند: پشتیبان ۶ مگابایتی با ۲۹۴٬۷۱۱ رخداد دمو، بازیابی حدود ۲ ثانیه، شمارش‌ها یکسان و زنجیره ممیزی سالم.
 
 برای بازیابی از فضای ابری، اول فایل را پایین بیاور: `sudo rclone copy arvan:aegis-backups/<نام فایل> /var/backups/aegis/`.
 
@@ -346,7 +404,6 @@ make up
 - `make down`: توقف. volume دیتابیس می‌ماند.
 - `make demo`: **کل دیتابیس را پاک می‌کند** و وضعیت اول دمو را می‌سازد: داده مصنوعی seed ۴۲ (normal و F1 تا F5)، بارگذاری در دیتابیس، seederهای WSها، و راه‌اندازی دوباره `api` و `worker`. حدود ۲۰ ثانیه طول می‌کشد. پیش از ضبط ویدیو اجرا کن. اگر داده‌ای ارزش نگه‌داشتن دارد، اول `make backup`.
 - `make demo-status`: شمار ردیف‌های هر جدول، رخدادهای هر سناریو و سلامت زنجیره ممیزی.
-- `docker compose --profile full up -d --build`: وقتی فرانت WS5 آماده شد، `web` را هم بالا می‌آورد.
 
 **هرگز `docker compose down -v` روی سرور نزن.** دیتابیس را پاک می‌کند.
 
@@ -361,4 +418,7 @@ make up
 | مرورگر رمز می‌خواهد ولی قبول نمی‌کند | hash بدون تک‌کوتیشن در `.env` | گام ۶، بعد `docker compose up -d caddy` |
 | Caddy گواهی نمی‌گیرد | DNS به سرور نمی‌رسد، CDN روشن است، یا ۴۴۳ بسته است | گام‌های ۲ و ۷؛ `docker compose logs caddy` |
 | `/api/...` جواب 401 می‌دهد با اینکه رمز درست است | `AEGIS_API_KEY` در Caddy و API یکی نیست | هر دو از همان `.env` می‌خوانند؛ `docker compose up -d` |
+| `compose build requires buildx` | `docker-buildx` نصب نیست | `sudo apt-get install -y docker-buildx` (گام ۴) |
+| `npm ci` در build رابط خطای شبکه داد | npm در دسترس نیست | `NPM_CONFIG_REGISTRY` در `.env` |
+| صفحه اصلی 502 | `web` بالا نیست | `docker compose logs web` |
 | health: `db` قرمز | دیتابیس بالا نیست یا مهاجرت اجرا نشده | `docker compose ps`، `docker compose logs db migrate` |

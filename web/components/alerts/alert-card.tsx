@@ -1,3 +1,4 @@
+import { ApiText } from "@/components/ui/api-text";
 import type { ReactNode } from "react";
 import { Badge, type Tone } from "@/components/ui/badge";
 import type { Schema } from "@/lib/api";
@@ -39,7 +40,9 @@ export function AlertCard({ alert, action }: { alert: Alert; action?: ReactNode 
             <span className="ltr-code text-xs text-info-ink">{alert.alert_id}</span>
             {alert.campaign_id && <span className="ltr-code text-xs text-muted-2">{alert.campaign_id}</span>}
           </div>
-          <h3 className="text-[15px] leading-7 font-bold">{alert.title}</h3>
+          <h3 className="text-[15px] leading-7 font-bold">
+            <ApiText text={alert.title} />
+          </h3>
         </div>
         <div className="flex flex-col items-end">
           <span className="text-xs text-muted">اثر مالی</span>
@@ -53,8 +56,10 @@ export function AlertCard({ alert, action }: { alert: Alert; action?: ReactNode 
           {alert.signals.map((s, i) => (
             <li key={i} className="flex flex-wrap items-baseline gap-2 rounded-xl bg-bg px-3 py-2 text-[13px]">
               <span className="font-bold text-ink-2">{SIGNAL[s.kind]}</span>
-              <span className="text-ink">{s.summary}</span>
-              {s.robust_z != null && <span className="ltr-code text-[11.5px] text-muted">z={s.robust_z}</span>}
+              <ApiText className="text-ink" text={s.summary} />
+              {s.robust_z != null && <span className="text-[11.5px] text-muted">
+                  <bdi dir="ltr">z</bdi> = {faNum(s.robust_z)}
+                </span>}
               {s.windows != null && <span className="text-[11.5px] text-muted">{faNum(s.windows)} پنجره</span>}
             </li>
           ))}
