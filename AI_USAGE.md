@@ -36,3 +36,8 @@
 | ۱۴۰۵-۰۹-۱۳ | WS5 | Claude Code (لواراک) | لو-۱ مرور رابط روی استک محلی با Playwright و ثبت issueها؛ لو-۲ وضعیت خالی، کند (پیام کندی و timeout) و خطا در همه صفحه‌ها، اسکریپت `web/scripts/ui-states/` |
 | ۱۴۰۵-۰۹-۱۳ | WS4 (پایش) | Claude Code (لاوان) | مسیر هشدار قطعی در `api/app/immune/detector.py` (۳ مغایرت oracle در ۶۰ دقیقه، بدون حد ۱۰۰ رخداد) و تست‌های واحد و Hypothesis آن |
 | ۱۴۰۵-۰۹-۱۳ | WS1، WS4 (پایش و بنچ) | Claude Code (لاوان) | تست‌های مرزی Hypothesis برای همه قواعد عمومی تعرفه (`sim/tests/test_oracle_edges.py`)، علت سناریوهای کشف‌نشده در `bench/README.md`، سنجش حجم ترافیک و اجرای محلی `make demo` |
+| ۱۴۰۵-۰۹-۱۲ | WS4 (لاولار) | Claude Code | بررسی خودکار داده عمومی `sim/check_public.py` و تست آن (منبع، تاریخ برداشت، قیمت صحیح، سازگاری مالیات و قیمت هر گیگ، تعداد ردیف DATA_CARD)؛ ستون `retrieved` در سه CSV |
+| ۱۴۰۵-۰۹-۱۲ | WS4 (لاولار) | Claude Code | فرم تطبیق دست‌اول کاتالوگ `data/catalog_verification.csv` و ابزار اعمالش `sim/catalog_verify.py` با تست (لر-۳، بخش کدی) |
+| ۱۴۰۵-۰۹-۱۲ | WS4 (لاولار) | Claude Code | `audit_templates` در `sim/tickets/` و تست اعتبارسنجی قالب‌های تیکت `sim/tests/test_ticket_templates.py` (لر-۲؛ متن قالب‌ها را انسان می‌نویسد) |
+| ۱۴۰۵-۰۹-۱۲ | WS4 (لاولار) | Claude Code | بازبینی داده لر-۸: جست‌وجوی شماره تلفن در همه فایل‌های ردیابی‌شده (`find_phone_numbers` و تست)، بخش «بازبینی داده» در `data/DATA_CARD.md` با اعداد `make seed` |
+| ۱۴۰۵-۰۹-۱۲ | WS4 (لاولار) | Claude Code | گزینه `--subscribers` در `sim/generate.py` (پیشنهاد لا-۲) با تست؛ بازبینی اعداد دک لر-۹ در فایل وضعیت |

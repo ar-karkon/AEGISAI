@@ -144,7 +144,7 @@ def test_template_loader_rejects_bad_lines(tmp_path):
     (tmp_path / "coverage.txt").write_text("سلام {phone}\n", encoding="utf-8")
     with pytest.raises(ValueError, match="unknown placeholder"):
         load_templates(tmp_path)
-    (tmp_path / "coverage.txt").write_text("شماره من ۰۹۱۲۱۲۳۴۵۶۷ است\n", encoding="utf-8")
+    (tmp_path / "coverage.txt").write_text("شماره من ۰۹۱۲۰۰۰۰۰۰۰ است\n", encoding="utf-8")
     with pytest.raises(ValueError, match="phone"):
         load_templates(tmp_path)
 
@@ -171,3 +171,17 @@ def test_detection_code_never_reads_ground_truth():
         if re.search(r"ground_truth|ticket_labels|data/blind", text):
             offenders.append(str(path.relative_to(REPO)))
     assert offenders == []
+
+
+def test_subscribers_option_scales_and_default_is_unchanged(tmp_path, monkeypatch):
+    monkeypatch.setitem(g.P, "subscribers", 300)  # stands in for the default; main() leaves it as is
+    g.main(["--out", str(tmp_path / "default")])
+    g.main(["--out", str(tmp_path / "explicit"), "--subscribers", "300"])
+    for f in ("events.jsonl", "catalog.jsonl", "manifest.json"):
+        assert (tmp_path / "default/demo/normal" / f).read_bytes() == (tmp_path / "explicit/demo/normal" / f).read_bytes(), f
+    g.main(["--out", str(tmp_path / "small"), "--subscribers", "100"])
+    small = json.loads((tmp_path / "small/demo/normal/manifest.json").read_text(encoding="utf-8"))
+    default = json.loads((tmp_path / "default/demo/normal/manifest.json").read_text(encoding="utf-8"))
+    assert small["subscribers"] == 100 and default["subscribers"] == 300 and small["events"] < default["events"]
+    with pytest.raises(SystemExit):
+        g.main(["--out", str(tmp_path / "bad"), "--subscribers", "0"])
