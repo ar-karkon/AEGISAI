@@ -86,6 +86,10 @@ def test_pre_launch_metric_from_rehearsals():
     m = {x.name_fa: x for x in run.aggregate(rows, {"rehearsal (WS1)": 200})}["کشف پیش از عرضه"]
     assert m.status == "برآورده" and m.value == "100% (2/2)"
     assert "F2: 0% (0/1)" in m.n and "توقف اشتباه روی normal: 0 از 1" in m.n
+    assert "تست در هر پیش‌آزمون" not in m.n  # not measured → not printed
+    rows[0].rehearsal_tests, rows[1].rehearsal_tests = 1200, 1250
+    m = {x.name_fa: x for x in run.aggregate(rows, {"rehearsal (WS1)": 200})}["کشف پیش از عرضه"]
+    assert "تست در هر پیش‌آزمون: 1200 تا 1250" in m.n
     rows[1].detected_rehearsal = False
     assert {x.name_fa: x for x in run.aggregate(rows, {"rehearsal (WS1)": 200})}["کشف پیش از عرضه"].status == "زیر هدف"
 
@@ -94,6 +98,7 @@ def test_rehearsal_through_the_api():
     row = run.Row("bench", "S1", 42, "F1", "rehearsal")
     run.rehearse(TestClient(app), row, "F1")
     assert row.rehearsal_status == 201 and row.detected_rehearsal is True
+    assert row.rehearsal_tests and row.rehearsal_tests > 0  # measured from the report, never typed
     clean = run.Row("bench", "S0", 42, None, None)
     run.rehearse(TestClient(app), clean, None)
     assert clean.detected_rehearsal is False

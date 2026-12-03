@@ -66,6 +66,7 @@ class Row:
     detected_monitor: bool | None = None
     detected_rehearsal: bool | None = None  # buggy build «blocked» before launch; None = not measured
     rehearsal_status: int = 0  # HTTP status of POST /rehearsals (0 = not called)
+    rehearsal_tests: int | None = None  # tests the rehearsal ran (sum of report counts); None = not measured
     time_to_detect_s: float | None = None
     time_from_first_effect_s: float | None = None
     impact_irr_truth: int | None = None
@@ -99,6 +100,7 @@ def rehearse(client, row: Row, family: str | None) -> None:
     rep = client.get(f"/api/v1/rehearsals/{rid}/report") if rid else None
     if rep is not None and rep.status_code == 200:
         row.detected_rehearsal = rep.json()["readiness"] == "blocked"
+        row.rehearsal_tests = sum(rep.json().get("counts", {}).values()) or None
 
 
 def run_scenario(client, set_name: str, dataset: str, truth: dict) -> Row:
@@ -206,6 +208,9 @@ def aggregate(rows: list[Row], probes: dict[str, int]) -> list[Metric]:
         false_blocks = sum(1 for r in clean_runs if r.detected_rehearsal)
         note = f"{len(measured)} سناریو (پیش‌آزمون به seed وابسته نیست)؛ متوقف در خانواده‌های دیگر: {also or '—'}؛ " \
                f"توقف اشتباه روی normal: {false_blocks} از {len(clean_runs)}"
+        sizes = [r.rehearsal_tests for r in bench if r.rehearsal_tests]
+        if sizes:
+            note += f"؛ تست در هر پیش‌آزمون: {min(sizes)}" + (f" تا {max(sizes)}" if max(sizes) != min(sizes) else "")
         m.append(Metric("کشف پیش از عرضه", "سهم سناریوهای F1 و F4 که نسخه buggy «متوقف» می‌شود", "۱۰۰٪",
                         _pct(k, len(measured)), "برآورده" if k == len(measured) == len(pre) else "زیر هدف", note))
     else:
