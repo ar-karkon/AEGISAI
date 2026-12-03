@@ -2,7 +2,7 @@
 
 import { ApiErrorBox, Loading } from "@/components/ui/api-status";
 import { Badge } from "@/components/ui/badge";
-import { Section } from "@/components/ui/section";
+import { Empty, Section } from "@/components/ui/section";
 import { useApi } from "@/hooks/use-api";
 import { API_BASE, type Schema } from "@/lib/api";
 import { faNum } from "@/lib/format";
@@ -21,6 +21,8 @@ export default function Page() {
           <Loading />
         ) : h.status === "error" ? (
           <ApiErrorBox error={h.error} onRetry={h.reload} />
+        ) : h.data.services.length === 0 ? (
+          <Empty>سرور وضعیت هیچ سرویسی را گزارش نکرد.</Empty>
         ) : (
           <ul className="flex flex-col">
             {h.data.services.map((s) => (
