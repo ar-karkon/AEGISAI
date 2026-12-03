@@ -736,7 +736,7 @@ def generate_scenario(seed: int, fault: str | None, out_dir: Path, templates: di
         hashes["tickets.jsonl"] = _write_jsonl(out_dir / "tickets.jsonl", tickets)
 
     counts = {k: sum(1 for e in events if e["kind"] == k) for k in ("purchase", "renewal", "usage", "refund", "payment_callback")}
-    manifest = {"generator_version": GENERATOR_VERSION, "seed": seed, "window_start": world.start, "window_end": world.end,
+    manifest = {"generator_version": GENERATOR_VERSION, "seed": seed, "subscribers": P["subscribers"], "window_start": world.start, "window_end": world.end,
                 "events": len(events), "event_kinds": counts, "tickets": len(labels) if not missing else 0,
                 "tickets_note": tickets_note, "catalog_items": len(catalog) + 1, "sha256": hashes}
     (out_dir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1, default=_default) + "\n", encoding="utf-8")
@@ -781,7 +781,13 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     ap.add_argument("--bench", action="store_true", help="25 fault scenarios + 5 normal, seeds 42..46")
     ap.add_argument("--templates", type=Path, default=None, help="ticket template dir (default sim/tickets/)")
+    ap.add_argument("--subscribers", type=int, default=None,
+                    help=f"synthetic subscribers per scenario (default {P['subscribers']}; other values make a different data set)")
     args = ap.parse_args(argv)
+    if args.subscribers is not None:
+        if args.subscribers < 1:
+            ap.error("--subscribers must be at least 1")
+        P["subscribers"] = args.subscribers
     templates = load_templates(args.templates) if args.templates else load_templates()
     missing = missing_categories(templates)
     if missing:
