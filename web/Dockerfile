@@ -2,6 +2,10 @@
 FROM node:22-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
+# a reachable npm mirror when registry.npmjs.org is not (compose.yaml passes it from .env; docs/DEPLOY.md step 4).
+# npm reads NPM_CONFIG_REGISTRY from the environment and, by default (replace-registry-host=npmjs), also fetches
+# the lockfile's registry.npmjs.org tarballs from it.
+ARG NPM_CONFIG_REGISTRY=https://registry.npmjs.org/
 RUN npm ci
 
 FROM node:22-alpine AS build
