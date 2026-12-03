@@ -7,10 +7,17 @@ export type ApiPath = keyof paths;
 
 export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "/api/v1";
 
+/** A GET that takes longer than this is abandoned with a timeout error (long work goes through jobs, not GET). */
+export const TIMEOUT_MS = 30_000;
+/** After this a pending GET is reported as slow, so the page never looks frozen. */
+export const SLOW_MS = 6_000;
+const TIMEOUT = "timeout";
+const faSeconds = (ms: number) => new Intl.NumberFormat("fa-IR").format(Math.round(ms / 1000));
+
 /** Every failed call becomes this one error, whatever went wrong. */
 export class ApiError extends Error {
   constructor(
-    readonly status: number, // 0 = network failure, no HTTP response
+    readonly status: number, // 0 = network failure or timeout, no HTTP response
     readonly path: string,
     readonly detail: string,
   ) {
@@ -20,11 +27,15 @@ export class ApiError extends Error {
 
   /** Persian message for the UI. */
   get userMessage(): string {
+    if (this.status === 0 && this.detail === TIMEOUT) return `سرور در ${faSeconds(TIMEOUT_MS)} ثانیه پاسخ نداد. دوباره تلاش کنید.`;
     if (this.status === 0) return "ارتباط با سرور برقرار نشد.";
-    if (this.status === 401) return "دسترسی رد شد (کلید API).";
+    if (this.status === 401 || this.status === 403) return "دسترسی رد شد (کلید API).";
     if (this.status === 404) return "پیدا نشد.";
     if (this.status === 501) return "این بخش در بک‌اند هنوز ساخته نشده است.";
-    return `خطای سرور (${this.status}).`;
+    // 502/503/504 come from the proxy (Caddy, or the dev rewrite) when the api service is down or restarting
+    if (this.status === 502 || this.status === 503 || this.status === 504) return "سرور API در دسترس نیست؛ چند لحظه بعد دوباره تلاش کنید.";
+    if (this.status === 422) return "درخواست نامعتبر بود.";
+    return `خطای سرور (${new Intl.NumberFormat("fa-IR", { useGrouping: false }).format(this.status)}).`;
   }
 }
 
@@ -64,7 +75,26 @@ export async function api<T>(path: string, init?: RequestInit & { json?: unknown
   return body as T;
 }
 
-export const get = <T>(path: string, signal?: AbortSignal) => api<T>(path, { signal });
+/** GET with a TIMEOUT_MS limit; an abort from the caller's `signal` still rejects with AbortError. */
+export async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
+  const ctrl = new AbortController();
+  let timedOut = false;
+  const t = setTimeout(() => {
+    timedOut = true;
+    ctrl.abort();
+  }, TIMEOUT_MS);
+  const onAbort = () => ctrl.abort();
+  signal?.addEventListener("abort", onAbort, { once: true });
+  try {
+    return await api<T>(path, { signal: ctrl.signal });
+  } catch (e) {
+    if (timedOut) throw new ApiError(0, path, TIMEOUT);
+    throw e;
+  } finally {
+    clearTimeout(t);
+    signal?.removeEventListener("abort", onAbort);
+  }
+}
 export const post = <T>(path: string, json?: unknown, signal?: AbortSignal) =>
   api<T>(path, { method: "POST", json: json ?? {}, signal });
 export const patch = <T>(path: string, json: unknown, signal?: AbortSignal) => api<T>(path, { method: "PATCH", json, signal });
