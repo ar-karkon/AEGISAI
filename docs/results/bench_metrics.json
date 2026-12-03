@@ -1,10 +1,11 @@
 {
  "meta": {
-  "ran_at": "2026-12-03 22:36 UTC",
-  "git": "37a28f2",
+  "ran_at": "2026-12-03 23:37 UTC",
+  "git": "b143807",
   "generator_version": "0.1.0",
   "embedder": "local-hashed-ngram",
-  "api": "in-process"
+  "api": "in-process",
+  "subscribers": 2200
  },
  "metrics": [
   {
@@ -81,11 +82,11 @@
   },
   {
    "name_fa": "زمان و هزینه هر تحقیق",
-   "definition_fa": "میانه زمان و تومان هر اجرا از audit_events",
+   "definition_fa": "میانه زمان و هزینه (ریال) هر اجرا از audit_events",
    "target_fa": "اندازه‌گیری و گزارش",
    "value": "—",
    "status": "اندازه‌گیری نشد",
-   "n": "audit → -1",
+   "n": "audit → 200",
    "reference": "جایگزین «زیر ۱ دقیقه» اسلاید ۵"
   }
  ],
@@ -136,12 +137,18 @@
    "signals": "deterministic+statistical"
   }
  ],
- "blind": [],
+ "blind": [
+  "خطاهای کور: 10؛ کشف در پایش: 80% (8/10)",
+  "میانه زمان تا کشف: 28.8 ساعت",
+  "هشدار پیش از شروع خطا در سناریوهای معیوب: 0",
+  "سناریوی سالم کور: 2؛ هشدار اشتباه روی آن‌ها: 0",
+  "شرح خطاها عمداً در این گزارش نیامده است (فقط صاحب WS4)."
+ ],
  "probes": {
   "rehearsal (WS1)": 200,
   "investigate (WS2)": 200,
   "incident (WS2)": 404,
   "propose-test (WS2)": 200,
-  "audit (WS3)": -1
+  "audit (WS3)": 200
  }
 }

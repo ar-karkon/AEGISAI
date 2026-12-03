@@ -337,11 +337,18 @@ def write_outputs(rows: list[Row], metrics: list[Metric], probes: dict[str, int]
     summary = {"meta": meta, "metrics": [asdict(m) for m in metrics], "families": family_rows(rows),
                "blind": [ln[2:] for ln in blind_section(rows).splitlines() if ln.startswith("- ")], "probes": probes}
     (out / "metrics.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    with open(out / "results.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=list(asdict(rows[0]).keys()) if rows else ["set"])
-        w.writeheader()
-        for r in rows:
-            w.writerow(asdict(r))
+    # results.csv may be committed (docs/bench_results_*.csv); per-scenario blind rows carry the family and seed,
+    # so they go to blind_results.csv, which is only for the WS4 owner and is never copied into docs/
+    fields = list(asdict(rows[0]).keys()) if rows else ["set"]
+    for name, part in (("results.csv", [r for r in rows if r.set != "blind"]), ("blind_results.csv", [r for r in rows if r.set == "blind"])):
+        if name == "blind_results.csv" and not part:
+            (out / name).unlink(missing_ok=True)
+            continue
+        with open(out / name, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=fields)
+            w.writeheader()
+            for r in part:
+                w.writerow(asdict(r))
     table = ["| شاخص | تعریف عملیاتی | هدف | مقدار اندازه‌گیری‌شده | وضعیت | پایه | مرجع مقایسه |",
              "| --- | --- | --- | --- | --- | --- | --- |"]
     table += [f"| {m.name_fa} | {m.definition_fa} | {m.target_fa} | {m.value} | {m.status} | {m.n} | {m.reference} |" for m in metrics]

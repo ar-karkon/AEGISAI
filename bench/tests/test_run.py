@@ -72,7 +72,9 @@ def test_report_and_blind_privacy(tmp_path):
     report = (tmp_path / "report.md").read_text(encoding="utf-8")
     assert "خطاهای کور: 1؛ کشف در پایش: 100% (1/1)" in report and "secret-name" not in report  # clean ones not in the denominator
     assert "سناریوی سالم کور: 1؛ هشدار اشتباه روی آن‌ها: 2" in report
-    assert (tmp_path / "results.csv").read_text(encoding="utf-8").startswith("set,scenario_id")
+    csv_text = (tmp_path / "results.csv").read_text(encoding="utf-8")
+    assert csv_text.startswith("set,scenario_id") and "blind" not in csv_text  # results.csv can be committed
+    assert "secret-name" in (tmp_path / "blind_results.csv").read_text(encoding="utf-8")
     metrics = (tmp_path / "metrics.json").read_text(encoding="utf-8")  # GET /api/v1/evaluation reads this file
     assert "secret-name" not in metrics and '"family": "F2"' in metrics
 
