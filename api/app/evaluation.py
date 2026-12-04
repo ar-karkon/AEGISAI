@@ -106,4 +106,10 @@ def build_report(base: Path, agent_dirs: list[Path]) -> EvaluationReport:
 @router.get("/api/v1/evaluation", response_model=EvaluationReport)
 def get_evaluation() -> EvaluationReport:
     base = eval_dir()
-    return build_report(base, [base, REPO / "api" / "scripts" / "out"])
+    committed = REPO / "docs" / "results"  # `make results` / `make eval` copies (ع-۲۱); used when no fresh run is mounted
+    if not (base / "metrics.json").exists() and (committed / "bench_metrics.json").exists():
+        rep = build_report(committed, [base, REPO / "api" / "scripts" / "out", committed])
+        rep.bench = bench_summary(committed / "bench_metrics.json")
+        rep.sources = [_rel(committed / "bench_metrics.json"), *[s for s in rep.sources if not s.endswith("metrics.json")]]
+        return rep
+    return build_report(base, [base, REPO / "api" / "scripts" / "out", committed])

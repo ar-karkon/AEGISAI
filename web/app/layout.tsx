@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import "@fontsource-variable/vazirmatn";
 import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
+import { Suspense } from "react";
+import { PresentMode } from "@/components/layout/present-mode";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
 
@@ -22,6 +24,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             {children}
           </main>
         </div>
+        <Suspense fallback={null}>
+          <PresentMode />
+        </Suspense>
       </body>
     </html>
   );

@@ -46,7 +46,7 @@ def create_rehearsal(req: RehearsalRequest) -> Job:
         rs = service.resolve_ruleset(req.ruleset_id, req.ruleset)
         service.check_faults(req.sut_version, req.faults)
     except service.RulesetNotFound as e:
-        raise HTTPException(404, f"ruleset {e} not found") from e
+        raise HTTPException(404, f"قاعده‌نامه {e} پیدا نشد") from e
     except service.NothingApproved as e:
         raise HTTPException(409, str(e)) from e
     except (DSLError, ValueError) as e:
@@ -71,11 +71,11 @@ def _report(rehearsal_id: str) -> RehearsalReport:
     try:
         report = get_backend().get_report(rehearsal_id)
     except Running as e:
-        raise HTTPException(409, f"rehearsal {rehearsal_id} is still running") from e
+        raise HTTPException(409, f"پیش‌آزمون {rehearsal_id} هنوز در حال اجراست") from e
     if report is None and settings.mock:  # AEGIS_MOCK=1: unknown ids serve the fixture (WS5)
         return RehearsalReport.model_validate(json.loads(_FIXTURE.read_text(encoding="utf-8")))
     if report is None:
-        raise HTTPException(404, f"rehearsal {rehearsal_id} not found")
+        raise HTTPException(404, f"پیش‌آزمون {rehearsal_id} پیدا نشد")
     return report
 
 

@@ -119,6 +119,15 @@ def _win_start(w: int) -> datetime:
     return datetime.fromtimestamp(w * WINDOW_S, UTC)
 
 
+# Persian signal text for the UI (issue #23); the oracle's own notes are English and stay in the mismatch records
+SIGNAL_FA: dict[str, str] = {
+    "usage": "حجم کسرشده با «حجم × ضریب مصوب» نمی‌خواند",
+    "price": "مبلغ فروش با قیمت مصوب کاتالوگ نمی‌خواند",
+    "payment": "برای یک پرداخت بیش از یک بار مبلغ کسر شده",
+    "band": "قیمت هر گیگ بسته خارج از بازه مصوب است",
+}
+
+
 class Detector:
     def __init__(self, ref: Reference, watcher: ComplaintWatcher, params: Params | None = None):
         self.ref = ref
@@ -338,9 +347,10 @@ class Detector:
         for g in group:
             if g.kind in METRICS:
                 signals.append(schemas.Signal(kind="deterministic",
-                                              summary=f"{len(g.mismatches)} رخداد ({g.kind}): {g.mismatches[0].check.note}"))
+                                              summary=f"{SIGNAL_FA[g.kind]} در {len(g.mismatches)} رخداد (کنترل قطعی با oracle)"))
                 if g.trigger == "statistical":
-                    signals.append(schemas.Signal(kind="statistical", summary=f"robust z بالای {self.p.z_threshold:g} در پنجره‌های پیاپی",
+                    signals.append(schemas.Signal(kind="statistical",
+                                                  summary=f"نرخ مغایرت در پنجره‌های پیاپی غیرعادی است (robust z بیش از {self.p.z_threshold:g})",
                                                   robust_z=round(g.max_z, 2), windows=g.windows))
             else:
                 size, growth = g.growth

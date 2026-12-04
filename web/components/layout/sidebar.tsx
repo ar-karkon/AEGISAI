@@ -44,7 +44,7 @@ export function Sidebar() {
       {/* below lg the groups become one horizontally scrolling row above the content */}
       <div className="-mx-3.5 flex gap-1 overflow-x-auto px-3.5 lg:mx-0 lg:flex-col lg:gap-5.5 lg:overflow-visible lg:px-0">
         {NAV_GROUPS.map((g) => (
-          <div key={g.title} className="flex shrink-0 gap-1 lg:flex-col lg:gap-0.5">
+          <div key={g.title} data-tech={g.tech || undefined} className="flex shrink-0 gap-1 lg:flex-col lg:gap-0.5">
             <span className="hidden px-3 pb-1.5 text-[11px] font-semibold tracking-wide text-muted-2 lg:block">{g.title}</span>
             {g.items.map((it) => {
               const on = it.key === active;
@@ -79,7 +79,7 @@ export function Sidebar() {
         ))}
       </div>
 
-      <div className="mt-auto hidden flex-col gap-2.5 rounded-[14px] border border-line bg-bg p-3.5 lg:flex">
+      <div data-tech className="mt-auto hidden flex-col gap-2.5 rounded-[14px] border border-line bg-bg p-3.5 lg:flex">
         <div className="flex items-center justify-between">
           <span className="text-xs text-muted">درگاه AI آروان</span>
           <GatewayStatus ok={gateway?.ok} loading={health.status === "loading"} />

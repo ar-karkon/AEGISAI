@@ -118,9 +118,9 @@ def verify(session: Session | None = None) -> ChainReport:
         for r in s.scalars(select(AuditEventRow).order_by(AuditEventRow.seq).execution_options(yield_per=1000)):
             n += 1
             if r.prev_hash != prev:
-                return ChainReport(False, n, r.seq, "prev_hash does not match the previous entry")
+                return ChainReport(False, n, r.seq, "prev_hash با ردیف قبلی نمی‌خواند (حذف یا جابه‌جایی)")
             if _row_hash(r, prev) != r.hash:
-                return ChainReport(False, n, r.seq, "content does not match its hash")
+                return ChainReport(False, n, r.seq, "محتوای ردیف با هش آن نمی‌خواند (ویرایش)")
             prev = r.hash
         return ChainReport(True, n)
 

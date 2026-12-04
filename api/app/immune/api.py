@@ -1,9 +1,10 @@
-"""HTTP routes of the monitor: POST /replay, GET /alerts, GET /complaint-clusters."""
+"""HTTP routes of the monitor: POST /replay, GET /alerts, GET /complaint-clusters, GET /monitor/series."""
 
 from __future__ import annotations
 
 import hashlib
 from datetime import datetime
+from typing import Literal
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict
@@ -58,3 +59,14 @@ def get_clusters() -> list[schemas.ComplaintCluster]:
         return _fixture("complaint_clusters")
     r = service.current()
     return r.clusters if r else []
+
+
+@router.get("/monitor/series", response_model=schemas.MetricSeries)
+def get_series(metric: Literal["price", "usage", "payment", "band"] = "usage") -> schemas.MetricSeries:
+    """Hourly mismatch rate of the served replay with the expected band (issue #25). 404 before any replay."""
+    if settings.mock:
+        return schemas.MetricSeries(dataset="mock", metric=metric, z_threshold=4.0, points=[])
+    s = service.metric_series(metric)
+    if s is None:
+        raise HTTPException(404, "هنوز بازپخشی اجرا نشده است؛ اول یک سناریو را بازپخش کنید")
+    return s

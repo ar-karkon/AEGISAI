@@ -47,7 +47,7 @@ class FaultRequest(BaseModel):
 
 def _demo_only() -> None:
     if os.environ.get("AEGIS_DEMO") != "1":
-        raise HTTPException(404, "not found")
+        raise HTTPException(404, "پیدا نشد")
 
 
 def _dirs() -> tuple[Path, Path]:
@@ -77,7 +77,7 @@ def inject(req: FaultRequest) -> schemas.FaultInjection:
     if req.target is not None:
         key = _TARGET_KEY.get(req.family)
         if key is None:
-            raise HTTPException(422, f"{req.family.value} takes no target")
+            raise HTTPException(422, f"خطای {req.family.value} هدف نمی‌گیرد")
         overrides[key] = req.target
     public, hidden = _dirs()
     with _LOCK:
@@ -103,11 +103,11 @@ def result(fault_id: str) -> schemas.FaultResult:
         return _fixture("fault_result")
     _demo_only()
     if not _ID.fullmatch(fault_id):
-        raise HTTPException(422, "fault id looks like FX-001")
+        raise HTTPException(422, "شناسه خطا باید به شکل FX-001 باشد")
     _, hidden = _dirs()
     path = hidden / f"{fault_id}.json"
     if not path.exists():
-        raise HTTPException(404, f"{fault_id} not found")
+        raise HTTPException(404, f"{fault_id} پیدا نشد")
     truth = json.loads(path.read_text(encoding="utf-8"))
     return score(fault_id, truth)
 

@@ -384,6 +384,56 @@
     }
    }
   },
+  "/api/v1/monitor/series": {
+   "get": {
+    "tags": [
+     "immune"
+    ],
+    "summary": "Get Series",
+    "description": "Hourly mismatch rate of the served replay with the expected band (issue #25). 404 before any replay.",
+    "operationId": "get_series_api_v1_monitor_series_get",
+    "parameters": [
+     {
+      "name": "metric",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "price",
+        "usage",
+        "payment",
+        "band"
+       ],
+       "type": "string",
+       "default": "usage",
+       "title": "Metric"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MetricSeries"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/faults": {
    "post": {
     "tags": [
@@ -2810,6 +2860,23 @@
       "type": "integer",
       "title": "Dropped Unsupported Claims",
       "default": 0
+     },
+     "outcome": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "hypotheses",
+         "insufficient_evidence",
+         "model_unavailable",
+         "alert_not_found"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Outcome"
      }
     },
     "additionalProperties": false,
@@ -2911,6 +2978,108 @@
      "failed"
     ],
     "title": "JobState"
+   },
+   "MetricPoint": {
+    "properties": {
+     "start": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Start"
+     },
+     "events": {
+      "type": "integer",
+      "title": "Events"
+     },
+     "mismatches": {
+      "type": "integer",
+      "title": "Mismatches"
+     },
+     "rate_bp": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rate Bp"
+     },
+     "baseline_median_bp": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Baseline Median Bp"
+     },
+     "baseline_upper_bp": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Baseline Upper Bp"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "start",
+     "events",
+     "mismatches"
+    ],
+    "title": "MetricPoint",
+    "description": "One hour of one monitor metric (issue #25). Rates in basis points; the band is computed by code, never a model."
+   },
+   "MetricSeries": {
+    "properties": {
+     "dataset": {
+      "type": "string",
+      "title": "Dataset"
+     },
+     "metric": {
+      "type": "string",
+      "enum": [
+       "price",
+       "usage",
+       "payment",
+       "band"
+      ],
+      "title": "Metric"
+     },
+     "bucket_minutes": {
+      "type": "integer",
+      "title": "Bucket Minutes",
+      "default": 60
+     },
+     "z_threshold": {
+      "type": "number",
+      "title": "Z Threshold"
+     },
+     "points": {
+      "items": {
+       "$ref": "#/components/schemas/MetricPoint"
+      },
+      "type": "array",
+      "title": "Points",
+      "default": []
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "dataset",
+     "metric",
+     "z_threshold"
+    ],
+    "title": "MetricSeries"
    },
    "ProposedTest": {
     "properties": {

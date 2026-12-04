@@ -1,0 +1,148 @@
+{
+ "meta": {
+  "ran_at": "2026-12-03 23:19 UTC",
+  "git": "6f8acda",
+  "generator_version": "0.1.0",
+  "embedder": "local-hashed-ngram",
+  "api": "in-process",
+  "subscribers": 35200
+ },
+ "metrics": [
+  {
+   "name_fa": "کشف پیش از عرضه",
+   "definition_fa": "سهم سناریوهای F1 و F4 که نسخه buggy «متوقف» می‌شود",
+   "target_fa": "۱۰۰٪",
+   "value": "100% (10/10)",
+   "status": "برآورده",
+   "n": "10 سناریو (پیش‌آزمون به seed وابسته نیست)؛ متوقف در خانواده‌های دیگر: F2: 0% (0/5)، F3: 100% (5/5)، F5: 100% (5/5)؛ توقف اشتباه روی normal: 0 از 5؛ تست در هر پیش‌آزمون: 1704",
+   "reference": "—"
+  },
+  {
+   "name_fa": "هشدار اشتباه",
+   "definition_fa": "هشدار روی نسخه normal (و هشدار پیش از شروع خطا در سناریوهای معیوب) در ۳۰ روز",
+   "target_fa": "کمتر از ۱ هشدار در روز",
+   "value": "0.000 در روز (0 هشدار)",
+   "status": "برآورده",
+   "n": "5 سناریوی سالم × ۳۰ روز",
+   "reference": "—"
+  },
+  {
+   "name_fa": "تأخیر کشف پس از عرضه",
+   "definition_fa": "زمان شبیه‌سازی از شروع خطا تا هشدار (F2، F3، F5)",
+   "target_fa": "کمتر از ۱ ساعت",
+   "value": "میانه 0.8 ساعت؛ کشف 100% (15/15)؛ زیر ۱ ساعت 60% (9/15)",
+   "status": "برآورده",
+   "n": "15 سناریو",
+   "reference": "—"
+  },
+  {
+   "name_fa": "علت درست در ۳ فرضیه اول",
+   "definition_fa": "فرضیه مطابق ground truth در رتبه ۱ تا ۳",
+   "target_fa": "۷۰٪ یا بیشتر",
+   "value": "—",
+   "status": "اندازه‌گیری نشد",
+   "n": "investigate → 200",
+   "reference": "RCACopilot مایکروسافت، ۰٫۷۶۶"
+  },
+  {
+   "name_fa": "ادعای بدون شاهد",
+   "definition_fa": "ادعاهای پرونده که شناسه شاهد معتبر ندارند",
+   "target_fa": "۰",
+   "value": "—",
+   "status": "اندازه‌گیری نشد",
+   "n": "incident → 404",
+   "reference": "—"
+  },
+  {
+   "name_fa": "تست معتبر از حادثه",
+   "definition_fa": "تستی که روی buggy شکست و روی fixed موفق است، از کل حوادث",
+   "target_fa": "۶۰٪ یا بیشتر",
+   "value": "—",
+   "status": "اندازه‌گیری نشد",
+   "n": "propose-test → 200",
+   "reference": "LIBRO، ۳۳٪"
+  },
+  {
+   "name_fa": "پذیرش کارشناس",
+   "definition_fa": "تست‌هایی که کارشناس بدون ویرایش اساسی تأیید می‌کند",
+   "target_fa": "۷۰٪ یا بیشتر",
+   "value": "—",
+   "status": "اندازه‌گیری نشد",
+   "n": "نیاز به تأیید انسانی؛ در جلسه کارشناس ثبت می‌شود",
+   "reference": "Meta ACH، ۷۳٪"
+  },
+  {
+   "name_fa": "جلوگیری از تکرار",
+   "definition_fa": "کمپین دوم با همان خانواده خطا پیش از عرضه متوقف می‌شود",
+   "target_fa": "۱۰۰٪ برای حوادث تأییدشده",
+   "value": "—",
+   "status": "اندازه‌گیری نشد",
+   "n": "propose-test → 200",
+   "reference": "—"
+  },
+  {
+   "name_fa": "زمان و هزینه هر تحقیق",
+   "definition_fa": "میانه زمان و هزینه (ریال) هر اجرا از audit_events",
+   "target_fa": "اندازه‌گیری و گزارش",
+   "value": "—",
+   "status": "اندازه‌گیری نشد",
+   "n": "audit → 200",
+   "reference": "جایگزین «زیر ۱ دقیقه» اسلاید ۵"
+  }
+ ],
+ "families": [
+  {
+   "family": "F1",
+   "scenarios": "5",
+   "detected": "100% (5/5)",
+   "median_time_to_detect": "34.0 ساعت",
+   "median_from_first_effect": "32.5 ساعت",
+   "impact_ratio": "0.000",
+   "signals": "deterministic, deterministic+statistical"
+  },
+  {
+   "family": "F2",
+   "scenarios": "5",
+   "detected": "100% (5/5)",
+   "median_time_to_detect": "1.8 ساعت",
+   "median_from_first_effect": "0.8 ساعت",
+   "impact_ratio": "1.000",
+   "signals": "complaints+deterministic+statistical"
+  },
+  {
+   "family": "F3",
+   "scenarios": "5",
+   "detected": "100% (5/5)",
+   "median_time_to_detect": "0.8 ساعت",
+   "median_from_first_effect": "0.5 ساعت",
+   "impact_ratio": "0.998",
+   "signals": "deterministic+statistical"
+  },
+  {
+   "family": "F4",
+   "scenarios": "5",
+   "detected": "100% (5/5)",
+   "median_time_to_detect": "0.8 ساعت",
+   "median_from_first_effect": "0.4 ساعت",
+   "impact_ratio": "1.000",
+   "signals": "deterministic+statistical"
+  },
+  {
+   "family": "F5",
+   "scenarios": "5",
+   "detected": "100% (5/5)",
+   "median_time_to_detect": "0.8 ساعت",
+   "median_from_first_effect": "0.6 ساعت",
+   "impact_ratio": "0.989",
+   "signals": "deterministic+statistical"
+  }
+ ],
+ "blind": [],
+ "probes": {
+  "rehearsal (WS1)": 200,
+  "investigate (WS2)": 200,
+  "incident (WS2)": 404,
+  "propose-test (WS2)": 200,
+  "audit (WS3)": 200
+ }
+}

@@ -288,6 +288,24 @@ class ComplaintCluster(Model):
     sample_ticket_ids: list[str] = []
 
 
+class MetricPoint(Model):
+    """One hour of one monitor metric (issue #25). Rates in basis points; the band is computed by code, never a model."""
+    start: datetime  # UTC, start of the hour
+    events: int
+    mismatches: int
+    rate_bp: int | None = None  # mismatches / events × 10000; None when the hour had no event
+    baseline_median_bp: int | None = None  # same hour of the previous days (median), None until there is history
+    baseline_upper_bp: int | None = None  # median + z_threshold × 1.4826 × MAD (the detector's statistical threshold)
+
+
+class MetricSeries(Model):
+    dataset: str
+    metric: Literal["price", "usage", "payment", "band"]
+    bucket_minutes: int = 60
+    z_threshold: float
+    points: list[MetricPoint] = []
+
+
 # ---------------------------------------------------------------- investigation
 
 class Evidence(Model):
@@ -328,6 +346,26 @@ class Incident(Model):
     confirmed_rank: int | None = None
     confirmed_by: str | None = None
     dropped_unsupported_claims: int = 0
+    # how the agent's investigation ended (issue #24); None = not finished / unknown. Derived from steps by incident_outcome()
+    outcome: Literal["hypotheses", "insufficient_evidence", "model_unavailable", "alert_not_found"] | None = None
+
+
+MODEL_ERROR_PREFIX = "خطای مدل"  # orchestrator step summary when the gateway call failed
+
+
+def incident_outcome(hypotheses: list, steps: list) -> str | None:
+    """Outcome of a finished investigation from its record alone, so stored incidents get it without a migration."""
+    summaries = [(s.summary if isinstance(s, AgentStep) else str(s.get("summary", ""))) for s in steps]
+    phases = [(s.phase if isinstance(s, AgentStep) else s.get("phase")) for s in steps]
+    if "review" not in phases:
+        return None
+    if hypotheses:
+        return "hypotheses"
+    if any("هشدار پیدا نشد" in x for x in summaries):
+        return "alert_not_found"
+    if any(x.startswith(MODEL_ERROR_PREFIX) for x in summaries):
+        return "model_unavailable"
+    return "insufficient_evidence"
 
 
 class TestValidation(Model):

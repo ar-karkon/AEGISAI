@@ -55,3 +55,20 @@ def test_no_literal_secrets(compose):
     text = _text()
     # the only literal password allowed is the local-dev fallback "aegis" for POSTGRES_PASSWORD
     assert not re.search(r"(API_KEY|PASS_HASH|PASSWORD)\s*:\s*[\"']?[A-Za-z0-9+/=$]{12,}", text)
+
+
+def test_web_dockerfile_accepts_the_npm_registry_compose_passes():
+    with open(os.path.join(ROOT, "web", "Dockerfile"), encoding="utf-8") as f:
+        dockerfile = f.read()
+    assert "NPM_CONFIG_REGISTRY" in _text()
+    deps = dockerfile.split("FROM ", 2)[1]  # the deps stage, where npm ci runs
+    assert re.search(r"^ARG NPM_CONFIG_REGISTRY", deps, re.MULTILINE) and deps.index("ARG NPM_CONFIG_REGISTRY") < deps.index("npm ci")
+
+
+def test_env_example_lists_the_monitor_thresholds_with_the_code_defaults():
+    from app.immune.detector import Params
+    defaults = Params()
+    with open(os.path.join(ROOT, ".env.example"), encoding="utf-8") as f:
+        env = f.read()
+    assert f"AEGIS_DET_MIN_MISMATCHES={defaults.det_min_mismatches}" in env
+    assert f"AEGIS_DET_WINDOW_MIN={defaults.det_window_min}" in env

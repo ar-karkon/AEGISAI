@@ -394,6 +394,7 @@ class Incident(Base):
             "evidence": [e.to_schema() for e in self.evidence], "steps": self.steps, "tool_calls_used": self.tool_calls_used,
             "tool_calls_budget": self.tool_calls_budget, "confirmed_rank": self.confirmed_rank,
             "confirmed_by": self.confirmed_by, "dropped_unsupported_claims": self.dropped_unsupported_claims,
+            "outcome": schemas.incident_outcome(self.hypotheses or [], self.steps or []),
         })
 
 

@@ -84,3 +84,21 @@ def test_audit_counts_distinct_lines_and_unknown_files(tmp_path):
     assert any("duplicate" in p for p in problems)
     assert any("9 distinct" in p for p in problems)
     assert any("coverge.txt: not a known category" in p for p in problems)
+
+
+# لر-۱: templates must not repeat the category keyword in every line, so clustering does real work
+CATEGORY_KEYWORDS = {
+    "double_charge": ("دو بار", "دوبار"),
+    "price_too_low": ("ارزان", "ارزون"),
+    "renewal_price": ("تمدید",),
+    "channel_price_mismatch": ("کانال",),
+    "domestic_traffic_charged": ("داخلی", "نیم بها", "نیم‌بها"),
+}
+
+
+@needs_files
+@pytest.mark.parametrize("category", sorted(CATEGORY_KEYWORDS))
+def test_at_least_half_the_lines_avoid_the_category_keyword(category):
+    lines = load_templates()[category]
+    without = [ln for ln in lines if not any(k in ln for k in CATEGORY_KEYWORDS[category])]
+    assert len(without) * 2 >= len(lines), (category, len(without), len(lines))

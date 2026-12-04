@@ -66,6 +66,7 @@ class Row:
     detected_monitor: bool | None = None
     detected_rehearsal: bool | None = None  # buggy build «blocked» before launch; None = not measured
     rehearsal_status: int = 0  # HTTP status of POST /rehearsals (0 = not called)
+    rehearsal_tests: int | None = None  # tests the rehearsal ran (sum of report counts); None = not measured
     time_to_detect_s: float | None = None
     time_from_first_effect_s: float | None = None
     impact_irr_truth: int | None = None
@@ -99,6 +100,7 @@ def rehearse(client, row: Row, family: str | None) -> None:
     rep = client.get(f"/api/v1/rehearsals/{rid}/report") if rid else None
     if rep is not None and rep.status_code == 200:
         row.detected_rehearsal = rep.json()["readiness"] == "blocked"
+        row.rehearsal_tests = sum(rep.json().get("counts", {}).values()) or None
 
 
 def run_scenario(client, set_name: str, dataset: str, truth: dict) -> Row:
@@ -206,6 +208,9 @@ def aggregate(rows: list[Row], probes: dict[str, int]) -> list[Metric]:
         false_blocks = sum(1 for r in clean_runs if r.detected_rehearsal)
         note = f"{len(measured)} سناریو (پیش‌آزمون به seed وابسته نیست)؛ متوقف در خانواده‌های دیگر: {also or '—'}؛ " \
                f"توقف اشتباه روی normal: {false_blocks} از {len(clean_runs)}"
+        sizes = [r.rehearsal_tests for r in bench if r.rehearsal_tests]
+        if sizes:
+            note += f"؛ تست در هر پیش‌آزمون: {min(sizes)}" + (f" تا {max(sizes)}" if max(sizes) != min(sizes) else "")
         m.append(Metric("کشف پیش از عرضه", "سهم سناریوهای F1 و F4 که نسخه buggy «متوقف» می‌شود", "۱۰۰٪",
                         _pct(k, len(measured)), "برآورده" if k == len(measured) == len(pre) else "زیر هدف", note))
     else:
@@ -236,7 +241,7 @@ def aggregate(rows: list[Row], probes: dict[str, int]) -> list[Metric]:
         ("تست معتبر از حادثه", "تستی که روی buggy شکست و روی fixed موفق است، از کل حوادث", "۶۰٪ یا بیشتر", "LIBRO، ۳۳٪", "propose-test (WS2)"),
         ("پذیرش کارشناس", "تست‌هایی که کارشناس بدون ویرایش اساسی تأیید می‌کند", "۷۰٪ یا بیشتر", "Meta ACH، ۷۳٪", None),
         ("جلوگیری از تکرار", "کمپین دوم با همان خانواده خطا پیش از عرضه متوقف می‌شود", "۱۰۰٪ برای حوادث تأییدشده", "—", "propose-test (WS2)"),
-        ("زمان و هزینه هر تحقیق", "میانه زمان و تومان هر اجرا از audit_events", "اندازه‌گیری و گزارش", "جایگزین «زیر ۱ دقیقه» اسلاید ۵", "audit (WS3)"),
+        ("زمان و هزینه هر تحقیق", "میانه زمان و هزینه (ریال) هر اجرا از audit_events", "اندازه‌گیری و گزارش", "جایگزین «زیر ۱ دقیقه» اسلاید ۵", "audit (WS3)"),
     ]:
         why = "نیاز به تأیید انسانی؛ در جلسه کارشناس ثبت می‌شود" if key is None else f"{key.split(' ')[0]} → {probes.get(key, -1)}"
         m.append(Metric(name, definition, target, "—", "اندازه‌گیری نشد", why, ref))
@@ -276,12 +281,14 @@ def blind_section(rows: list[Row]) -> str:
     blind = [r for r in rows if r.set == "blind"]
     if not blind:
         return "مجموعه کور در `data/blind/` پیدا نشد؛ اجرا نشد.\n"
-    det = [r for r in blind if r.detected_monitor]
+    faulty = [r for r in blind if r.family]
+    clean = [r for r in blind if not r.family]
+    det = [r for r in faulty if r.detected_monitor]
     t = [r.time_to_detect_s for r in det if r.time_to_detect_s is not None]
-    fa = sum(r.false_alarms for r in blind)
-    return (f"- خطاهای کور: {len(blind)}؛ کشف در پایش: {_pct(len(det), len(blind))}\n"
+    return (f"- خطاهای کور: {len(faulty)}؛ کشف در پایش: {_pct(len(det), len(faulty))}\n"
             f"- میانه زمان تا کشف: {_hours(statistics.median(t)) if t else '—'}\n"
-            f"- هشدار پیش از شروع خطا: {fa}\n"
+            f"- هشدار پیش از شروع خطا در سناریوهای معیوب: {sum(r.false_alarms for r in faulty)}\n"
+            f"- سناریوی سالم کور: {len(clean)}؛ هشدار اشتباه روی آن‌ها: {sum(r.false_alarms for r in clean)}\n"
             "- شرح خطاها عمداً در این گزارش نیامده است (فقط صاحب WS4).\n")
 
 
@@ -291,13 +298,29 @@ def load_truth(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def ensure_bench_data(regen: bool) -> None:
+def bench_subscribers() -> int | None:
+    """Subscribers per scenario of the bench data on disk (from a scenario manifest), None if unknown."""
+    for m in sorted(BENCH_DATA.glob("*/manifest.json"))[:1]:
+        return json.loads(m.read_text(encoding="utf-8")).get("subscribers")
+    return None
+
+
+def ensure_bench_data(regen: bool, subscribers: int | None = None) -> None:
+    """subscribers: traffic volume (ROADMAP لا-۷); a value different from the data on disk regenerates it."""
+    if subscribers is not None and bench_subscribers() != subscribers:
+        regen = True
     if regen or not (BENCH_DATA / "ground_truth.jsonl").exists():
         sys.path.insert(0, str(ROOT))
         from sim import generate
 
-        print("generating bench scenarios …", file=sys.stderr)
-        generate.generate_bench(DATA / "generated", generate.load_templates())
+        saved = generate.P["subscribers"]
+        if subscribers is not None:
+            generate.P["subscribers"] = subscribers
+        print(f"generating bench scenarios ({generate.P['subscribers']} subscribers) …", file=sys.stderr)
+        try:
+            generate.generate_bench(DATA / "generated", generate.load_templates())
+        finally:
+            generate.P["subscribers"] = saved
 
 
 def _git_rev() -> str:
@@ -314,11 +337,18 @@ def write_outputs(rows: list[Row], metrics: list[Metric], probes: dict[str, int]
     summary = {"meta": meta, "metrics": [asdict(m) for m in metrics], "families": family_rows(rows),
                "blind": [ln[2:] for ln in blind_section(rows).splitlines() if ln.startswith("- ")], "probes": probes}
     (out / "metrics.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    with open(out / "results.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=list(asdict(rows[0]).keys()) if rows else ["set"])
-        w.writeheader()
-        for r in rows:
-            w.writerow(asdict(r))
+    # results.csv may be committed (docs/bench_results_*.csv); per-scenario blind rows carry the family and seed,
+    # so they go to blind_results.csv, which is only for the WS4 owner and is never copied into docs/
+    fields = list(asdict(rows[0]).keys()) if rows else ["set"]
+    for name, part in (("results.csv", [r for r in rows if r.set != "blind"]), ("blind_results.csv", [r for r in rows if r.set == "blind"])):
+        if name == "blind_results.csv" and not part:
+            (out / name).unlink(missing_ok=True)
+            continue
+        with open(out / name, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=fields)
+            w.writeheader()
+            for r in part:
+                w.writerow(asdict(r))
     table = ["| شاخص | تعریف عملیاتی | هدف | مقدار اندازه‌گیری‌شده | وضعیت | پایه | مرجع مقایسه |",
              "| --- | --- | --- | --- | --- | --- | --- |"]
     table += [f"| {m.name_fa} | {m.definition_fa} | {m.target_fa} | {m.value} | {m.status} | {m.n} | {m.reference} |" for m in metrics]
@@ -326,7 +356,7 @@ def write_outputs(rows: list[Row], metrics: list[Metric], probes: dict[str, int]
     report = f"""# گزارش بنچمارک AEGIS
 
 تولید خودکار با `make bench` — هیچ عددی دستی وارد نشده است. زمان اجرا {meta['ran_at']}، کامیت `{meta['git']}`،
-نسخه مولد {meta['generator_version']}، embedder تیکت: {meta['embedder']}، API: {meta['api']}.
+نسخه مولد {meta['generator_version']}، embedder تیکت: {meta['embedder']}، API: {meta['api']}، مشترک در هر سناریو: {meta.get('subscribers') or '?'}.
 
 **صداقت در گزارش:** این بنچمارک روی داده مصنوعی و شبیه‌ساز خودمان است؛ نتیجه «اثبات امکان‌پذیری» است، نه دقت در محیط واقعی.
 عدد زیر هدف همان‌طور آمده است. شاخصی که endpoint آن هنوز ساخته نشده «اندازه‌گیری نشد» است و کد وضعیت HTTP دلیل آن است.
@@ -357,9 +387,11 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--regen", action="store_true", help="regenerate data/generated/bench first")
     ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--subscribers", type=int, default=None,
+                    help="synthetic subscribers per scenario (default: the generator's; ROADMAP لا-۷ second volume)")
     args = ap.parse_args(argv)
 
-    ensure_bench_data(args.regen)
+    ensure_bench_data(args.regen, args.subscribers)
     client = make_client()
     rows: list[Row] = []
     truth = load_truth(BENCH_DATA / "ground_truth.jsonl")
@@ -381,7 +413,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"embedder unknown: {e}", file=sys.stderr)
     meta = {"ran_at": datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"), "git": _git_rev(),
             "generator_version": truth[0].get("generator_version", "?") if truth else "?", "embedder": embedder,
-            "api": os.environ.get("AEGIS_API_URL", "in-process")}
+            "api": os.environ.get("AEGIS_API_URL", "in-process"), "subscribers": bench_subscribers()}
     metrics = aggregate(rows, probes)
     write_outputs(rows, metrics, probes, meta, args.out)
     print(f"wrote {args.out / 'report.md'} and {args.out / 'results.csv'}", file=sys.stderr)

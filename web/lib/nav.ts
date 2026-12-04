@@ -33,7 +33,8 @@ export const ICONS: Record<NavKey, string> = {
 const OPS = "AEGIS / عملیات";
 const TECH = "AEGIS / کیفیت و فنی";
 
-export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
+/** `tech` groups are hidden in presentation mode (لو-۱۱). */
+export const NAV_GROUPS: { title: string; tech?: boolean; items: NavItem[] }[] = [
   {
     title: "عملیات",
     items: [
@@ -47,6 +48,7 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
   },
   {
     title: "کیفیت و فنی",
+    tech: true,
     items: [
       { key: "datalab", label: "داده و تزریق خطا", href: "/lab", match: ["/lab"], crumb: TECH },
       { key: "evaluation", label: "ارزیابی و بنچمارک", href: "/evaluation", match: ["/evaluation"], crumb: TECH },

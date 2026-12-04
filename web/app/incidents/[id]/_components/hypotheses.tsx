@@ -11,21 +11,30 @@ const MODEL_ERROR = "خطای مدل";
 export function Hypotheses({ incident }: { incident: Incident }) {
   const hyps = [...incident.hypotheses].sort((a, b) => a.rank - b.rank);
   // the agent marks a failed model call in its step summary with this prefix (api/app/agent/orchestrator.py)
-  const modelError = incident.steps.find((st) => st.summary.startsWith(MODEL_ERROR))?.summary.slice(MODEL_ERROR.length).replace(/^[:\s]+/, "") ?? null;
+  const errorStep = incident.steps.find((st) => st.summary.startsWith(MODEL_ERROR));
+  // `outcome` (API, issue #24) says how the investigation ended; older records fall back to the step prefix
+  const modelError =
+    incident.outcome === "model_unavailable" || (!incident.outcome && errorStep)
+      ? (errorStep?.summary.slice(MODEL_ERROR.length).replace(/^[:\s]+/, "") ?? "")
+      : null;
   return (
     <Section title="درخت فرضیه‌ها" action={<ProposalBadge />}>
       <p className="-mt-2 text-xs text-muted">
         هر شاخه با شاهد تأیید یا رد شده است؛ ادعای بدون شاهد را کد حذف می‌کند
         {incident.dropped_unsupported_claims > 0 && <> ({faNum(incident.dropped_unsupported_claims)} ادعا حذف شد)</>}.
       </p>
-      {hyps.length === 0 && modelError ? (
+      {hyps.length === 0 && modelError !== null ? (
         <div role="alert" className="flex flex-col gap-1.5 rounded-xl border border-[#F6DFAE] bg-warn-soft p-4 text-[13px]">
           <span className="font-bold text-warn-ink">درگاه مدل در دسترس نبود؛ ایجنت نتوانست فرضیه بسازد.</span>
           <ApiText className="text-ink-2" text={modelError} />
           <span className="text-xs text-muted">این شکست ایجنت نیست و فرضیه‌ای حدس زده نشد. پس از وصل شدن درگاه، تحقیق را دوباره اجرا کنید.</span>
         </div>
       ) : hyps.length === 0 ? (
-        <Empty>ایجنت فرضیه‌ای با شاهد کافی نساخت. ردپای ایجنت را ببینید.</Empty>
+        <Empty>
+          {incident.outcome === "alert_not_found"
+            ? "هشدار این پرونده پیدا نشد؛ تحقیق انجام نشد."
+            : "تحقیق تمام شد: ایجنت فرضیه‌ای با شاهد کافی نساخت. ردپای ایجنت را ببینید."}
+        </Empty>
       ) : (
         <ol className="flex flex-col gap-3">
           {hyps.map((h) => {

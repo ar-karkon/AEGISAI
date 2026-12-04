@@ -295,7 +295,7 @@ def test_check_drops_unknown_and_empty_support():
     ], evidence)
     assert [h.cause for h in hs] == ["الف", "ب"]
     assert hs[0].supporting == ["ev_1"] and hs[1].verdict == "rejected"
-    assert dropped == 3 + 1 + 1
+    assert dropped == 4 + 1 + 1  # ev_1.2 too: ev_1 has one row, so row 2 is an invented citation (ع-۲۰)
 
 
 def test_check_keeps_three_and_dedupes():

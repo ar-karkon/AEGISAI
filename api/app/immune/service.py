@@ -65,3 +65,38 @@ def open_alerts() -> list[schemas.Alert]:
 def alert_mismatches(alert_id: str) -> list[Mismatch]:
     r = current()
     return list(r.mismatches_by_alert.get(alert_id, [])) if r else []
+
+
+def metric_series(metric: str, params: Params | None = None) -> schemas.MetricSeries | None:
+    """Hourly series of one metric from the served replay, with the expected band (issue #25). None = no replay yet."""
+    import statistics
+    from datetime import UTC
+
+    from .detector import WINDOW_S
+
+    with _LOCK:
+        result, dataset = _STATE["result"], _STATE["dataset"]
+    if not isinstance(result, ReplayResult):
+        return None
+    p = params or Params()
+    per_hour = 3600 // WINDOW_S
+    hours: dict[int, list[int]] = {}
+    for w, (n, bad) in result.window_rates.get(metric, {}).items():
+        cell = hours.setdefault(w // per_hour, [0, 0])
+        cell[0] += n
+        cell[1] += bad
+    points = []
+    if hours:
+        for h in range(min(hours), max(hours) + 1):
+            n, bad = hours.get(h, (0, 0))
+            hist = [hours[h - 24 * d][1] / hours[h - 24 * d][0] for d in range(1, p.baseline_days + 1)
+                    if h - 24 * d in hours and hours[h - 24 * d][0]]
+            med = upper = None
+            if len(hist) >= 3:
+                m = statistics.median(hist)
+                mad = statistics.median(abs(x - m) for x in hist)
+                med, upper = round(m * 10000), round((m + p.z_threshold * max(1.4826 * mad, p.min_scale)) * 10000)
+            points.append(schemas.MetricPoint(start=datetime.fromtimestamp(h * 3600, UTC), events=n,
+                                              mismatches=bad, rate_bp=round(bad / n * 10000) if n else None,
+                                              baseline_median_bp=med, baseline_upper_bp=upper))
+    return schemas.MetricSeries(dataset=str(dataset), metric=metric, z_threshold=p.z_threshold, points=points)

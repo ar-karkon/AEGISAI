@@ -19,3 +19,9 @@ bench/out/
 *.egg-info/
 # submission ZIP (make submission): built locally, never committed
 LavanCo_*.zip
+bench/out_*/
+.coverage
+
+# Playwright (web/e2e)
+web/test-results/
+web/playwright-report/

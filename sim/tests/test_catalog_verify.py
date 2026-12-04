@@ -105,3 +105,13 @@ def test_excl_vat_rounds_to_whole_toman():
     assert cv.excl_vat(14289) == 12990
     assert cv.excl_vat(11) == 10
     assert all(abs(cv.excl_vat(n) * 11 - n * 10) <= 5 for n in range(1, 5000))
+
+
+def test_every_catalog_row_has_a_primary_check_or_a_written_reason():
+    """لر-۳ done-condition: each catalog row is either checked first-hand or says why not."""
+    import csv
+    from sim.catalog_verify import VERIFY
+    rows = list(csv.DictReader(VERIFY.read_text(encoding="utf-8-sig").splitlines()))
+    assert len(rows) == 101
+    for r in rows:
+        assert (r["seen_price_toman_incl_vat"] and r["source_url"].startswith("https://")) or r["note"].strip(), r
