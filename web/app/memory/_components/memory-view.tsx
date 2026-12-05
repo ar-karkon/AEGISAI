@@ -167,9 +167,15 @@ function TestDetail({
           <span className="text-muted">
             منشأ: {t.origin === "incident" ? "حادثه" : "قاعده"} <span className="ltr-code">{t.origin_ref}</span>
           </span>
-          {Object.keys(t.scope).length > 0 && <span className="ltr-code text-muted">{JSON.stringify(t.scope)}</span>}
         </div>
-        <div className="grid gap-3 lg:grid-cols-3">
+        <p className="m-0 text-[13.5px] leading-7 text-ink-2">
+          این تست همان وضعیتی را که حادثه را ساخت دوباره می‌سازد و بررسی می‌کند سامانه درست رفتار کند. عنوان بالا قاعده‌ای است که تست
+          نگه می‌دارد؛ اعتبارسنجی کنار صفحه نشان می‌دهد که تست واقعاً همان خطا را می‌گیرد و روی سامانه سالم هشدار اشتباه نمی‌دهد.
+        </p>
+        <details className="group rounded-xl border border-line bg-bg p-3">
+          <summary className="cursor-pointer text-[13px] font-semibold text-info-ink">جزئیات فنی تست (شرایط، رخداد، انتظار)</summary>
+          {Object.keys(t.scope).length > 0 && <p className="ltr-code mt-2 mb-0 text-xs text-muted">{JSON.stringify(t.scope)}</p>}
+        <div className="mt-3 grid gap-3 lg:grid-cols-3">
           <Part label="Given · شرایط">
             <CodeBlock value={t.given} />
           </Part>
@@ -180,6 +186,7 @@ function TestDetail({
             <CodeBlock value={t.expect} />
           </Part>
         </div>
+        </details>
       </Section>
 
       <aside className="flex flex-col gap-5">

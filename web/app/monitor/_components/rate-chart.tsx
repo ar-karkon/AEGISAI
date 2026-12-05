@@ -84,7 +84,7 @@ export function RateChart({ version }: { version: number }) {
             </ResponsiveContainer>
           </div>
           <p className="text-xs text-muted">
-            {faNum(points.length)} ساعت · {faNum(over)} ساعت بالاتر از بازه مورد انتظار · منبع: <span className="ltr-code">GET /monitor/series</span>
+            {faNum(points.length)} ساعت · {faNum(over)} ساعت بالاتر از بازه مورد انتظار
           </p>
         </>
       )}
