@@ -47,6 +47,57 @@ PRICES_TOMAN_PER_M: dict[str, tuple[int, int]] = {
 }
 
 EMBED_BATCH = 64
+# An embedding answer takes ~1 s; a request the gateway leaves hanging is cut after this and retried, instead of
+# waiting the chat timeout (LLM_TIMEOUT_S, sized for long model answers). 0 = use LLM_TIMEOUT_S.
+EMBED_TIMEOUT_S = float(os.environ.get("EMBED_TIMEOUT_S", "20"))
+
+
+class EmbedCache:
+    """Optional on-disk cache of embeddings, keyed by sha256(model, text). Off unless AEGIS_EMBED_CACHE names a file.
+
+    A replay embeds the same few thousand demo tickets every time; with the cache only the first replay calls the
+    gateway. The vector is the model's own answer, stored as is: same text + same model = same vector.
+    """
+
+    def __init__(self, path: str) -> None:
+        import sqlite3
+
+        self._db = sqlite3.connect(path, timeout=30, check_same_thread=False, isolation_level=None)
+        self._db.execute("PRAGMA journal_mode=WAL")
+        self._db.execute("CREATE TABLE IF NOT EXISTS emb (k TEXT PRIMARY KEY, v TEXT NOT NULL)")
+
+    @staticmethod
+    def key(model: str, text: str) -> str:
+        return hashlib.sha256(f"{model}\x00{text}".encode()).hexdigest()
+
+    def get_many(self, keys: list[str]) -> dict[str, list[float]]:
+        out: dict[str, list[float]] = {}
+        for i in range(0, len(keys), 500):
+            chunk = keys[i : i + 500]
+            rows = self._db.execute(f"SELECT k, v FROM emb WHERE k IN ({','.join('?' * len(chunk))})", chunk).fetchall()
+            out.update({k: json.loads(v) for k, v in rows})
+        return out
+
+    def put_many(self, items: dict[str, list[float]]) -> None:
+        self._db.executemany("INSERT OR REPLACE INTO emb (k, v) VALUES (?, ?)", [(k, json.dumps(v)) for k, v in items.items()])
+
+
+_embed_cache: EmbedCache | None = None
+_embed_cache_path: str | None = None
+
+
+def _cache() -> EmbedCache | None:
+    global _embed_cache, _embed_cache_path
+    path = os.environ.get("AEGIS_EMBED_CACHE", "").strip()
+    if not path:
+        return None
+    if _embed_cache is None or _embed_cache_path != path:
+        try:
+            _embed_cache, _embed_cache_path = EmbedCache(path), path
+        except Exception as e:  # noqa: BLE001 - a broken cache must not stop embedding
+            log.warning("embed cache %s unavailable: %s", path, e)
+            return None
+    return _embed_cache
 _BACKOFF_BASE_S = 0.5
 _TRANSIENT_NAMES = {"APITimeoutError", "APIConnectionError", "Timeout", "TimeoutError", "ConnectionError"}
 
@@ -354,25 +405,40 @@ class LLM:
         if not texts:
             return []
         model = settings.model_embed
+        cache = _cache()
+        keys = [EmbedCache.key(model, t) for t in texts] if cache else []
+        known = cache.get_many(list(dict.fromkeys(keys))) if cache else {}
+        todo = [t for t, k in zip(texts, keys, strict=True) if k not in known] if cache else texts
+        todo = list(dict.fromkeys(todo))  # the same ticket text is embedded once per call
         usage = _Usage()
-        out: list[list[float]] = []
+        fresh: list[list[float]] = []
+        client = self.client
+        if EMBED_TIMEOUT_S > 0 and hasattr(client, "with_options"):
+            client = client.with_options(timeout=EMBED_TIMEOUT_S)
         try:
-            for i in range(0, len(texts), EMBED_BATCH):
-                batch = texts[i : i + EMBED_BATCH]
-                resp = self._with_retries(lambda b=batch: self.client.embeddings.create(model=model, input=b), usage)
+            for i in range(0, len(todo), EMBED_BATCH):
+                batch = todo[i : i + EMBED_BATCH]
+                resp = self._with_retries(lambda b=batch: client.embeddings.create(model=model, input=b), usage)
                 u = getattr(resp, "usage", None)
                 usage.tokens_in += getattr(u, "prompt_tokens", 0) or getattr(u, "total_tokens", 0) or 0
                 data = sorted(resp.data, key=lambda d: getattr(d, "index", 0))
                 if len(data) != len(batch):
                     raise LLMError(f"embed: got {len(data)} vectors for {len(batch)} texts")
-                out.extend([list(d.embedding) for d in data])
+                fresh.extend([list(d.embedding) for d in data])
         except Exception as e:
             self._audit(model=model, task=task, usage=usage, detail={"kind": "embed", "texts": len(texts), "ok": False, "error": type(e).__name__})
             if isinstance(e, LLMError):
                 raise
             raise LLMError(f"{task}: {type(e).__name__}: {str(e)[:200]}") from e
-        self._audit(model=model, task=task, usage=usage, detail={"kind": "embed", "texts": len(texts), "ok": True})
-        return out
+        by_text = dict(zip(todo, fresh, strict=True))
+        if todo or not cache:  # a call fully answered from the cache is not a model call: no audit record
+            self._audit(model=model, task=task, usage=usage,
+                        detail={"kind": "embed", "texts": len(texts), "ok": True, **({"cached": len(texts) - len(todo)} if cache else {})})
+        if not cache:
+            return [by_text[t] for t in texts]
+        if by_text:
+            cache.put_many({EmbedCache.key(model, t): v for t, v in by_text.items()})
+        return [known[k] if k in known else by_text[t] for t, k in zip(texts, keys, strict=True)]
 
 
 _default = LLM()

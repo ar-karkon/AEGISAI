@@ -182,3 +182,25 @@ def test_no_think_switch_marks_the_last_user_message(monkeypatch):
     m.complete_json("t", [{"role": "system", "content": "s"}, {"role": "user", "content": "u"}], Out)
     assert client.requests[1]["messages"][-1]["content"].endswith("/no_think")
     assert client.requests[1]["messages"][0]["content"] == "s"
+
+
+def test_embed_cache_calls_the_gateway_once_per_text(tmp_path, monkeypatch):
+    """AEGIS_EMBED_CACHE: a replay re-embeds the same demo tickets; only texts not seen before reach the gateway."""
+    monkeypatch.setenv("AEGIS_EMBED_CACHE", str(tmp_path / "emb.sqlite3"))
+    m, client, audit = make()
+    first = m.embed(["a", "b", "a"])
+    assert [r["input"] for r in client.requests] == [["a", "b"]]  # duplicates in one call are sent once
+    assert first[0] == first[2]
+    second = m.embed(["b", "c"])
+    assert [r["input"] for r in client.requests] == [["a", "b"], ["c"]]
+    assert second[0] == first[1]  # "b" came from the cache, the same vector the model gave the first time
+    assert m.embed(["a", "c"]) == [first[0], second[1]] and len(client.requests) == 2
+    assert len(audit) == 2  # an answer served only from the cache is not a model call
+
+
+def test_embed_without_cache_is_unchanged(monkeypatch):
+    monkeypatch.delenv("AEGIS_EMBED_CACHE", raising=False)
+    m, client, _ = make()
+    m.embed(["a"])
+    m.embed(["a"])
+    assert len(client.requests) == 2
