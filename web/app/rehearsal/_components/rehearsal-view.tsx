@@ -22,6 +22,8 @@ export function RehearsalView() {
   const router = useRouter();
   const params = useSearchParams();
   const reportId = params.get("report");
+  // ?ruleset=<id>: the ruleset a circular page just locked; without it the API uses its demo ruleset
+  const rulesetParam = params.get("ruleset");
 
   const [version, setVersion] = useState<Version>("buggy");
   const [faults, setFaults] = useState<Family[] | null>(null); // null = all five switches (API default)
@@ -66,7 +68,7 @@ export function RehearsalView() {
     setReport(null);
     setJob(null);
     try {
-      const body = { sut_version: version, ...(version === "buggy" && faults ? { faults } : {}) };
+      const body = { sut_version: version, ...(rulesetParam ? { ruleset_id: rulesetParam } : {}), ...(version === "buggy" && faults ? { faults } : {}) };
       const created = await post<Job>("/rehearsals", body, ctrl.signal);
       const done = await pollJob(created, { onUpdate: setJob, signal: ctrl.signal });
       if (done.state === "failed" || !done.result_ref) {
@@ -92,7 +94,7 @@ export function RehearsalView() {
         onFaults={setFaults}
         running={running}
         onRun={run}
-        rulesetId={report?.ruleset_id ?? null}
+        rulesetId={report?.ruleset_id ?? rulesetParam}
       />
 
       {running && <JobProgress job={job} version={version} />}

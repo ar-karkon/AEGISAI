@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from ..memory import NotConfirmed, NotFound, StateError, get_store, propose_test
-from ..rehearsal.extract import extract_rules
+from ..rehearsal.extract import drop_untestable, extract_rules
 from ..schemas import Alert, IncidentState, RuleSet, RuleStatus
 from .orchestrator import Agent, incident_id_for
 from .tools import ScenarioSource
@@ -41,7 +41,7 @@ def run_extraction(doc_id: str) -> ExtractionDone:
     doc = store.get_document(doc_id)
     if doc is None:
         raise NotFound(f"document {doc_id}")
-    result = extract_rules(doc)
+    result = drop_untestable(extract_rules(doc))
     if not result.rules and doc.clauses and all(r.reason == "llm_error" for r in result.rejected) and result.rejected:
         return ExtractionDone(None, failed_all=True)
     version = store.next_ruleset_version(doc_id)

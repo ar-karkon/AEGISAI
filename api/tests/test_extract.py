@@ -191,3 +191,44 @@ def test_whitelist_is_ws1_fields():
     from app.rules.fields import FIELDS
 
     assert extract.allowed_fields() == frozenset(FIELDS)
+
+
+def test_noise_in_clause_no_is_not_a_wrong_clause():
+    """Qwen3 on the gateway (2026-12-05) wrote clause_no "quote" or ", " for a rule of the clause it was asked about."""
+    doc, ans = _only3(rule(clause_no="quote"))
+    res = extract_rules(doc, complete=fake(ans))
+    assert res.rejected == [] and len(res.rules) == 1
+
+
+def test_self_comparison_and_impossible_values_are_rejected():
+    doc, ans = _only3(rule(when={"eq": ["event.kind", "payment_callback"]}, **{"assert": {"eq": ["event.payment_id", "event.payment_id"]}}))
+    assert extract_rules(doc, complete=fake(ans)).rejected[0].reason == "bad_condition"
+    doc, ans = _only3(rule(when={"eq": ["event.kind", "campaign"]}))
+    res = extract_rules(doc, complete=fake(ans))
+    assert res.rejected[0].reason == "bad_condition" and "campaign" in res.rejected[0].detail
+
+
+def test_rule_that_builds_no_test_is_moved_to_rejected():
+    from app.rehearsal.extract import drop_untestable
+
+    doc, ans = _only3(rule(when={"eq": ["event.first_purchase", True]}, **{"assert": {"eq": ["item.kind", "special"]}}))
+    res = drop_untestable(extract_rules(doc, complete=fake(ans)))
+    assert res.rules == [] and [r.reason for r in res.rejected] == ["no_test"]
+    doc, ans = _only3(rule())  # the sample's R-BUNDLE-PRICE shape: builds tests
+    assert len(drop_untestable(extract_rules(doc, complete=fake(ans))).rules) == 1
+
+
+def test_prompt_carries_examples_and_related_catalog_items():
+    from app.rehearsal.extract import allowed_fields, build_messages
+
+    doc, _ = _only3(rule())
+    system, user = (m["content"] for m in build_messages(doc, doc.clauses[0], allowed_fields()))
+    assert "DATA-48G-180D" in system and "payment_callback" in system  # examples from RS-07-DEMO
+    assert "DATA-48G-180D" in user  # the 48 GB item named by the clause
+
+
+def test_payment_rules_block_and_ids_stay_readable():
+    doc, ans = _only3(rule(rule_id="R-CIRC-DEMO-01-01---پرداخت", severity="warn",
+                           when={"eq": ["event.kind", "payment_callback"]}, **{"assert": {"eq": ["charge.debits", 1]}}))
+    r = extract_rules(doc, complete=fake(ans)).rules[0]
+    assert r.severity == "block" and "--" not in r.rule_id

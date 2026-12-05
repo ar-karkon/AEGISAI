@@ -4,6 +4,7 @@ import { versionLabel, type Report } from "./types";
 
 export function Verdict({ report }: { report: Report }) {
   const blocked = report.readiness === "blocked";
+  const total = Object.values(report.counts).reduce((a, b) => a + (b ?? 0), 0);
   const failedRules = [...new Set(report.failures.map((f) => f.rule_id).filter(Boolean))] as string[];
   const counts = [
     { k: "pass", label: "عبور", cls: "text-ok-ink" },
@@ -33,7 +34,18 @@ export function Verdict({ report }: { report: Report }) {
           <span className="text-2xl font-black">{blocked ? "متوقف — آماده عرضه نیست" : "آماده عرضه"}</span>
           <span className="text-sm leading-7">
             {versionLabel(report.sut_version)} · <span className="ltr-code">{report.rehearsal_id}</span>
-            {blocked ? (
+            {blocked && total === 0 ? (
+              <>
+                {" — "}
+                از قواعد این قاعده‌نامه هیچ تستی ساخته نشد، پس چیزی بررسی نشده است.
+                {report.uncovered_rules.length > 0 && (
+                  <>
+                    {" "}قواعد بدون تست: <span className="ltr-code">{report.uncovered_rules.join("، ")}</span>.
+                  </>
+                )}{" "}
+                قواعد را در صفحه بخشنامه بازبینی کنید.
+              </>
+            ) : blocked ? (
               <>
                 {" — "}
                 {faNum(report.failures.length)} تست در {faNum(failedRules.length)} قاعده شکست خورد؛ اختلاف برآوردی{" "}

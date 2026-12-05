@@ -194,7 +194,8 @@ def rehearse(ruleset: RuleSet, sut_version: SutVersion | str, *, faults: Iterabl
         rehearsal_id=rehearsal_id or f"RH-{uuid.uuid4().hex[:8]}",
         ruleset_id=ruleset.id,
         sut_version=SutVersion(sut_version),
-        readiness=Readiness.blocked if any(blocking(r) for r in bad) else Readiness.ready,
+        # a ruleset none of whose rules produced a test has checked nothing: that is not «ready to launch»
+        readiness=Readiness.blocked if not results or any(blocking(r) for r in bad) else Readiness.ready,
         counts=counts,
         failures=bad,
         uncovered_rules=uncovered,

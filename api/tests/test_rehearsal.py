@@ -183,3 +183,13 @@ def test_every_demo_rule_quotes_a_real_clause():
         assert rule.source.document_id == doc.id
         assert rule.source.clause_no in clauses, rule.rule_id
         assert rule.source.quote and rule.source.quote in clauses[rule.source.clause_no], rule.rule_id
+
+
+def test_a_ruleset_that_builds_no_test_is_not_ready():
+    """A model-extracted rule the generator cannot turn into a test (2026-12-05, `event.kind == "campaign"`):
+    zero tests ran, so the report must not say «ready to launch»."""
+    rs = demo_ruleset()
+    rs = rs.model_copy(update={"rules": []})
+    report = run_rehearsal(rs, "normal")
+    assert sum(report.counts.values()) == 0
+    assert report.readiness == Readiness.blocked

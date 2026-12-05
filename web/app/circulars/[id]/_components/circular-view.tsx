@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ApiText } from "@/components/ui/api-text";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -163,7 +164,10 @@ export function CircularView({ id }: { id: string }) {
       {loaded?.ruleset.locked && (
         <p className="rounded-xl bg-ok-soft px-4 py-3 text-sm text-ok-ink">
           قاعده‌نامه قفل و تأیید شده{loaded.ruleset.locked_by ? <> توسط <span className="ltr-code">{loaded.ruleset.locked_by}</span></> : null}
-          {loaded.ruleset.locked_at ? ` · ${faDateTime(loaded.ruleset.locked_at)}` : ""}.
+          {loaded.ruleset.locked_at ? ` · ${faDateTime(loaded.ruleset.locked_at)}` : ""}.{" "}
+          <Link href={`/rehearsal?ruleset=${encodeURIComponent(loaded.ruleset.id)}`} className="font-bold underline">
+            اجرای پیش‌آزمون با همین قاعده‌نامه ←
+          </Link>
         </p>
       )}
 
