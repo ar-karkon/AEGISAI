@@ -25,3 +25,4 @@ bench/out_*/
 # Playwright (web/e2e)
 web/test-results/
 web/playwright-report/
+.env.server
