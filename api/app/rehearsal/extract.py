@@ -208,6 +208,7 @@ DSL: هر شرط شیئی با دقیقاً یک کلید از eq, neq, lt, lte,
 - اگر بند عبارت مبهم دارد (مثل «مشترکان خاص» یا «تا پایان روز»)، آن را عیناً در ambiguous_terms بیاور و حدس نزن.
 - اگر بند قاعده قابل‌آزمون ندارد، rules خالی و testable=false.
 - severity: block برای قیمت، تعرفه، ضریب و کسر وجه از حساب مشترک؛ warn برای بقیه.
+- registry.domestic و registry.registered فهرست شناسه سرویس‌اند و فقط این‌طور به کار می‌روند: {{"in": ["event.service_id", "registry.registered"]}}.
 - هرگز یک فیلد را با خودش مقایسه نکن (مثل event.payment_id برابر event.payment_id): چنین شرطی همیشه درست است و چیزی را نمی‌آزماید.
 - مقدارهای مجاز: event.kind یکی از purchase، renewal، usage، payment_callback؛ item.kind یکی از standard، special؛
   کانال (event.channel، item.channel) یکی از app، ussd، web، dealer؛ ضریب (charge.rate، tariff.domestic_rate) یکی از "1/3"، "1/2"، "1/1".
@@ -285,7 +286,7 @@ def _check(p: ProposedRule, clause: Clause, fields_ok: frozenset[str]) -> Reject
         return Rejection(clause.no, p.rule_id, "unknown_field", ", ".join(u.split(":", 1)[1] for u in unknown))
     if errs:
         return Rejection(clause.no, p.rule_id, "bad_condition", "; ".join(errs))
-    bad = _self_compared(p.assert_) + (_self_compared(p.when) if p.when else []) + _bad_literals(p.assert_) + (_bad_literals(p.when) if p.when else [])
+    bad = _type_errors(p.assert_) + (_type_errors(p.when) if p.when else []) + _self_compared(p.assert_) + (_self_compared(p.when) if p.when else []) + _bad_literals(p.assert_) + (_bad_literals(p.when) if p.when else [])
     if bad:
         return Rejection(clause.no, p.rule_id, "bad_condition", "; ".join(bad))
     in_text = numbers_in(clause.text)
@@ -316,6 +317,27 @@ def _walk(c: Cond | None) -> Iterable[tuple[str, list]]:
         yield from _walk(sub)
     if getattr(c, "not_", None) is not None:
         yield from _walk(c.not_)
+
+
+def _type_errors(c: Cond | None) -> list[str]:
+    """What the evaluator would reject at run time (every test of the rule an «error»): caught here instead."""
+    def kind(o):
+        if isinstance(o, str) and is_ref(o) and o in FIELDS:
+            t = FIELDS[o]
+            return "list" if t is list else "bool" if t is bool else "int" if t is int else "str"
+        return "bool" if isinstance(o, bool) else "int" if isinstance(o, int | float) else "list" if isinstance(o, list) else "str"
+
+    out = []
+    for op, ops in _walk(c):
+        if len(ops) != 2:
+            continue
+        a, b = kind(ops[0]), kind(ops[1])
+        if op == "in_":
+            if b != "list":
+                out.append(f"type:in needs a list on the right, got {b}")
+        elif "list" in (a, b) or a != b:
+            out.append(f"type:{op} between {a} and {b}")
+    return out
 
 
 def _self_compared(c: Cond | None) -> list[str]:

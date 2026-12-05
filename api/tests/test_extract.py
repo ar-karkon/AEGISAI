@@ -232,3 +232,13 @@ def test_payment_rules_block_and_ids_stay_readable():
                            when={"eq": ["event.kind", "payment_callback"]}, **{"assert": {"eq": ["charge.debits", 1]}}))
     r = extract_rules(doc, complete=fake(ans)).rules[0]
     assert r.severity == "block" and "--" not in r.rule_id
+
+
+def test_type_mismatch_is_rejected_at_extraction_not_at_run_time():
+    """Qwen3 wrote `registry.registered == true` (a list against a bool): every rehearsal test became an error."""
+    doc, ans = _only3(rule(when={"and": [{"eq": ["registry.domestic", True]}, {"eq": ["registry.registered", True]}]},
+                           **{"assert": {"eq": ["charge.rate", "tariff.domestic_rate"]}}))
+    res = extract_rules(doc, complete=fake(ans))
+    assert res.rules == [] and res.rejected[0].reason == "bad_condition" and "list" in res.rejected[0].detail
+    doc, ans = _only3(rule(when={"in": ["event.service_id", "registry.registered"]}, **{"assert": {"eq": ["charge.rate", "tariff.domestic_rate"]}}))
+    assert len(extract_rules(doc, complete=fake(ans)).rules) == 1
