@@ -196,3 +196,13 @@ def test_fixture_proposed_test_shape_still_validates():
     from app.schemas import ProposedTest
 
     ProposedTest.model_validate(json.loads((FIX / "proposed_test.json").read_text(encoding="utf-8")))
+
+
+def test_repair_feedback_names_a_false_expect_when_the_amount_is_right():
+    """eval 2026-12-05, F5: fixed/normal failed with expected == actual, and the feedback did not say the
+    model's `expect` was the problem, so all repairs failed. The feedback now says so and shows the field values."""
+    p = TestProposal(title="t", action="price", sku="PUB-001", channel="web", expect={"neq": ["item.price_irr", "tariff.price_irr"]})
+    validation, problems = validate_test(build_case(p, "T-1", "INC-1"))
+    assert not validation.valid
+    fixed = next(x for x in problems if x.startswith("روی fixed"))
+    assert "شرط expect" in fixed and '"item.price_irr": 129900' in fixed and '"tariff.price_irr": 129900' in fixed

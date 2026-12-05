@@ -1,0 +1,245 @@
+{
+ "meta": {
+  "model": "main",
+  "at": "2026-12-05T00:57:46+00:00",
+  "git": "0254b1f",
+  "scenarios": [
+   "F1",
+   "F2",
+   "F3",
+   "F4",
+   "F5"
+  ],
+  "note": "one process per scenario, run in parallel on 2026-12-05 (LLM_TIMEOUT_S=150, LLM_RETRIES=10); merged"
+ },
+ "records": [
+  {
+   "scenario": "F2",
+   "family": "F2",
+   "alert_id": "ALR-0001",
+   "alert_title": "حجم کسرشده ترافیک «پیام‌رسان داخلی جدید» با ضریب مصوب نمی‌خواند",
+   "model": "Qwen3-30B-A3B",
+   "correct_rank": 1,
+   "hypotheses": [
+    {
+     "rank": 1,
+     "cause": "سرویس DS-MSG-NEW در فهرست تعرفه ترجیحی (داخلی) ثبت نشده و ضریب 1/3 اعمال نشده است",
+     "supporting": [
+      "ev_3",
+      "ev_5",
+      "ev_4"
+     ],
+     "contradicting": [],
+     "missing": [],
+     "verdict": "supported",
+     "matches_truth": true
+    },
+    {
+     "rank": 2,
+     "cause": "تغییر ناگهانی کاتالوگ در زمان اولین مشاهده سرویس باعث مغایرت محاسبه شده است",
+     "supporting": [
+      "ev_3",
+      "ev_6"
+     ],
+     "contradicting": [],
+     "missing": [],
+     "verdict": "supported",
+     "matches_truth": false
+    },
+    {
+     "rank": 3,
+     "cause": "خطا در سیستم محاسبه تعرفه برای سرویس‌های جدید ثبت‌نشده",
+     "supporting": [
+      "ev_4",
+      "ev_5"
+     ],
+     "contradicting": [],
+     "missing": [],
+     "verdict": "supported",
+     "matches_truth": false
+    }
+   ],
+   "tool_calls": 7,
+   "dropped_unsupported_claims": 0,
+   "tokens_in": 30465,
+   "tokens_out": 3530,
+   "cost_irr": 50291,
+   "latency_s": 331.3,
+   "test_valid": true,
+   "test_attempts": 2,
+   "test_title": "تست رگرسیون: ضریب ترجیحی سرویس داخلی",
+   "errors": []
+  },
+  {
+   "scenario": "F3",
+   "family": "F3",
+   "alert_id": "ALR-0001",
+   "alert_title": "مبلغ فروش با قیمت مصوب کاتالوگ نمی‌خواند (بیشتر در کانال اپلیکیشن)",
+   "model": "Qwen3-30B-A3B",
+   "correct_rank": null,
+   "hypotheses": [
+    {
+     "rank": 1,
+     "cause": "محاسبه قیمت با تخفیف ۵۰٪ بدون مجوز در کانال‌های فروش",
+     "supporting": [
+      "ev_6",
+      "ev_7",
+      "ev_8"
+     ],
+     "contradicting": [],
+     "missing": [],
+     "verdict": "supported",
+     "matches_truth": false
+    },
+    {
+     "rank": 2,
+     "cause": "نسخه کاتالوگ قدیمی در سیستم فروش",
+     "supporting": [
+      "ev_7",
+      "ev_6"
+     ],
+     "contradicting": [],
+     "missing": [],
+     "verdict": "supported",
+     "matches_truth": false
+    },
+    {
+     "rank": 3,
+     "cause": "خطا در قاعده قیمت‌گذاری کانال اپلیکیشن",
+     "supporting": [
+      "ev_5"
+     ],
+     "contradicting": [],
+     "missing": [],
+     "verdict": "supported",
+     "matches_truth": false
+    }
+   ],
+   "tool_calls": 10,
+   "dropped_unsupported_claims": 0,
+   "tokens_in": 64429,
+   "tokens_out": 3175,
+   "cost_irr": 90595,
+   "latency_s": 172.3,
+   "test_valid": null,
+   "test_attempts": null,
+   "test_title": null,
+   "errors": []
+  },
+  {
+   "scenario": "F4",
+   "family": "F4",
+   "alert_id": "ALR-0001",
+   "alert_title": "برای یک پرداخت بیش از یک بار مبلغ کسر شده است",
+   "model": "Qwen3-30B-A3B",
+   "correct_rank": 1,
+   "hypotheses": [
+    {
+     "rank": 1,
+     "cause": "سیستم پرداخت برای یک پرداخت، بیش از یک بار مبلغ کسر کرده است (دوبار کسر)",
+     "supporting": [
+      "ev_1",
+      "ev_5"
+     ],
+     "contradicting": [],
+     "missing": [],
+     "verdict": "supported",
+     "matches_truth": true
+    },
+    {
+     "rank": 2,
+     "cause": "مشکل در callback پرداخت باعث ثبت مجدد تراکنش شده است",
+     "supporting": [
+      "ev_1",
+      "ev_5"
+     ],
+     "contradicting": [],
+     "missing": [],
+     "verdict": "supported",
+     "matches_truth": true
+    },
+    {
+     "rank": 3,
+     "cause": "مشکل در retry mechanism باعث تکرار پرداخت شده است",
+     "supporting": [
+      "ev_1",
+      "ev_5"
+     ],
+     "contradicting": [],
+     "missing": [],
+     "verdict": "supported",
+     "matches_truth": true
+    }
+   ],
+   "tool_calls": 7,
+   "dropped_unsupported_claims": 0,
+   "tokens_in": 34975,
+   "tokens_out": 2488,
+   "cost_irr": 51986,
+   "latency_s": 122.2,
+   "test_valid": true,
+   "test_attempts": 1,
+   "test_title": "تست رگرسیون: کسر یک‌باره پرداخت",
+   "errors": []
+  },
+  {
+   "scenario": "F5",
+   "family": "F5",
+   "alert_id": "ALR-0001",
+   "alert_title": "مبلغ فروش با قیمت مصوب کاتالوگ نمی‌خواند (بیشتر در کانال سایت)",
+   "model": "Qwen3-30B-A3B",
+   "correct_rank": 2,
+   "hypotheses": [
+    {
+     "rank": 1,
+     "cause": "بروزرسانی کاتالوگ بدون به‌روزرسانی سیستم قیمت‌گذاری",
+     "supporting": [
+      "ev_4",
+      "ev_5",
+      "ev_3"
+     ],
+     "contradicting": [],
+     "missing": [],
+     "verdict": "supported",
+     "matches_truth": false
+    },
+    {
+     "rank": 2,
+     "cause": "مشکل کش قیمت در کانال وب",
+     "supporting": [
+      "ev_3",
+      "ev_5"
+     ],
+     "contradicting": [],
+     "missing": [],
+     "verdict": "supported",
+     "matches_truth": true
+    },
+    {
+     "rank": 3,
+     "cause": "خطا در منطق محاسبه تخفیف کمپین",
+     "supporting": [
+      "ev_5"
+     ],
+     "contradicting": [],
+     "missing": [],
+     "verdict": "supported",
+     "matches_truth": false
+    }
+   ],
+   "tool_calls": 9,
+   "dropped_unsupported_claims": 0,
+   "tokens_in": 66226,
+   "tokens_out": 5127,
+   "cost_irr": 99968,
+   "latency_s": 243.3,
+   "test_valid": false,
+   "test_attempts": 3,
+   "test_title": "تست رگرسیون کش قیمت کانال وب",
+   "errors": [
+    "روی fixed: fail (باید pass باشد)؛ expected=129900 actual=129900؛ روی normal: fail (باید pass باشد)؛ expected=129900 actual=129900",
+    "روی fixed: fail (باید pass باشد)؛ expected=129900 actual=129900؛ روی normal: fail (باید pass باشد)؛ expected=129900 actual=129900"
+   ]
+  }
+ ]
+}

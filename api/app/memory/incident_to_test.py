@@ -148,6 +148,20 @@ def _variants(test: TestCase) -> list[TestCase]:
                             deep=True) for i, it in enumerate(others_items)]
 
 
+def _expect_values(test: TestCase, version: SutVersion) -> str:
+    """Values of the fields `expect` reads, on the context the runner built (repair feedback only)."""
+    from sim.sut import make_sut
+
+    from ..rehearsal.runner import ACTIONS
+
+    try:
+        *_, ctx = ACTIONS[test.when["action"]](test, make_sut(version))
+        vals = {ref: (ctx.get(ref.split(".", 1)[0]) or {}).get(ref.split(".", 1)[1]) for ref in sorted(field_refs(test.expect))}
+    except Exception as e:  # noqa: BLE001 - feedback is best effort; the validation outcome stands either way
+        return f"نامعلوم ({type(e).__name__})"
+    return json.dumps(vals, ensure_ascii=False, default=str)
+
+
 def validate_test(test: TestCase, attempts: int = 1) -> tuple[TestValidation, list[str]]:
     """Run on the three versions (+ generality on fixed/normal). Returns (validation, problems)."""
     from ..rehearsal import run_tests
@@ -159,7 +173,11 @@ def validate_test(test: TestCase, attempts: int = 1) -> tuple[TestValidation, li
         outcomes[v.value] = r.outcome
         want = TestOutcome.failed if v == SutVersion.buggy else TestOutcome.passed
         if r.outcome != want:
-            problems.append(f"روی {v.value}: {r.outcome.value} (باید {want.value} باشد)؛ expected={r.expected} actual={r.actual}")
+            msg = f"روی {v.value}: {r.outcome.value} (باید {want.value} باشد)؛ expected={r.expected} actual={r.actual}"
+            if r.outcome == TestOutcome.failed and r.expected == r.actual:
+                # the amount is right: it is the model's `expect` that is false on correct output — say so, or it cannot repair it
+                msg += f"؛ مبلغ درست است ولی شرط expect روی خروجی درست برقرار نیست؛ مقدار فیلدهای expect: {_expect_values(test, v)}"
+            problems.append(msg)
     validation = TestValidation(buggy=outcomes["buggy"], fixed=outcomes["fixed"], normal=outcomes["normal"], attempts=attempts)
     if validation.valid and "service_id" not in test.scope and "sku" not in test.scope:
         for variant in _variants(test):

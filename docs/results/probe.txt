@@ -1,0 +1,6 @@
+model=Qwen3-30B-A3B  gateway=set
+check            ok        ms     in    out  note
+A json_schema    True    3591    747    264  len=201 persian valid
+B tool_calling   True    2238    935    123  called get_alert args_ok=True
+C persian_rule   False   6280    968    616  len=966 invalid(6 errors)
+D embed          True     540     31      0  dim=1024 sim_paraphrase=0.735 sim_unrelated=0.424

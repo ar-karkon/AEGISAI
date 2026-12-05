@@ -1,0 +1,33 @@
+{
+ "meta": {
+  "model": "compare",
+  "at": "2026-12-05T01:33:27+00:00",
+  "git": "0254b1f",
+  "scenarios": [
+   "F1",
+   "F2"
+  ],
+  "note": "one process per scenario, run in parallel on 2026-12-05 (LLM_TIMEOUT_S=150, LLM_RETRIES=10); merged"
+ },
+ "records": [
+  {
+   "scenario": "F2",
+   "family": "F2",
+   "alert_id": "ALR-0001",
+   "alert_title": "حجم کسرشده ترافیک «پیام‌رسان داخلی جدید» با ضریب مصوب نمی‌خواند",
+   "model": "GPT-OSS-120B",
+   "correct_rank": null,
+   "hypotheses": [],
+   "tool_calls": 1,
+   "dropped_unsupported_claims": 0,
+   "tokens_in": 2334,
+   "tokens_out": 189,
+   "cost_irr": 1483,
+   "latency_s": 108.0,
+   "test_valid": null,
+   "test_attempts": null,
+   "test_title": null,
+   "errors": []
+  }
+ ]
+}
