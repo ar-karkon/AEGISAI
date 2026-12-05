@@ -242,3 +242,12 @@ def test_type_mismatch_is_rejected_at_extraction_not_at_run_time():
     assert res.rules == [] and res.rejected[0].reason == "bad_condition" and "list" in res.rejected[0].detail
     doc, ans = _only3(rule(when={"in": ["event.service_id", "registry.registered"]}, **{"assert": {"eq": ["charge.rate", "tariff.domestic_rate"]}}))
     assert len(extract_rules(doc, complete=fake(ans)).rules) == 1
+
+
+def test_a_sentence_in_clause_no_is_noise_even_with_digits():
+    """Seen on the server: clause_no was an English sentence containing «1/3»; only a bare number is a citation."""
+    doc, ans = _only3(rule(clause_no="The rate assertion ensures traffic at the domestic tariff (1/3 of international)."))
+    assert extract_rules(doc, complete=fake(ans)).rejected == []
+    for cited, ok in (("بند ۳", True), ("§3", True), ("4", False)):
+        doc, ans = _only3(rule(clause_no=cited))
+        assert (extract_rules(doc, complete=fake(ans)).rejected == []) is ok

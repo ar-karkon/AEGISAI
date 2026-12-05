@@ -275,9 +275,10 @@ def _check(p: ProposedRule, clause: Clause, fields_ok: frozenset[str]) -> Reject
         return Rejection(clause.no, p.rule_id, "missing_source")
     # one clause is sent per request, so a non-numeric citation is noise (Qwen3 sometimes writes "quote" or ", "):
     # only a different clause number is an error
-    cited = re.sub(r"[^0-9]", "", p.clause_no.translate(_FA_DIGITS))
-    if cited and cited != clause.no:
-        return Rejection(clause.no, p.rule_id, "wrong_clause", f"cited {p.clause_no}")
+    m = re.fullmatch(r"\s*(?:بند\s*)?§?\s*([0-9]+)\s*", p.clause_no.translate(_FA_DIGITS))
+    if m and m.group(1) != clause.no:
+        cited = m.group(1)
+        return Rejection(clause.no, p.rule_id, "wrong_clause", f"cited {cited}")
     if p.quote and normalize_fa(p.quote) not in normalize_fa(clause.text):
         return Rejection(clause.no, p.rule_id, "quote_not_in_clause")
     errs = cond_errors(p.assert_, fields_ok) + (cond_errors(p.when, fields_ok) if p.when else [])
