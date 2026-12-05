@@ -60,6 +60,8 @@ export function RehearsalView() {
   useEffect(() => () => abortRef.current?.abort(), []);
 
   async function run() {
+    // the ruleset stays the same across runs (buggy, then fixed, then normal), even after the URL names a report
+    const rulesetId = rulesetParam ?? report?.ruleset_id ?? null;
     abortRef.current?.abort();
     const ctrl = new AbortController();
     abortRef.current = ctrl;
@@ -68,7 +70,7 @@ export function RehearsalView() {
     setReport(null);
     setJob(null);
     try {
-      const body = { sut_version: version, ...(rulesetParam ? { ruleset_id: rulesetParam } : {}), ...(version === "buggy" && faults ? { faults } : {}) };
+      const body = { sut_version: version, ...(rulesetId ? { ruleset_id: rulesetId } : {}), ...(version === "buggy" && faults ? { faults } : {}) };
       const created = await post<Job>("/rehearsals", body, ctrl.signal);
       const done = await pollJob(created, { onUpdate: setJob, signal: ctrl.signal });
       if (done.state === "failed" || !done.result_ref) {
@@ -76,7 +78,7 @@ export function RehearsalView() {
       }
       const r = await get<Report>(`/rehearsals/${encodeURIComponent(done.result_ref)}/report`, ctrl.signal);
       keep(r);
-      router.replace(`/rehearsal?report=${encodeURIComponent(r.rehearsal_id)}`, { scroll: false });
+      router.replace(`/rehearsal?report=${encodeURIComponent(r.rehearsal_id)}&ruleset=${encodeURIComponent(r.ruleset_id)}`, { scroll: false });
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") return;
       setError(e instanceof ApiError ? e : new ApiError(0, "/rehearsals", String(e)));
