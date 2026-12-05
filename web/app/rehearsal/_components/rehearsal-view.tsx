@@ -8,7 +8,6 @@ import { CompareVersions } from "./compare-versions";
 import { FailureTable } from "./failure-table";
 import { FailuresByRule } from "./failures-by-rule";
 import { JobProgress } from "./job-progress";
-import { PendingCard } from "@/components/ui/pending-card";
 import { ReadinessReport } from "./readiness-report";
 import { RunPanel } from "./run-panel";
 import type { Family, Report, Version } from "./types";
@@ -103,13 +102,8 @@ export function RehearsalView() {
       {report && (
         <>
           <Verdict report={report} />
-          <div className="grid gap-5 xl:grid-cols-2">
-            <FailuresByRule failures={report.failures} />
-            <PendingCard
-              title="ماتریس پوشش · قاعده × خانواده محصول"
-              reason="گزارش پیش‌آزمون (RehearsalReport) هنوز تعداد تست هر قاعده در هر خانواده محصول را ندارد. وقتی API این فیلد را داد، ماتریس همین‌جا نمایش داده می‌شود."
-            />
-          </div>
+          {/* the rule × product-family coverage matrix needs a field RehearsalReport does not have yet: not shown until it does */}
+          <FailuresByRule failures={report.failures} />
           {report.failures.length > 0 && <FailureTable failures={report.failures} />}
           <div className="grid gap-5 xl:grid-cols-[3fr_2fr]">
             <CompareVersions byVersion={byVersion} />
