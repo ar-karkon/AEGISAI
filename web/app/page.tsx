@@ -7,12 +7,11 @@ import { BenchCells } from "./_components/bench-cells";
 import { LastRehearsal } from "./_components/last-rehearsal";
 import { ApiErrorBox, Loading, stateValue } from "@/components/ui/api-status";
 import { Badge } from "@/components/ui/badge";
-import { PendingCard } from "@/components/ui/pending-card";
 import { Empty, Section, Stat } from "@/components/ui/section";
 import { useApi } from "@/hooks/use-api";
 import type { Schema } from "@/lib/api";
 import { FAULTS, WHERE_LABEL } from "@/lib/faults";
-import { PENDING, faDateTime, faNum, rial, toman } from "@/lib/format";
+import { faDateTime, faNum, rial, toman } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 type Audit = Schema<"AuditEvent">;
@@ -54,26 +53,18 @@ export default function Page() {
         </div>
       </section>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="هشدارهای باز" value={openStat.value} tone={openStat.ok ? (open.length ? "stop" : "ok") : undefined} source={openStat.error?.userMessage ?? "GET /alerts"} />
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Stat label="هشدارهای باز" value={openStat.value} tone={openStat.ok ? (open.length ? "stop" : "ok") : undefined} source={openStat.error?.userMessage ?? "از صفحه پایش"} />
         <Stat label="مبلغ مغایرت برآوردی" value={impactStat.value} tone={impact ? "stop" : undefined} source={impactStat.error?.userMessage ?? "جمع اثر مالی هشدارهای باز"} />
         <Stat
           label="هزینه مدل (ثبت‌شده در ممیزی)"
           value={costStat.value}
-          source={costStat.error?.userMessage ?? (audit.data ? `${faNum(audit.data.length)} رویداد اخیر` : "GET /audit")}
+          source={costStat.error?.userMessage ?? (audit.data ? `${faNum(audit.data.length)} رویداد اخیر` : "از ردپای ممیزی")}
         />
-        <Stat label="تست‌های حافظه" value={PENDING} source="endpoint فهرست حافظه هنوز نیست" />
       </div>
 
-      <PendingCard
-        title="خط عرضه کمپین‌ها"
-        reason="API هنوز فهرست کمپین‌ها و ایستگاه فعلی هر کمپین (بخشنامه، پیش‌آزمون، عرضه، پایش، تحقیق، یادگیری) را نمی‌دهد."
-      />
-
-      <div className="grid gap-5 xl:grid-cols-2">
-        <PendingCard title="نرخ مغایرت مبلغ · ۳۰ روز" reason="سری زمانی شاخص‌ها هنوز endpoint ندارد؛ نمودار پس از آمدن آن رسم می‌شود." />
-        <LastRehearsal rehearsalId={lastRehearsal} jobsState={jobs.status} />
-      </div>
+      {/* campaign pipeline and a 30-day trend have no API yet: not shown on the overview rather than shown as empty boxes */}
+      <LastRehearsal rehearsalId={lastRehearsal} jobsState={jobs.status} />
 
       <div className="grid gap-5 xl:grid-cols-2">
         <Section title="هشدارها به ترتیب اثر مالی" action={<Link href="/monitor" className="inline-flex min-h-11 items-center text-sm font-semibold text-info-ink hover:underline">همه هشدارها</Link>}>

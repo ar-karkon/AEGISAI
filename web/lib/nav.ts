@@ -4,7 +4,7 @@ export type NavKey =
   | "overview" | "circulars" | "rehearsal" | "monitor" | "investigation" | "memory"
   | "datalab" | "evaluation" | "traces" | "settings";
 
-export type Stage = "rehearsal" | "monitor" | "investigation" | "memory";
+export type Stage = "circulars" | "rehearsal" | "monitor" | "investigation" | "memory";
 
 export interface NavItem {
   key: NavKey;
@@ -39,7 +39,7 @@ export const NAV_GROUPS: { title: string; tech?: boolean; items: NavItem[] }[] =
     title: "عملیات",
     items: [
       { key: "overview", label: "پیشخوان", href: "/", match: [], crumb: OPS },
-      { key: "circulars", label: "بخشنامه و قواعد", href: "/circulars", match: ["/circulars"], crumb: OPS },
+      { key: "circulars", label: "بخشنامه و قواعد", href: "/circulars", match: ["/circulars"], crumb: OPS, stage: "circulars" },
       { key: "rehearsal", label: "پیش‌آزمون", href: "/rehearsal", match: ["/rehearsal"], crumb: OPS, stage: "rehearsal" },
       { key: "monitor", label: "پایش", href: "/monitor", match: ["/monitor"], crumb: OPS, stage: "monitor" },
       { key: "investigation", label: "پرونده‌ها", href: "/incidents", match: ["/incidents"], crumb: OPS, stage: "investigation" },
@@ -58,11 +58,46 @@ export const NAV_GROUPS: { title: string; tech?: boolean; items: NavItem[] }[] =
   },
 ];
 
-export const STAGES: { key: Stage; label: string; href: string }[] = [
-  { key: "rehearsal", label: "پیش‌آزمون", href: "/rehearsal" },
-  { key: "monitor", label: "پایش", href: "/monitor" },
-  { key: "investigation", label: "تحقیق", href: "/incidents" },
-  { key: "memory", label: "یادگیری", href: "/memory" },
+/**
+ * The user's path through AEGIS, one step per page. `what`/`todo`/`see` are the guide card on that page
+ * (components/layout/guide.tsx): plain instructions, no numbers — every number on screen still comes from the API.
+ */
+export const STAGES: { key: Stage; label: string; href: string; what: string; todo: string; see: string; next: string }[] = [
+  {
+    key: "circulars", label: "بخشنامه", href: "/circulars",
+    what: "بخشنامه کمپین به قواعد قابل‌آزمون تبدیل می‌شود.",
+    todo: "بخشنامه را بارگذاری کنید، یا برای دمو «قاعده‌نامه دمو» را باز کنید. هر قاعده کنار بند مرجعش است؛ بخوانید و تأیید کنید.",
+    see: "قاعده‌ها قفل می‌شوند و از این به بعد مدل زبانی در محاسبه دخالتی ندارد.",
+    next: "پیش‌آزمون: سامانه فروش را پیش از عرضه امتحان کنید",
+  },
+  {
+    key: "rehearsal", label: "پیش‌آزمون", href: "/rehearsal",
+    what: "پیش از عرضه، هزاران خرید آزمایشی روی سامانه فروش اجرا می‌شود.",
+    todo: "نسخه «خطادار» انتخاب شده است؛ «اجرای پیش‌آزمون» را بزنید. بعد «اصلاح‌شده» را انتخاب و دوباره اجرا کنید.",
+    see: "روی خطادار حکم «متوقف» با مبلغ درست، مبلغ واقعی و بند نقض‌شده؛ روی اصلاح‌شده حکم «آماده».",
+    next: "پایش: خطایی که از پیش‌آزمون رد شده را بعد از عرضه بگیرید",
+  },
+  {
+    key: "monitor", label: "پایش", href: "/monitor",
+    what: "بعد از عرضه، هر فروش و مصرف با مبلغ درست مقایسه و شکایت‌ها پایش می‌شود.",
+    todo: "سناریو «F2 · سرویس داخلی ثبت‌نشده» انتخاب شده است؛ «اجرای بازپخش» را بزنید (۳۰ روز ترافیک در چند ثانیه).",
+    see: "هشداری با اثر ریالی و تعداد رخداد آسیب‌دیده. روی «تحقیق» همان هشدار بزنید.",
+    next: "تحقیق: علت هشدار را پیدا کنید",
+  },
+  {
+    key: "investigation", label: "تحقیق", href: "/incidents",
+    what: "ایجنت با ابزارهای فقط‌خواندنی علت هشدار را بررسی می‌کند.",
+    todo: "پرونده هشدار را باز کنید. ایجنت سه فرضیه با شاهد می‌دهد؛ فرضیه درست را تأیید کنید و «ساخت تست از این حادثه» را بزنید.",
+    see: "هر ادعا یک شاهد دارد که به ردیف واقعی داده باز می‌شود. تأیید علت فقط با شماست.",
+    next: "یادگیری: حادثه را به تست دائمی تبدیل کنید",
+  },
+  {
+    key: "memory", label: "یادگیری", href: "/memory",
+    what: "از علت تأییدشده یک تست دائمی ساخته می‌شود.",
+    todo: "تست پیشنهادی را ببینید: روی خطادار باید شکست بخورد و روی اصلاح‌شده و عادی بگذرد. اگر درست است تأییدش کنید.",
+    see: "تست وارد حافظه می‌شود و از کمپین بعدی در هر پیش‌آزمون اجرا می‌شود؛ همان خطا دیگر عرضه نمی‌شود.",
+    next: "پیش‌آزمون کمپین بعدی: ببینید همان خطا پیش از عرضه متوقف می‌شود",
+  },
 ];
 
 export function activeItem(pathname: string): NavItem {

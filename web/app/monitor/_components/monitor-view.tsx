@@ -73,7 +73,7 @@ export function MonitorView() {
             </select>
           </label>
           <span className="max-w-md pb-3 text-xs leading-5 text-muted-2">
-            بازپخش در API یک‌جا و هم‌زمان اجرا می‌شود؛ کنترل سرعت پخش تا وقتی API بازپخش مرحله‌ای ندهد فعال نیست.
+            بازپخش ۳۰ روز ترافیک مصنوعی را در چند ثانیه از پایش عبور می‌دهد، مثل اینکه کمپین ۳۰ روز در حال فروش بوده است.
           </span>
         </div>
         <Button onClick={replay} disabled={job.running}>
@@ -88,13 +88,13 @@ export function MonitorView() {
           label="هشدار باز"
           value={stateValue(alerts, () => faNum(open.length)).value}
           tone={alerts.data ? (open.length ? "stop" : "ok") : undefined}
-          source={alerts.error?.userMessage ?? "GET /alerts"}
+          source={alerts.error?.userMessage ?? "هشدارهایی که هنوز بسته نشده‌اند"}
         />
-        <Stat label="اثر مالی هشدارهای باز" value={stateValue(alerts, () => rial(impact)).value} tone={impact ? "stop" : undefined} source="جمع impact_irr" />
+        <Stat label="اثر مالی هشدارهای باز" value={stateValue(alerts, () => rial(impact)).value} tone={impact ? "stop" : undefined} source="مبلغی که بیش یا کم از مشترکان گرفته شده" />
         <Stat
           label="رخدادهای متأثر"
           value={stateValue(alerts, () => faNum(open.reduce((s, a) => s + a.affected_events, 0))).value}
-          source="جمع affected_events"
+          source="فروش یا مصرف‌هایی که مبلغشان اشتباه بوده"
         />
       </div>
 

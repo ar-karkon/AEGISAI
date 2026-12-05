@@ -6,6 +6,7 @@ import { useApi } from "@/hooks/use-api";
 import type { Schema } from "@/lib/api";
 import { STAGES, activeItem } from "@/lib/nav";
 import { cn } from "@/lib/utils";
+import { Guide } from "./guide";
 
 type Alert = Schema<"Alert">;
 type Health = Schema<"Health">;
@@ -65,10 +66,10 @@ export function Topbar() {
           <span className="text-[12.5px] text-muted-2">{item.crumb}</span>
           <h1 className="m-0 text-[26px] font-extrabold tracking-tight">{item.label}</h1>
         </div>
-        <nav aria-label="چرخه AEGIS" className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-line bg-card p-1">
+        <nav aria-label="مسیر کار AEGIS" className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-line bg-card p-1">
           {STAGES.map((s, i) => {
+            // only the current step is marked: page order says nothing about what the user has actually done
             const on = i === cur;
-            const done = cur > i;
             return (
               <Link
                 key={s.key}
@@ -76,16 +77,16 @@ export function Topbar() {
                 aria-current={on ? "step" : undefined}
                 className={cn(
                   "flex min-h-9 shrink-0 items-center gap-2 rounded-full py-1.5 ps-4 pe-3.5 text-[13.5px] transition-colors",
-                  on ? "bg-brand font-bold text-white" : done ? "font-semibold text-ok-ink" : "text-muted hover:bg-bg",
+                  on ? "bg-brand font-bold text-white" : "text-muted hover:bg-bg",
                 )}
               >
                 <span
                   className={cn(
                     "flex size-5.5 items-center justify-center rounded-full text-xs font-bold",
-                    on ? "bg-ok text-brand" : done ? "bg-[#D7F5EE] text-ok-ink" : "bg-[#EEF1F5] text-muted",
+                    on ? "bg-ok text-brand" : "bg-[#EEF1F5] text-muted",
                   )}
                 >
-                  {done ? "✓" : new Intl.NumberFormat("fa-IR").format(i + 1)}
+                  {new Intl.NumberFormat("fa-IR").format(i + 1)}
                 </span>
                 {s.label}
               </Link>
@@ -93,6 +94,7 @@ export function Topbar() {
           })}
         </nav>
       </div>
+      <Guide />
     </header>
   );
 }

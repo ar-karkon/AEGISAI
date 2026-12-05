@@ -1,3 +1,4 @@
+import { FAULTS } from "@/lib/faults";
 import { cn } from "@/lib/utils";
 import { FAMILIES, VERSIONS, type Family, type Version } from "./types";
 
@@ -10,6 +11,12 @@ interface Props {
   onRun: () => void;
   rulesetId: string | null;
 }
+
+const VERSION_HELP: Record<Version, string> = {
+  buggy: "سامانه فروش با خطاهای روشن‌شده در کلیدهای خطا (مثل همان خطاهایی که در عمل رخ داده‌اند).",
+  fixed: "همان سامانه پس از رفع خطاها؛ باید «آماده» شود.",
+  normal: "سامانه بدون هیچ خطا؛ برای اطمینان از اینکه پیش‌آزمون هشدار اشتباه نمی‌دهد.",
+};
 
 export function RunPanel({ version, onVersion, faults, onFaults, running, onRun, rulesetId }: Props) {
   const toggle = (f: Family) => {
@@ -64,6 +71,7 @@ export function RunPanel({ version, onVersion, faults, onFaults, running, onRun,
                   <button
                     key={f}
                     type="button"
+                    title={FAULTS.find((x) => x.code === f)?.name}
                     aria-pressed={on}
                     disabled={running || (on && faults?.length === 1)}
                     onClick={() => toggle(f)}
@@ -92,6 +100,22 @@ export function RunPanel({ version, onVersion, faults, onFaults, running, onRun,
         </svg>
         {running ? "در حال اجرا…" : "اجرای پیش‌آزمون"}
       </button>
+
+      <div className="flex w-full flex-col gap-1.5 border-t border-line pt-3 text-[12.5px] leading-6 text-ink-2">
+        <p className="m-0">
+          <b className="text-ink">{VERSIONS.find((v) => v.key === version)?.long}:</b> {VERSION_HELP[version]} در دمو، سامانه فروش یک شبیه‌ساز است؛ در
+          استفاده واقعی همین آزمون روی پیکربندی سامانه فروش اپراتور اجرا می‌شود.
+        </p>
+        {version === "buggy" && (
+          <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0">
+            {FAULTS.filter((x) => (faults ?? FAMILIES).includes(x.code)).map((x) => (
+              <li key={x.code}>
+                <span className="ltr-code font-semibold text-warn-ink">{x.code}</span> {x.name}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </section>
   );
 }
