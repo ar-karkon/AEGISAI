@@ -2,7 +2,7 @@
 
 export type NavKey =
   | "overview" | "circulars" | "rehearsal" | "monitor" | "investigation" | "memory"
-  | "datalab" | "evaluation" | "traces" | "settings";
+  | "society" | "datalab" | "evaluation" | "traces" | "settings";
 
 export type Stage = "circulars" | "rehearsal" | "monitor" | "investigation" | "memory";
 
@@ -23,6 +23,7 @@ export const ICONS: Record<NavKey, string> = {
   monitor: "M3 12h4l3-8 4 16 3-8h4",
   investigation: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.3-4.3M8 11h6M11 8v6",
   memory: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5",
+  society: "M9 7a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM17 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM3 21v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2M16 13.5a4 4 0 0 1 5 3.9V21",
   datalab: "M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3",
   evaluation: "M4 20V10M10 20V4M16 20v-7M22 20H2",
   traces: "M4 6h16M4 12h10M4 18h6M18 14l3 3-3 3",
@@ -44,6 +45,7 @@ export const NAV_GROUPS: { title: string; tech?: boolean; items: NavItem[] }[] =
       { key: "monitor", label: "پایش", href: "/monitor", match: ["/monitor"], crumb: OPS, stage: "monitor" },
       { key: "investigation", label: "پرونده‌ها", href: "/incidents", match: ["/incidents"], crumb: OPS, stage: "investigation" },
       { key: "memory", label: "حافظه تست‌ها", href: "/memory", match: ["/memory"], crumb: OPS, stage: "memory" },
+      { key: "society", label: "جامعه مصنوعی", href: "/society", match: ["/society"], crumb: OPS },
     ],
   },
   {

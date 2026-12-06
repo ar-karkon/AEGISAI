@@ -504,6 +504,114 @@ class EvaluationReport(Model):
     sources: list[str] = Field(default_factory=list)  # files read, relative to the repo
 
 
+
+# ---------------------------------------------------------------- synthetic society (prototype, uncalibrated)
+# A scenario tool, not a forecast: population from public Iranian statistics (data/public/society_params.csv),
+# package choice by a deterministic logit model, adoption over time by the Bass model. The LLM only writes
+# illustrative reactions for a handful of agents and is never counted in any number.
+
+class SocietyOffer(Model):
+    name: str = Field(min_length=1, max_length=80)
+    operator: Literal["همراه اول", "ایرانسل", "رایتل"] = "همراه اول"
+    data_gb: float = Field(gt=0, le=2000)
+    days: int = Field(ge=1, le=365)
+    price_irr: int = Field(gt=0)  # incl. VAT
+
+
+class SocietyRunRequest(Model):
+    offer: SocietyOffer
+    alt_price_irr: int | None = Field(default=None, gt=0)  # optional second scenario, e.g. the same offer with one zero missing
+    n_agents: int = Field(default=2000, ge=100, le=5000)
+    seed: int = 42
+
+
+class SocietyParam(Model):
+    param: str
+    value: str
+    unit: str
+    status: Literal["sourced", "derived", "assumption"]
+    source_url: str = ""
+    note: str = ""
+
+
+class SocietyAgent(Model):
+    id: int
+    age_group: Literal["15-29", "30-64", "65+"]
+    area: Literal["urban", "rural"]
+    decile: int = Field(ge=1, le=10)
+    need_gb: float
+    budget_irr: int  # monthly mobile-internet budget
+    current_package: str
+    p_offer_bp: int = Field(ge=0, le=10000)  # probability of choosing the offer, basis points
+    chooses_offer: bool  # one draw from that probability with the run seed
+
+
+class SocietyShare(Model):
+    label: str
+    n_agents: int
+    adoption_bp: int
+
+
+class SocietyPackageShift(Model):
+    package: str
+    share_before_bp: int
+    share_after_bp: int
+
+
+class SocietyPoint(Model):
+    month: int
+    cumulative_adoption_bp: int
+
+
+class SocietyScenario(Model):
+    price_irr: int
+    adoption_bp: int  # expected share of the simulated subscribers who move to the offer
+    revenue_delta_irr_per_agent: int  # expected monthly-equivalent revenue change per simulated subscriber
+    revenue_delta_irr_scaled: int  # same, times the operator's mobile-internet subscribers (scenario, not forecast)
+    by_decile: list[SocietyShare]
+    by_age: list[SocietyShare]
+    by_area: list[SocietyShare]
+    shifts: list[SocietyPackageShift]
+    diffusion: list[SocietyPoint]
+    agents: list[SocietyAgent]
+
+
+class SocietyRun(Model):
+    offer: SocietyOffer
+    n_agents: int
+    seed: int
+    scaled_subscribers: int
+    base: SocietyScenario
+    alt: SocietyScenario | None = None
+    params: list[SocietyParam]
+    caveats: list[str]
+
+
+class SocietyVoicesRequest(Model):
+    offer: SocietyOffer
+    n_agents: int = Field(default=2000, ge=100, le=5000)
+    seed: int = 42
+    n_voices: int = Field(default=8, ge=1, le=12)
+
+
+class SocietyVoice(Model):
+    agent_id: int
+    persona_fa: str
+    decision: Literal["buy", "maybe", "no"]
+    reason_fa: str
+    question_fa: str = ""
+    model_p_offer_bp: int  # what the logit model gave this agent, for comparison
+    agrees: bool  # LLM decision points the same way as the logit model
+
+
+class SocietyVoices(Model):
+    voices: list[SocietyVoice]
+    model: str
+    tokens_in: int
+    tokens_out: int
+    cost_irr: int | None = None
+    agreement_bp: int  # share of voices whose decision agrees with the logit model
+
 Cond.model_rebuild()
 
 # keep pytest from collecting contract classes whose names start with "Test"
