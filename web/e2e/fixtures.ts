@@ -27,6 +27,7 @@ export const PAGES: { path: string; heading: string }[] = [
   { path: "/incidents", heading: "پرونده‌ها" },
   { path: "/incidents/INC-0142", heading: "درخت فرضیه‌ها" },
   { path: "/memory", heading: "حافظه تست‌ها" },
+  { path: "/society", heading: "جامعه مصنوعی" },
   { path: "/lab", heading: "داده و تزریق خطا" },
   { path: "/evaluation", heading: "ارزیابی و بنچمارک" },
   { path: "/traces", heading: "ردپا و لاگ‌ها" },

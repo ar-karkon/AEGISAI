@@ -33,6 +33,7 @@ from .rehearsal.ruleset_demo import DEMO_RULESET_ID, demo_ruleset
 from .rules.api import router as rules_router
 from .schemas import AuditEvent, Health, Job, RuleSet, ServiceHealth
 from .settings import settings
+from .society.api import router as society_router
 
 FIXTURES = Path(__file__).resolve().parents[2] / "contracts" / "fixtures"
 
@@ -189,6 +190,7 @@ app.include_router(faults_router)  # WS4: /faults (demo only, AEGIS_DEMO=1)
 app.include_router(rehearsal_router)  # WS1: /rehearsals, /rehearsals/{id}/report (mock mode handled inside)
 app.include_router(rules_router)  # WS1: rule review, /rulesets/{id}/approve
 app.include_router(ws2_router)  # WS2: documents, extraction, investigation, incidents, test proposal and approval
+app.include_router(society_router)  # /society: synthetic-society prototype (scenario, not forecast)
 app.include_router(evaluation_router)  # /evaluation: bench/out/metrics.json + eval_agent*.json, read-only (web /evaluation)
 
 for _path, (_fx, _owner) in _MOCK_GET.items():

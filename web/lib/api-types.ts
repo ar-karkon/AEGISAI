@@ -85,6 +85,8 @@ export interface paths {
         /**
          * Get Audit Verify
          * @description Recompute the hash chain: {"ok": bool, "entries": n, "first_bad_seq": ..., "reason": ...}.
+         *
+         *     ok is null when there is no chain to check (mock mode); 503 when the database does not answer.
          */
         get: operations["get_audit_verify_api_v1_audit_verify_get"];
         put?: never;
@@ -473,6 +475,57 @@ export interface paths {
         put?: never;
         /** Post Approve Test */
         post: operations["post_approve_test_api_v1_tests__test_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/society/params": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Params */
+        get: operations["get_params_api_v1_society_params_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/society/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Run */
+        post: operations["post_run_api_v1_society_runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/society/voices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Voices */
+        post: operations["post_voices_api_v1_society_voices_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1274,6 +1327,211 @@ export interface components {
             robust_z?: number | null;
             /** Windows */
             windows?: number | null;
+        };
+        /** SocietyAgent */
+        SocietyAgent: {
+            /** Id */
+            id: number;
+            /**
+             * Age Group
+             * @enum {string}
+             */
+            age_group: "15-29" | "30-64" | "65+";
+            /**
+             * Area
+             * @enum {string}
+             */
+            area: "urban" | "rural";
+            /** Decile */
+            decile: number;
+            /** Need Gb */
+            need_gb: number;
+            /** Budget Irr */
+            budget_irr: number;
+            /** Current Package */
+            current_package: string;
+            /** P Offer Bp */
+            p_offer_bp: number;
+            /** Chooses Offer */
+            chooses_offer: boolean;
+        };
+        /** SocietyOffer */
+        SocietyOffer: {
+            /** Name */
+            name: string;
+            /**
+             * Operator
+             * @default همراه اول
+             * @enum {string}
+             */
+            operator: "همراه اول" | "ایرانسل" | "رایتل";
+            /** Data Gb */
+            data_gb: number;
+            /** Days */
+            days: number;
+            /** Price Irr */
+            price_irr: number;
+        };
+        /** SocietyPackageShift */
+        SocietyPackageShift: {
+            /** Package */
+            package: string;
+            /** Share Before Bp */
+            share_before_bp: number;
+            /** Share After Bp */
+            share_after_bp: number;
+        };
+        /** SocietyParam */
+        SocietyParam: {
+            /** Param */
+            param: string;
+            /** Value */
+            value: string;
+            /** Unit */
+            unit: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "sourced" | "derived" | "assumption";
+            /**
+             * Source Url
+             * @default
+             */
+            source_url: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /** SocietyPoint */
+        SocietyPoint: {
+            /** Month */
+            month: number;
+            /** Cumulative Adoption Bp */
+            cumulative_adoption_bp: number;
+        };
+        /** SocietyRun */
+        SocietyRun: {
+            offer: components["schemas"]["SocietyOffer"];
+            /** N Agents */
+            n_agents: number;
+            /** Seed */
+            seed: number;
+            /** Scaled Subscribers */
+            scaled_subscribers: number;
+            base: components["schemas"]["SocietyScenario"];
+            alt?: components["schemas"]["SocietyScenario"] | null;
+            /** Params */
+            params: components["schemas"]["SocietyParam"][];
+            /** Caveats */
+            caveats: string[];
+        };
+        /** SocietyRunRequest */
+        SocietyRunRequest: {
+            offer: components["schemas"]["SocietyOffer"];
+            /** Alt Price Irr */
+            alt_price_irr?: number | null;
+            /**
+             * N Agents
+             * @default 2000
+             */
+            n_agents: number;
+            /**
+             * Seed
+             * @default 42
+             */
+            seed: number;
+        };
+        /** SocietyScenario */
+        SocietyScenario: {
+            /** Price Irr */
+            price_irr: number;
+            /** Adoption Bp */
+            adoption_bp: number;
+            /** Revenue Delta Irr Per Agent */
+            revenue_delta_irr_per_agent: number;
+            /** Revenue Delta Irr Scaled */
+            revenue_delta_irr_scaled: number;
+            /** By Decile */
+            by_decile: components["schemas"]["SocietyShare"][];
+            /** By Age */
+            by_age: components["schemas"]["SocietyShare"][];
+            /** By Area */
+            by_area: components["schemas"]["SocietyShare"][];
+            /** Shifts */
+            shifts: components["schemas"]["SocietyPackageShift"][];
+            /** Diffusion */
+            diffusion: components["schemas"]["SocietyPoint"][];
+            /** Agents */
+            agents: components["schemas"]["SocietyAgent"][];
+        };
+        /** SocietyShare */
+        SocietyShare: {
+            /** Label */
+            label: string;
+            /** N Agents */
+            n_agents: number;
+            /** Adoption Bp */
+            adoption_bp: number;
+        };
+        /** SocietyVoice */
+        SocietyVoice: {
+            /** Agent Id */
+            agent_id: number;
+            /** Persona Fa */
+            persona_fa: string;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "buy" | "maybe" | "no";
+            /** Reason Fa */
+            reason_fa: string;
+            /**
+             * Question Fa
+             * @default
+             */
+            question_fa: string;
+            /** Model P Offer Bp */
+            model_p_offer_bp: number;
+            /** Agrees */
+            agrees: boolean;
+        };
+        /** SocietyVoices */
+        SocietyVoices: {
+            /** Voices */
+            voices: components["schemas"]["SocietyVoice"][];
+            /** Model */
+            model: string;
+            /** Tokens In */
+            tokens_in: number;
+            /** Tokens Out */
+            tokens_out: number;
+            /** Cost Irr */
+            cost_irr?: number | null;
+            /** Agreement Bp */
+            agreement_bp: number;
+        };
+        /** SocietyVoicesRequest */
+        SocietyVoicesRequest: {
+            offer: components["schemas"]["SocietyOffer"];
+            /**
+             * N Agents
+             * @default 2000
+             */
+            n_agents: number;
+            /**
+             * Seed
+             * @default 42
+             */
+            seed: number;
+            /**
+             * N Voices
+             * @default 8
+             */
+            n_voices: number;
         };
         /** SourceRef */
         SourceRef: {
@@ -2259,6 +2517,92 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TestCase"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_params_api_v1_society_params_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SocietyParam"][];
+                };
+            };
+        };
+    };
+    post_run_api_v1_society_runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SocietyRunRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SocietyRun"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_voices_api_v1_society_voices_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SocietyVoicesRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SocietyVoices"];
                 };
             };
             /** @description Validation Error */
