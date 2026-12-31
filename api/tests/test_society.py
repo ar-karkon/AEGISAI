@@ -75,6 +75,60 @@ def test_shares_and_curve_are_consistent():
     assert abs(offer_row[0].share_after_bp - s.adoption_bp) <= 1
 
 
+def test_an_offer_nobody_takes_changes_nothing():
+    """The effect of an offer is with-offer minus without-offer under the same model: no adopters, no revenue change."""
+    s = model.run(req(offer=OFFER.model_copy(update={"price_irr": OFFER.price_irr * 1000}))).base
+    assert s.adoption_bp == 0
+    assert s.revenue_delta_irr_per_agent == 0 and s.revenue_delta_irr_scaled == 0
+    assert all(x.share_before_bp == x.share_after_bp for x in s.shifts)
+    assert s.sensitivity is not None
+    assert s.sensitivity.revenue_min_irr_scaled == 0 == s.sensitivity.revenue_max_irr_scaled
+
+
+@settings(max_examples=25, deadline=None)
+@given(st.floats(min_value=0.5, max_value=500), st.integers(min_value=1, max_value=365), st.integers(min_value=50_000, max_value=100_000_000))
+def test_revenue_change_is_only_what_the_adopters_bring(gb, days, price):
+    """Per agent: P(offer) × (offer's monthly cost − what the agent was expected to pay without it); others only lose share."""
+    people = model.population(120, 3)
+    pkgs = model.catalog("همراه اول")
+    new = model.offer_package(SocietyOffer(name="x", data_gb=gb, days=days, price_irr=price))
+    expected = 0.0
+    for person in people:
+        cur, without, with_offer = model.choice(person, pkgs, new)
+        assert cur == model.current_package(person, pkgs)
+        assert abs(sum(without) - 1) < 1e-9 and abs(sum(with_offer) - 1) < 1e-9
+        assert all(w <= b + 1e-12 for b, w in zip(without, with_offer[:-1], strict=True))
+        expected += with_offer[-1] * (new.cost_month_irr - model.expected_cost(pkgs, without))
+    adoption, delta = model.headline(people, pkgs, new)
+    assert 0 <= adoption <= 1
+    assert abs(delta - expected / len(people)) <= 1e-6 * max(1.0, abs(delta))
+
+
+def test_sensitivity_covers_every_assumed_number_and_contains_the_headline():
+    r = model.run(req(alt_price_irr=OFFER.price_irr // 10))
+    assumed = [p.param for p in model.load_params() if p.status == "assumption"]
+    for s in (r.base, r.alt):
+        g = s.sensitivity
+        own = [p for p in assumed if p != "decile_multipliers" and not p.startswith(("persona_", "panel_"))]
+        assert [x.param for x in g.rows] == model.assumed_scalars() == own
+        assert all((x.low_factor, x.high_factor) == model.SENSITIVITY_FACTORS for x in g.rows)
+        assert g.adoption_min_bp <= s.adoption_bp <= g.adoption_max_bp
+        assert g.revenue_min_irr_scaled <= s.revenue_delta_irr_scaled <= g.revenue_max_irr_scaled
+        assert g.adoption_min_bp == min(s.adoption_bp, *(v for x in g.rows for v in (x.adoption_at_low_bp, x.adoption_at_high_bp)))
+        assert g.revenue_max_irr_scaled == max(s.revenue_delta_irr_scaled, *(v for x in g.rows for v in (x.revenue_at_low_irr_scaled, x.revenue_at_high_irr_scaled)))
+    inertia = next(x for x in r.base.sensitivity.rows if x.param == "inertia")
+    assert inertia.adoption_at_high_bp < r.base.adoption_bp < inertia.adoption_at_low_bp  # more habit, fewer switchers
+
+
+def test_sensitivity_leaves_the_parameters_untouched():
+    before = model.pf("inertia")
+    a = model.run(req())
+    assert model.pf("inertia") == before and model.run(req()) == a
+    with model.assuming("inertia", before * 2):
+        assert model.pf("inertia") == before * 2
+    assert model.pf("inertia") == before
+
+
 def test_scaled_revenue_uses_operator_subscribers():
     r = model.run(req())
     assert r.scaled_subscribers == round(model.pf("mobile_internet_users") * 0.54)

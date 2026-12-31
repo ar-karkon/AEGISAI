@@ -532,6 +532,88 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/society/panels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Panels
+         * @description Finished panels, newest first (no agents). Read by the advisory card on the rehearsal page.
+         */
+        get: operations["list_panels_api_v1_society_panels_get"];
+        put?: never;
+        /**
+         * Post Panel
+         * @description Start (or find) the panel for this exact request. Poll GET /panels/{id} until state is done or failed.
+         */
+        post: operations["post_panel_api_v1_society_panels_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/society/panels/{panel_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Panel */
+        get: operations["get_panel_api_v1_society_panels__panel_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/society/panels/{panel_id}/launch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Launch
+         * @description A person records that one variant of a finished panel was really launched. Only then do the agents remember it.
+         */
+        post: operations["post_launch_api_v1_society_panels__panel_id__launch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/society/memory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Memory */
+        get: operations["get_memory_api_v1_society_memory_get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Memory
+         * @description Forget every launch of this society. A person's decision, written to the audit log.
+         */
+        delete: operations["delete_memory_api_v1_society_memory_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/evaluation": {
         parameters: {
             query?: never;
@@ -1355,6 +1437,96 @@ export interface components {
             /** Chooses Offer */
             chooses_offer: boolean;
         };
+        /**
+         * SocietyGate
+         * @description Thresholds typed by a human. A check without a threshold is not run; without any threshold there is no verdict.
+         */
+        SocietyGate: {
+            /** Min Adoption Bp */
+            min_adoption_bp?: number | null;
+            /** Max Confused Bp */
+            max_confused_bp?: number | null;
+            /** Min Revenue Delta Irr Per Agent */
+            min_revenue_delta_irr_per_agent?: number | null;
+        };
+        /** SocietyGateCheck */
+        SocietyGateCheck: {
+            /**
+             * Check
+             * @enum {string}
+             */
+            check: "min_adoption" | "max_confused" | "min_revenue";
+            /** Label Fa */
+            label_fa: string;
+            /** Threshold */
+            threshold: number;
+            /** Value */
+            value: number;
+            /** Low */
+            low: number;
+            /** High */
+            high: number;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "pass" | "fail" | "unclear";
+        };
+        /** SocietyInterval */
+        SocietyInterval: {
+            /** Value Bp */
+            value_bp: number;
+            /** Low Bp */
+            low_bp: number;
+            /** High Bp */
+            high_bp: number;
+        };
+        /** SocietyLaunch */
+        SocietyLaunch: {
+            /** Launch Id */
+            launch_id: number;
+            /** Panel Id */
+            panel_id: string;
+            /** Variant Label */
+            variant_label: string;
+            offer: components["schemas"]["SocietyOffer"];
+            /** N Agents */
+            n_agents: number;
+            /** N Bought */
+            n_bought: number;
+            /** Actor */
+            actor: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** SocietyLaunchRequest */
+        SocietyLaunchRequest: {
+            /** Variant Label */
+            variant_label: string;
+            /** Actor */
+            actor: string;
+        };
+        /** SocietyMemory */
+        SocietyMemory: {
+            /** Seed */
+            seed: number;
+            /** Operator */
+            operator: string;
+            /** Launches */
+            launches: components["schemas"]["SocietyLaunch"][];
+        };
+        /** SocietyObjection */
+        SocietyObjection: {
+            /** Objection */
+            objection: string;
+            /** Label Fa */
+            label_fa: string;
+            /** N */
+            n: number;
+        };
         /** SocietyOffer */
         SocietyOffer: {
             /** Name */
@@ -1380,6 +1552,269 @@ export interface components {
             share_before_bp: number;
             /** Share After Bp */
             share_after_bp: number;
+        };
+        /** SocietyPanel */
+        SocietyPanel: {
+            /** N Agents */
+            n_agents: number;
+            /** Rounds */
+            rounds: number;
+            /** Seed */
+            seed: number;
+            /** Scaled Subscribers */
+            scaled_subscribers: number;
+            /** Model */
+            model: string;
+            /** Tokens In */
+            tokens_in: number;
+            /** Tokens Out */
+            tokens_out: number;
+            /** Cost Irr */
+            cost_irr?: number | null;
+            /** Calls New */
+            calls_new: number;
+            /** Calls Cached */
+            calls_cached: number;
+            /**
+             * Calls Failed
+             * @default 0
+             */
+            calls_failed: number;
+            /**
+             * Last Error
+             * @default
+             */
+            last_error: string;
+            /** Calibrated */
+            calibrated: boolean;
+            /** Calibration Note Fa */
+            calibration_note_fa: string;
+            /** Remembered Launches */
+            remembered_launches?: string[];
+            /** Variants */
+            variants: components["schemas"]["SocietyPanelVariant"][];
+            /** Comparisons */
+            comparisons: components["schemas"]["SocietyPanelComparison"][];
+            /** Caveats */
+            caveats: string[];
+        };
+        /** SocietyPanelAgent */
+        SocietyPanelAgent: {
+            /** Agent Id */
+            agent_id: number;
+            /** Persona Fa */
+            persona_fa: string;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "buy" | "stay" | "unsure";
+            /**
+             * First Decision
+             * @enum {string}
+             */
+            first_decision: "buy" | "stay" | "unsure";
+            /** Objection */
+            objection: string;
+            /** Understood */
+            understood: boolean;
+            /** Tell Others */
+            tell_others: boolean;
+            /**
+             * Say Fa
+             * @default
+             */
+            say_fa: string;
+            /**
+             * Reason Fa
+             * @default
+             */
+            reason_fa: string;
+            /**
+             * Question Fa
+             * @default
+             */
+            question_fa: string;
+            /** Logit P Offer Bp */
+            logit_p_offer_bp: number;
+            /** Heard From */
+            heard_from?: number[];
+        };
+        /**
+         * SocietyPanelComparison
+         * @description Paired on the same agents: who buys under one variant and not the other.
+         */
+        SocietyPanelComparison: {
+            /** A Label */
+            a_label: string;
+            /** B Label */
+            b_label: string;
+            /** N Both */
+            n_both: number;
+            /** N Only A */
+            n_only_a: number;
+            /** N Only B */
+            n_only_b: number;
+            /** N Neither */
+            n_neither: number;
+        };
+        /** SocietyPanelGroup */
+        SocietyPanelGroup: {
+            /** Label */
+            label: string;
+            /** N Agents */
+            n_agents: number;
+            /** Buy Bp */
+            buy_bp: number;
+        };
+        /** SocietyPanelRequest */
+        SocietyPanelRequest: {
+            /** Variants */
+            variants: components["schemas"]["SocietyVariant"][];
+            /**
+             * N Agents
+             * @default 120
+             */
+            n_agents: number;
+            /**
+             * Rounds
+             * @default 2
+             */
+            rounds: number;
+            /**
+             * Seed
+             * @default 42
+             */
+            seed: number;
+            gate?: components["schemas"]["SocietyGate"] | null;
+            /**
+             * Use Memory
+             * @default true
+             */
+            use_memory: boolean;
+        };
+        /** SocietyPanelRound */
+        SocietyPanelRound: {
+            /** Round */
+            round: number;
+            /** Buy Bp */
+            buy_bp: number;
+            /** Unsure Bp */
+            unsure_bp: number;
+            /** N Asked */
+            n_asked: number;
+        };
+        /** SocietyPanelRun */
+        SocietyPanelRun: {
+            /** Panel Id */
+            panel_id: string;
+            state: components["schemas"]["JobState"];
+            /**
+             * Progress Bp
+             * @default 0
+             */
+            progress_bp: number;
+            /**
+             * Calls Done
+             * @default 0
+             */
+            calls_done: number;
+            /**
+             * Calls Total
+             * @default 0
+             */
+            calls_total: number;
+            /** Error */
+            error?: string | null;
+            result?: components["schemas"]["SocietyPanel"] | null;
+        };
+        /**
+         * SocietyPanelSummary
+         * @description One finished panel, without the agents: for lists (e.g. the advisory card on the rehearsal page).
+         */
+        SocietyPanelSummary: {
+            /** Panel Id */
+            panel_id: string;
+            /**
+             * Finished At
+             * Format: date-time
+             */
+            finished_at: string;
+            /** N Agents */
+            n_agents: number;
+            /** Rounds */
+            rounds: number;
+            /** Model */
+            model: string;
+            /** Calibrated */
+            calibrated: boolean;
+            /** Variants */
+            variants: components["schemas"]["SocietyPanelVariantSummary"][];
+        };
+        /** SocietyPanelVariant */
+        SocietyPanelVariant: {
+            /** Label */
+            label: string;
+            offer: components["schemas"]["SocietyOffer"];
+            /**
+             * Pitch Fa
+             * @default
+             */
+            pitch_fa: string;
+            /** N Answered */
+            n_answered: number;
+            /** N Failed */
+            n_failed: number;
+            adoption: components["schemas"]["SocietyInterval"];
+            /** Adoption With Unsure Bp */
+            adoption_with_unsure_bp: number;
+            calibrated_adoption?: components["schemas"]["SocietyInterval"] | null;
+            confused: components["schemas"]["SocietyInterval"];
+            /** Revenue Delta Irr Per Agent */
+            revenue_delta_irr_per_agent: number;
+            /** Revenue Delta Low Irr Per Agent */
+            revenue_delta_low_irr_per_agent: number;
+            /** Revenue Delta High Irr Per Agent */
+            revenue_delta_high_irr_per_agent: number;
+            /** Revenue Delta Irr Scaled */
+            revenue_delta_irr_scaled: number;
+            /** Revenue Delta Low Irr Scaled */
+            revenue_delta_low_irr_scaled: number;
+            /** Revenue Delta High Irr Scaled */
+            revenue_delta_high_irr_scaled: number;
+            /** Logit Adoption Bp */
+            logit_adoption_bp: number;
+            /** Agreement Bp */
+            agreement_bp: number;
+            /** Rounds */
+            rounds: components["schemas"]["SocietyPanelRound"][];
+            /** Switched To Buy */
+            switched_to_buy: number;
+            /** Switched From Buy */
+            switched_from_buy: number;
+            /** By Age */
+            by_age: components["schemas"]["SocietyPanelGroup"][];
+            /** By Area */
+            by_area: components["schemas"]["SocietyPanelGroup"][];
+            /** By Decile Band */
+            by_decile_band: components["schemas"]["SocietyPanelGroup"][];
+            /** Objections */
+            objections: components["schemas"]["SocietyObjection"][];
+            /** Agents */
+            agents: components["schemas"]["SocietyPanelAgent"][];
+            verdict?: components["schemas"]["SocietyVerdict"] | null;
+        };
+        /** SocietyPanelVariantSummary */
+        SocietyPanelVariantSummary: {
+            /** Label */
+            label: string;
+            offer: components["schemas"]["SocietyOffer"];
+            /** N Answered */
+            n_answered: number;
+            adoption: components["schemas"]["SocietyInterval"];
+            calibrated_adoption?: components["schemas"]["SocietyInterval"] | null;
+            /** Verdict */
+            verdict?: ("go" | "stop" | "unclear") | null;
         };
         /** SocietyParam */
         SocietyParam: {
@@ -1411,6 +1846,22 @@ export interface components {
             month: number;
             /** Cumulative Adoption Bp */
             cumulative_adoption_bp: number;
+        };
+        /**
+         * SocietyRange
+         * @description Spread of the headline numbers when each assumed parameter is halved and doubled on its own. Not a confidence interval.
+         */
+        SocietyRange: {
+            /** Adoption Min Bp */
+            adoption_min_bp: number;
+            /** Adoption Max Bp */
+            adoption_max_bp: number;
+            /** Revenue Min Irr Scaled */
+            revenue_min_irr_scaled: number;
+            /** Revenue Max Irr Scaled */
+            revenue_max_irr_scaled: number;
+            /** Rows */
+            rows: components["schemas"]["SocietySensitivity"][];
         };
         /** SocietyRun */
         SocietyRun: {
@@ -1466,6 +1917,24 @@ export interface components {
             diffusion: components["schemas"]["SocietyPoint"][];
             /** Agents */
             agents: components["schemas"]["SocietyAgent"][];
+            sensitivity?: components["schemas"]["SocietyRange"] | null;
+        };
+        /** SocietySensitivity */
+        SocietySensitivity: {
+            /** Param */
+            param: string;
+            /** Low Factor */
+            low_factor: number;
+            /** High Factor */
+            high_factor: number;
+            /** Adoption At Low Bp */
+            adoption_at_low_bp: number;
+            /** Adoption At High Bp */
+            adoption_at_high_bp: number;
+            /** Revenue At Low Irr Scaled */
+            revenue_at_low_irr_scaled: number;
+            /** Revenue At High Irr Scaled */
+            revenue_at_high_irr_scaled: number;
         };
         /** SocietyShare */
         SocietyShare: {
@@ -1475,6 +1944,34 @@ export interface components {
             n_agents: number;
             /** Adoption Bp */
             adoption_bp: number;
+        };
+        /** SocietyVariant */
+        SocietyVariant: {
+            /** Label */
+            label: string;
+            offer: components["schemas"]["SocietyOffer"];
+            /**
+             * Pitch Fa
+             * @default
+             */
+            pitch_fa: string;
+        };
+        /** SocietyVerdict */
+        SocietyVerdict: {
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "go" | "stop" | "unclear";
+            /**
+             * Advisory
+             * @default true
+             */
+            advisory: boolean;
+            /** Calibrated */
+            calibrated: boolean;
+            /** Checks */
+            checks: components["schemas"]["SocietyGateCheck"][];
         };
         /** SocietyVoice */
         SocietyVoice: {
@@ -2603,6 +3100,203 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SocietyVoices"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_panels_api_v1_society_panels_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SocietyPanelSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_panel_api_v1_society_panels_post: {
+        parameters: {
+            query?: {
+                wait?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SocietyPanelRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SocietyPanelRun"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_panel_api_v1_society_panels__panel_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                panel_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SocietyPanelRun"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_launch_api_v1_society_panels__panel_id__launch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                panel_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SocietyLaunchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SocietyMemory"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_memory_api_v1_society_memory_get: {
+        parameters: {
+            query?: {
+                seed?: number;
+                operator?: "همراه اول" | "ایرانسل" | "رایتل";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SocietyMemory"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_memory_api_v1_society_memory_delete: {
+        parameters: {
+            query: {
+                actor: string;
+                seed?: number;
+                operator?: "همراه اول" | "ایرانسل" | "رایتل";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SocietyMemory"];
                 };
             };
             /** @description Validation Error */

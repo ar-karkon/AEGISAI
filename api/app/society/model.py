@@ -7,8 +7,11 @@ Deterministic and LLM-free: every number on the /society page comes from here.
    subscriber count from the regulator. Parameters without a public source are marked `assumption` in that file.
 2. Current package: each agent's operator catalogue (data/public/catalog_public_1405-08.csv, 30-day or longer standard
    packages, compared per month) and a multinomial logit over cost-to-budget, useful volume and shortfall.
-3. Offer: the same logit with the new offer added (plus inertia for the current package) → probability per agent.
+3. Offer: the same logit, with inertia for the current package, once without the offer and once with it. The effect
+   of the offer is the difference between the two, so an offer nobody takes changes nothing.
 4. Diffusion: the Bass model with the meta-analysis averages, scaled to the logit's final adoption.
+5. Sensitivity: every scalar parameter marked `assumption` is halved and doubled, one at a time, on the same seeded
+   population. The spread of the results is reported next to each headline number. It is not a confidence interval.
 
 Money is integer rial, shares are basis points. Nothing here is a forecast: it is a scenario under stated assumptions.
 """
@@ -18,7 +21,9 @@ from __future__ import annotations
 import csv
 import math
 import random
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -29,9 +34,11 @@ from ..schemas import (
     SocietyPackageShift,
     SocietyParam,
     SocietyPoint,
+    SocietyRange,
     SocietyRun,
     SocietyRunRequest,
     SocietyScenario,
+    SocietySensitivity,
     SocietyShare,
 )
 
@@ -47,10 +54,12 @@ def fa(x: object) -> str:
     return str(x).translate(FA_DIGITS)
 
 MONTHS = 12
+SENSITIVITY_FACTORS = (0.5, 2.0)  # each assumed parameter is tried at half and at double its value, one at a time
 CAVEATS = [
     "نمونه اولیه و کالیبره‌نشده: این سناریو است، نه پیش‌بینی فروش.",
     "جمعیت از آمار عمومی مرکز آمار و رگولاتوری ساخته شده؛ نیاز حجم، حساسیت قیمت و سهم بودجه فرض‌اند و در جدول پارامترها علامت خورده‌اند.",
     "عددها از مدل انتخاب قطعی (logit) و مدل Bass می‌آیند؛ متن واکنش ایجنت‌ها را مدل زبانی می‌نویسد و در هیچ عددی شمرده نمی‌شود.",
+    "بازه کنار هر عدد، حساسیت به فرض‌هاست (هر فرض جداگانه نصف و دو برابر)، نه بازه اطمینان آماری؛ اگر چند فرض با هم غلط باشند نتیجه می‌تواند بیرون از آن بیفتد.",
     "برای استفاده واقعی باید با داده فروش اپراتور و یک کمپین گذشته آزموده و کالیبره شود.",
 ]
 
@@ -63,15 +72,48 @@ def load_params() -> tuple[SocietyParam, ...]:
         return tuple(SocietyParam(**{k: (v or "") for k, v in row.items()}) for row in csv.DictReader(f))
 
 
+@lru_cache(maxsize=1)
+def _values() -> dict[str, str]:
+    return {p.param: p.value for p in load_params()}
+
+
 def _p(name: str) -> str:
-    for p in load_params():
-        if p.param == name:
-            return p.value
-    raise KeyError(name)
+    return _values()[name]
+
+
+_OVERRIDE: ContextVar[dict[str, float] | None] = ContextVar("society_param_override", default=None)
 
 
 def pf(name: str) -> float:
-    return float(_p(name))
+    o = _OVERRIDE.get()
+    return o[name] if o and name in o else float(_p(name))
+
+
+@contextmanager
+def assuming(name: str, value: float) -> Iterator[None]:
+    """Run the model with one parameter replaced (sensitivity only; the CSV stays the single source of the values)."""
+    token = _OVERRIDE.set({**(_OVERRIDE.get() or {}), name: value})
+    try:
+        yield
+    finally:
+        _OVERRIDE.reset(token)
+
+
+def assumed_scalars() -> list[str]:
+    """Assumed parameters of this model that are a single number.
+
+    Left out: the decile ratios (a list), and the `persona_` / `panel_` rows, which only the AI panel reads (panel.py).
+    """
+    out = []
+    for p in load_params():
+        if p.status != "assumption" or p.param.startswith(("persona_", "panel_")):
+            continue
+        try:
+            float(p.value)
+        except ValueError:
+            continue
+        out.append(p.param)
+    return out
 
 
 @dataclass(frozen=True)
@@ -168,6 +210,31 @@ def current_package(p: Person, pkgs: tuple[Package, ...]) -> Package:
     return pkgs[max(range(len(pkgs)), key=us.__getitem__)]
 
 
+def choice(p: Person, pkgs: tuple[Package, ...], new: Package) -> tuple[Package, list[float], list[float]]:
+    """The agent's current package, and its choice probabilities without the offer and with it (offer last).
+
+    Both come from the same utilities, so the two differ only by the offer: P_with(k) = P_without(k) × (1 − P(offer)).
+    """
+    us = [utility(p, k, None) for k in pkgs]
+    i = max(range(len(pkgs)), key=us.__getitem__)  # the current package, as in current_package()
+    us[i] += pf("inertia")
+    return pkgs[i], softmax(us), softmax([*us, utility(p, new, None)])
+
+
+def expected_cost(pkgs: tuple[Package, ...], probs: list[float]) -> float:
+    return sum(k.cost_month_irr * pr for k, pr in zip(pkgs, probs, strict=True))
+
+
+def headline(people: list[Person], pkgs: tuple[Package, ...], new: Package) -> tuple[float, float]:
+    """(share choosing the offer, expected monthly revenue change per agent in rial) — the two numbers on the cards."""
+    adoption = delta = 0.0
+    for person in people:
+        _, without, with_offer = choice(person, pkgs, new)
+        adoption += with_offer[-1]
+        delta += expected_cost((*pkgs, new), with_offer) - expected_cost(pkgs, without)
+    return adoption / len(people), delta / len(people)
+
+
 def bass(p: float, q: float, months: int) -> list[float]:
     """Closed-form Bass cumulative adoption F(t), t = 1..months (fraction of eventual adopters)."""
     out = []
@@ -181,7 +248,28 @@ def bp(x: float) -> int:
     return max(0, min(10000, round(x * 10000)))
 
 
-def scenario(people: list[Person], offer: SocietyOffer, price_irr: int, seed: int, scale: int) -> SocietyScenario:
+def sensitivity(n: int, seed: int, pkgs: tuple[Package, ...], new: Package, scale: int,
+                central: tuple[float, float]) -> SocietyRange:
+    """Halve and double each assumed parameter on its own, same seed (so the same random draws), and report the spread."""
+    lo, hi = SENSITIVITY_FACTORS
+    rows = []
+    adoptions, revenues = [central[0]], [central[1]]
+    for name in assumed_scalars():
+        base = float(_p(name))
+        at = []
+        for f in (lo, hi):
+            with assuming(name, base * f):
+                at.append(headline(population(n, seed), pkgs, new))
+        adoptions += [a for a, _ in at]
+        revenues += [r for _, r in at]
+        rows.append(SocietySensitivity(param=name, low_factor=lo, high_factor=hi,
+                                       adoption_at_low_bp=bp(at[0][0]), adoption_at_high_bp=bp(at[1][0]),
+                                       revenue_at_low_irr_scaled=round(at[0][1] * scale), revenue_at_high_irr_scaled=round(at[1][1] * scale)))
+    return SocietyRange(adoption_min_bp=bp(min(adoptions)), adoption_max_bp=bp(max(adoptions)),
+                        revenue_min_irr_scaled=round(min(revenues) * scale), revenue_max_irr_scaled=round(max(revenues) * scale), rows=rows)
+
+
+def scenario(people: list[Person], offer: SocietyOffer, price_irr: int, seed: int, scale: int, with_sensitivity: bool = True) -> SocietyScenario:
     pkgs = catalog(offer.operator)
     if not pkgs:
         raise ValueError(f"no 30-day or longer standard packages for {offer.operator} in the catalogue")
@@ -190,17 +278,14 @@ def scenario(people: list[Person], offer: SocietyOffer, price_irr: int, seed: in
     agents: list[SocietyAgent] = []
     before: dict[str, float] = {k.name: 0.0 for k in pkgs}
     after: dict[str, float] = {k.name: 0.0 for k in (*pkgs, new)}
-    rev_delta = 0.0
     groups: dict[str, dict[str, list[float]]] = {"decile": {}, "age": {}, "area": {}}
     for person in people:
-        cur = current_package(person, pkgs)
-        choice = (*pkgs, new)
-        probs = softmax([utility(person, k, cur) for k in choice])
-        p_new = probs[-1]
-        before[cur.name] += 1
-        for k, pr in zip(choice, probs, strict=True):
+        cur, without, with_offer = choice(person, pkgs, new)
+        p_new = with_offer[-1]
+        for k, pr in zip(pkgs, without, strict=True):
+            before[k.name] += pr
+        for k, pr in zip((*pkgs, new), with_offer, strict=True):
             after[k.name] += pr
-        rev_delta += sum(k.cost_month_irr * pr for k, pr in zip(choice, probs, strict=True)) - cur.cost_month_irr
         agents.append(SocietyAgent(id=person.id, age_group=person.age_group, area=person.area, decile=person.decile,
                                    need_gb=person.need_gb, budget_irr=person.budget_irr, current_package=cur.name,
                                    p_offer_bp=bp(p_new), chooses_offer=rng.random() < p_new))
@@ -208,16 +293,15 @@ def scenario(people: list[Person], offer: SocietyOffer, price_irr: int, seed: in
         groups["age"].setdefault(person.age_group, []).append(p_new)
         groups["area"].setdefault("شهری" if person.area == "urban" else "روستایی", []).append(p_new)
     n = len(people)
-    adoption = sum(a.p_offer_bp for a in agents) / 10000 / n
+    adoption, per_agent = headline(people, pkgs, new)
 
     def shares(g: dict[str, list[float]], order: Callable[[str], object]) -> list[SocietyShare]:
         return [SocietyShare(label=k, n_agents=len(v), adoption_bp=bp(sum(v) / len(v))) for k, v in sorted(g.items(), key=lambda kv: order(kv[0]))]
 
     shifts = [SocietyPackageShift(package=k, share_before_bp=bp(before.get(k, 0) / n), share_after_bp=bp(after[k] / n))
-              for k in after if before.get(k, 0) or after[k] / n >= 0.005]
+              for k in after if k == new.name or max(before.get(k, 0), after[k]) / n >= 0.005]
     shifts.sort(key=lambda s: s.share_after_bp - s.share_before_bp)
     curve = bass(pf("bass_p"), pf("bass_q"), MONTHS)
-    per_agent = rev_delta / n
     return SocietyScenario(
         price_irr=price_irr, adoption_bp=bp(adoption), revenue_delta_irr_per_agent=round(per_agent),
         revenue_delta_irr_scaled=round(per_agent * scale),
@@ -227,6 +311,7 @@ def scenario(people: list[Person], offer: SocietyOffer, price_irr: int, seed: in
         shifts=shifts,
         diffusion=[SocietyPoint(month=i + 1, cumulative_adoption_bp=bp(adoption * f)) for i, f in enumerate(curve)],
         agents=agents,
+        sensitivity=sensitivity(n, seed, pkgs, new, scale, (adoption, per_agent)) if with_sensitivity else None,
     )
 
 
@@ -235,10 +320,10 @@ def scaled_subscribers(operator: str) -> int:
     return round(pf("mobile_internet_users") * pf(key) / 100)
 
 
-def run(req: SocietyRunRequest) -> SocietyRun:
+def run(req: SocietyRunRequest, with_sensitivity: bool = True) -> SocietyRun:
     people = population(req.n_agents, req.seed)
     scale = scaled_subscribers(req.offer.operator)
-    base = scenario(people, req.offer, req.offer.price_irr, req.seed, scale)
-    alt = scenario(people, req.offer, req.alt_price_irr, req.seed, scale) if req.alt_price_irr else None
+    base = scenario(people, req.offer, req.offer.price_irr, req.seed, scale, with_sensitivity)
+    alt = scenario(people, req.offer, req.alt_price_irr, req.seed, scale, with_sensitivity) if req.alt_price_irr else None
     return SocietyRun(offer=req.offer, n_agents=req.n_agents, seed=req.seed, scaled_subscribers=scale, base=base, alt=alt,
                       params=list(load_params()), caveats=CAVEATS)

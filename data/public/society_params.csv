@@ -23,3 +23,10 @@ price_weight,4.0,utility,assumption,,وزن هزینه نسبت به بودجه 
 fit_weight,1.0,utility,assumption,,وزن پوشش نیاز (لگاریتم حجم مفید)
 shortfall_weight,3.0,utility,assumption,,جریمه کمبود حجم نسبت به نیاز
 inertia,1.0,utility,assumption,,ترجیح ماندن روی بسته فعلی
+persona_usage_style_15_29,video:40|social:35|messaging:10|work:15,share_by_style,assumption,,الگوی اصلی مصرف برای پرسونای ایجنت؛ فقط در متن پرسونا می‌آید و در مدل انتخاب قطعی نیست
+persona_usage_style_30_64,video:20|social:30|messaging:25|work:25,share_by_style,assumption,,الگوی اصلی مصرف برای پرسونای ایجنت
+persona_usage_style_65_plus,video:10|social:15|messaging:65|work:10,share_by_style,assumption,,الگوی اصلی مصرف برای پرسونای ایجنت
+persona_home_wifi_share_urban,60,percent,assumption,,سهم ایجنت‌های شهری که در خانه اینترنت ثابت دارند؛ فقط در متن پرسونا
+persona_home_wifi_share_rural,25,percent,assumption,,سهم ایجنت‌های روستایی که در خانه اینترنت ثابت دارند؛ فقط در متن پرسونا
+panel_contacts,4,person,assumption,,هر ایجنت در هر دور حرف چند آشنا را می‌شنود
+panel_same_area_share,80,percent,assumption,,سهم آشناهایی که از همان نوع محل (شهر یا روستا) انتخاب می‌شوند

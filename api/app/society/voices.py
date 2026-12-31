@@ -73,7 +73,7 @@ def agrees(decision: str, p_bp: int) -> bool:
 
 def voices(req: SocietyVoicesRequest, complete: Complete | None = None) -> SocietyVoices:
     complete = complete or llm.complete_json_with_usage
-    sim = run(SocietyRunRequest(offer=req.offer, n_agents=req.n_agents, seed=req.seed))
+    sim = run(SocietyRunRequest(offer=req.offer, n_agents=req.n_agents, seed=req.seed), with_sensitivity=False)  # only the agents are needed
     picked = pick(sim.base.agents, req.n_voices)
 
     def ask(a) -> tuple[object, LLMResult]:
