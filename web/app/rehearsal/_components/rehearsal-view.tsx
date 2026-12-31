@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiErrorBox, Loading } from "@/components/ui/api-status";
 import { ApiError, get, pollJob, post, type Job } from "@/lib/api";
+import { CommercialAdvisory } from "../../society/_components/advisory-card";
 import { CompareVersions } from "./compare-versions";
 import { FailureTable } from "./failure-table";
 import { FailuresByRule } from "./failures-by-rule";
@@ -113,6 +114,8 @@ export function RehearsalView() {
             <CompareVersions byVersion={byVersion} />
             <ReadinessReport report={report} />
           </div>
+          {/* advisory, from the AI society (web/app/society): never part of the rehearsal verdict above */}
+          <CommercialAdvisory />
         </>
       )}
     </div>

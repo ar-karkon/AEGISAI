@@ -9,7 +9,8 @@ import { bpPercent, faNum, toman } from "@/lib/format";
 import { AgentField } from "./_components/agent-field";
 import { ByGroup, Diffusion, Shifts } from "./_components/charts";
 import { Method } from "./_components/method";
-import { Voices } from "./_components/voices";
+import { Sensitivity, billion, billionRange, percentRange } from "./_components/sensitivity";
+import { Panel } from "./_components/panel";
 
 type Run = Schema<"SocietyRun">;
 type Offer = Schema<"SocietyOffer">;
@@ -46,7 +47,7 @@ export default function Page() {
     <div className="flex flex-col gap-5">
       <p role="note" className="rounded-card border border-[#F4D58A] bg-warn-soft p-4 text-[13px] leading-7 text-warn-ink animate-card-in">
         <b>نمونه اولیه، کالیبره‌نشده.</b> این صفحه سناریو می‌سازد، نه پیش‌بینی فروش: جمعیت مصنوعی از آمار عمومی مرکز آمار و رگولاتوری، انتخاب بسته با مدل
-        قطعی (logit) و پذیرش در زمان با مدل Bass. متن واکنش ایجنت‌ها را مدل زبانی می‌نویسد و در هیچ عددی شمرده نمی‌شود. فرض‌ها در جدول پایین علامت خورده‌اند.
+        قطعی (logit) و پذیرش در زمان با مدل Bass؛ این عددها به مدل زبانی وابسته نیستند. بخش «جامعه هوش مصنوعی» پایین‌تر جداست: آنجا ایجنت‌های مدل زبانی انتخاب می‌کنند و کد می‌شمارد. فرض‌ها در جدول پایین علامت خورده‌اند.
       </p>
 
       <OfferForm offer={offer} setOffer={setOffer} compareBug={compareBug} setCompareBug={setCompareBug} n={n} setN={setN}
@@ -112,17 +113,17 @@ function Result({ run }: { run: Run }) {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="پذیرش پیشنهاد (قیمت درست)" value={bpPercent(base.adoption_bp, 1)} tone="ok" source={`${faNum(run.n_agents)} ایجنت · مدل logit`} />
+        <Stat label="پذیرش پیشنهاد (قیمت درست)" value={adoption(base)} tone="ok" source={`${central(bpPercent(base.adoption_bp, 1), base)}${faNum(run.n_agents)} ایجنت · مدل logit`} />
         {alt ? (
-          <Stat label="پذیرش با یک صفر کمتر" value={bpPercent(alt.adoption_bp, 1)} tone="stop" source={`قیمت ${toman(alt.price_irr)}`} />
+          <Stat label="پذیرش با یک صفر کمتر" value={adoption(alt)} tone="stop" source={`${central(bpPercent(alt.adoption_bp, 1), alt)}قیمت ${toman(alt.price_irr)}`} />
         ) : (
           <Stat label="مشترکان اینترنت اپراتور" value={faNum(run.scaled_subscribers)} source="رگولاتوری × سهم اپراتور" />
         )}
-        <Stat label="تغییر درآمد ماهانه (قیمت درست)" value={billion(base.revenue_delta_irr_scaled)} tone={base.revenue_delta_irr_scaled < 0 ? "warn" : "ok"}
-          source={`${toman(base.revenue_delta_irr_per_agent)} به‌ازای هر مشترک × ${faNum(run.scaled_subscribers)}`} />
+        <Stat label="تغییر درآمد ماهانه (قیمت درست)" value={revenue(base)} tone={revenueTone(base)}
+          source={`${central(billion(base.revenue_delta_irr_scaled), base)}${toman(base.revenue_delta_irr_per_agent)} به‌ازای هر مشترک × ${faNum(run.scaled_subscribers)}`} />
         {alt && (
-          <Stat label="تغییر درآمد ماهانه با خطای قیمت" value={billion(alt.revenue_delta_irr_scaled)} tone="stop"
-            source={`اختلاف دو سناریو: ${billion(alt.revenue_delta_irr_scaled - base.revenue_delta_irr_scaled)}`} />
+          <Stat label="تغییر درآمد ماهانه با خطای قیمت" value={revenue(alt)} tone="stop"
+            source={`${central(billion(alt.revenue_delta_irr_scaled), alt)}اختلاف مقدار مرکزی دو سناریو: ${billion(alt.revenue_delta_irr_scaled - base.revenue_delta_irr_scaled)}`} />
         )}
       </div>
 
@@ -153,14 +154,32 @@ function Result({ run }: { run: Run }) {
         <Shifts shifts={shown.shifts} />
       </div>
 
-      <Voices offer={run.offer} n={run.n_agents} />
+      <Sensitivity run={run} scenario={shown} />
+      <Panel offer={run.offer} />
       <Method run={run} />
     </>
   );
 }
 
-function billion(irr: number): string {
-  const t = irr / 10 / 1e9;
-  const f = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: Math.abs(t) < 10 ? 1 : 0, signDisplay: "exceptZero" });
-  return `${f.format(t)} میلیارد تومان`;
+type Scenario = Run["base"];
+
+// The big number on each card is the spread over the assumed parameters (SocietyScenario.sensitivity); the model's own
+// value with the parameters as they are is the «مقدار مرکزی» in the small line. Without a sensitivity it is one number.
+function adoption(s: Scenario): string {
+  return s.sensitivity ? percentRange(s.sensitivity.adoption_min_bp, s.sensitivity.adoption_max_bp) : bpPercent(s.adoption_bp, 1);
+}
+
+function revenue(s: Scenario): string {
+  return s.sensitivity ? billionRange(s.sensitivity.revenue_min_irr_scaled, s.sensitivity.revenue_max_irr_scaled) : billion(s.revenue_delta_irr_scaled);
+}
+
+function central(value: string, s: Scenario): string {
+  return s.sensitivity ? `مقدار مرکزی ${value} · ` : "";
+}
+
+/** Loss or gain only when every assumption agrees on the sign; a range that crosses zero gets no colour. */
+function revenueTone(s: Scenario): "ok" | "warn" | undefined {
+  const lo = s.sensitivity?.revenue_min_irr_scaled ?? s.revenue_delta_irr_scaled;
+  const hi = s.sensitivity?.revenue_max_irr_scaled ?? s.revenue_delta_irr_scaled;
+  return hi < 0 ? "warn" : lo > 0 ? "ok" : undefined;
 }

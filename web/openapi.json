@@ -1409,6 +1409,329 @@
     }
    }
   },
+  "/api/v1/society/panels": {
+   "post": {
+    "tags": [
+     "society"
+    ],
+    "summary": "Post Panel",
+    "description": "Start (or find) the panel for this exact request. Poll GET /panels/{id} until state is done or failed.",
+    "operationId": "post_panel_api_v1_society_panels_post",
+    "parameters": [
+     {
+      "name": "wait",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Wait"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SocietyPanelRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SocietyPanelRun"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "society"
+    ],
+    "summary": "List Panels",
+    "description": "Finished panels, newest first (no agents). Read by the advisory card on the rehearsal page.",
+    "operationId": "list_panels_api_v1_society_panels_get",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 50,
+       "minimum": 1,
+       "default": 10,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/SocietyPanelSummary"
+         },
+         "title": "Response List Panels Api V1 Society Panels Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/society/panels/{panel_id}": {
+   "get": {
+    "tags": [
+     "society"
+    ],
+    "summary": "Get Panel",
+    "operationId": "get_panel_api_v1_society_panels__panel_id__get",
+    "parameters": [
+     {
+      "name": "panel_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^PNL-[0-9a-f]{12}$",
+       "title": "Panel Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SocietyPanelRun"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/society/panels/{panel_id}/launch": {
+   "post": {
+    "tags": [
+     "society"
+    ],
+    "summary": "Post Launch",
+    "description": "A person records that one variant of a finished panel was really launched. Only then do the agents remember it.",
+    "operationId": "post_launch_api_v1_society_panels__panel_id__launch_post",
+    "parameters": [
+     {
+      "name": "panel_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^PNL-[0-9a-f]{12}$",
+       "title": "Panel Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SocietyLaunchRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SocietyMemory"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/society/memory": {
+   "get": {
+    "tags": [
+     "society"
+    ],
+    "summary": "Get Memory",
+    "operationId": "get_memory_api_v1_society_memory_get",
+    "parameters": [
+     {
+      "name": "seed",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 42,
+       "title": "Seed"
+      }
+     },
+     {
+      "name": "operator",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "همراه اول",
+        "ایرانسل",
+        "رایتل"
+       ],
+       "type": "string",
+       "default": "همراه اول",
+       "title": "Operator"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SocietyMemory"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "society"
+    ],
+    "summary": "Delete Memory",
+    "description": "Forget every launch of this society. A person's decision, written to the audit log.",
+    "operationId": "delete_memory_api_v1_society_memory_delete",
+    "parameters": [
+     {
+      "name": "actor",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Actor"
+      }
+     },
+     {
+      "name": "seed",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 42,
+       "title": "Seed"
+      }
+     },
+     {
+      "name": "operator",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "همراه اول",
+        "ایرانسل",
+        "رایتل"
+       ],
+       "type": "string",
+       "default": "همراه اول",
+       "title": "Operator"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SocietyMemory"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/evaluation": {
    "get": {
     "summary": "Get Evaluation",
@@ -3869,6 +4192,251 @@
     ],
     "title": "SocietyAgent"
    },
+   "SocietyGate": {
+    "properties": {
+     "min_adoption_bp": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 10000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Min Adoption Bp"
+     },
+     "max_confused_bp": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 10000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Max Confused Bp"
+     },
+     "min_revenue_delta_irr_per_agent": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Min Revenue Delta Irr Per Agent"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "SocietyGate",
+    "description": "Thresholds typed by a human. A check without a threshold is not run; without any threshold there is no verdict."
+   },
+   "SocietyGateCheck": {
+    "properties": {
+     "check": {
+      "type": "string",
+      "enum": [
+       "min_adoption",
+       "max_confused",
+       "min_revenue"
+      ],
+      "title": "Check"
+     },
+     "label_fa": {
+      "type": "string",
+      "title": "Label Fa"
+     },
+     "threshold": {
+      "type": "integer",
+      "title": "Threshold"
+     },
+     "value": {
+      "type": "integer",
+      "title": "Value"
+     },
+     "low": {
+      "type": "integer",
+      "title": "Low"
+     },
+     "high": {
+      "type": "integer",
+      "title": "High"
+     },
+     "outcome": {
+      "type": "string",
+      "enum": [
+       "pass",
+       "fail",
+       "unclear"
+      ],
+      "title": "Outcome"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "check",
+     "label_fa",
+     "threshold",
+     "value",
+     "low",
+     "high",
+     "outcome"
+    ],
+    "title": "SocietyGateCheck"
+   },
+   "SocietyInterval": {
+    "properties": {
+     "value_bp": {
+      "type": "integer",
+      "title": "Value Bp"
+     },
+     "low_bp": {
+      "type": "integer",
+      "title": "Low Bp"
+     },
+     "high_bp": {
+      "type": "integer",
+      "title": "High Bp"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "value_bp",
+     "low_bp",
+     "high_bp"
+    ],
+    "title": "SocietyInterval"
+   },
+   "SocietyLaunch": {
+    "properties": {
+     "launch_id": {
+      "type": "integer",
+      "title": "Launch Id"
+     },
+     "panel_id": {
+      "type": "string",
+      "title": "Panel Id"
+     },
+     "variant_label": {
+      "type": "string",
+      "title": "Variant Label"
+     },
+     "offer": {
+      "$ref": "#/components/schemas/SocietyOffer"
+     },
+     "n_agents": {
+      "type": "integer",
+      "title": "N Agents"
+     },
+     "n_bought": {
+      "type": "integer",
+      "title": "N Bought"
+     },
+     "actor": {
+      "type": "string",
+      "title": "Actor"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "launch_id",
+     "panel_id",
+     "variant_label",
+     "offer",
+     "n_agents",
+     "n_bought",
+     "actor",
+     "created_at"
+    ],
+    "title": "SocietyLaunch"
+   },
+   "SocietyLaunchRequest": {
+    "properties": {
+     "variant_label": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Variant Label"
+     },
+     "actor": {
+      "type": "string",
+      "pattern": "^human:[\\w.\\-/]+$",
+      "title": "Actor"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "variant_label",
+     "actor"
+    ],
+    "title": "SocietyLaunchRequest"
+   },
+   "SocietyMemory": {
+    "properties": {
+     "seed": {
+      "type": "integer",
+      "title": "Seed"
+     },
+     "operator": {
+      "type": "string",
+      "title": "Operator"
+     },
+     "launches": {
+      "items": {
+       "$ref": "#/components/schemas/SocietyLaunch"
+      },
+      "type": "array",
+      "title": "Launches"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "seed",
+     "operator",
+     "launches"
+    ],
+    "title": "SocietyMemory"
+   },
+   "SocietyObjection": {
+    "properties": {
+     "objection": {
+      "type": "string",
+      "title": "Objection"
+     },
+     "label_fa": {
+      "type": "string",
+      "title": "Label Fa"
+     },
+     "n": {
+      "type": "integer",
+      "title": "N"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "objection",
+     "label_fa",
+     "n"
+    ],
+    "title": "SocietyObjection"
+   },
    "SocietyOffer": {
     "properties": {
      "name": {
@@ -3939,6 +4507,669 @@
     ],
     "title": "SocietyPackageShift"
    },
+   "SocietyPanel": {
+    "properties": {
+     "n_agents": {
+      "type": "integer",
+      "title": "N Agents"
+     },
+     "rounds": {
+      "type": "integer",
+      "title": "Rounds"
+     },
+     "seed": {
+      "type": "integer",
+      "title": "Seed"
+     },
+     "scaled_subscribers": {
+      "type": "integer",
+      "title": "Scaled Subscribers"
+     },
+     "model": {
+      "type": "string",
+      "title": "Model"
+     },
+     "tokens_in": {
+      "type": "integer",
+      "title": "Tokens In"
+     },
+     "tokens_out": {
+      "type": "integer",
+      "title": "Tokens Out"
+     },
+     "cost_irr": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cost Irr"
+     },
+     "calls_new": {
+      "type": "integer",
+      "title": "Calls New"
+     },
+     "calls_cached": {
+      "type": "integer",
+      "title": "Calls Cached"
+     },
+     "calls_failed": {
+      "type": "integer",
+      "title": "Calls Failed",
+      "default": 0
+     },
+     "last_error": {
+      "type": "string",
+      "title": "Last Error",
+      "default": ""
+     },
+     "calibrated": {
+      "type": "boolean",
+      "title": "Calibrated"
+     },
+     "calibration_note_fa": {
+      "type": "string",
+      "title": "Calibration Note Fa"
+     },
+     "remembered_launches": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Remembered Launches"
+     },
+     "variants": {
+      "items": {
+       "$ref": "#/components/schemas/SocietyPanelVariant"
+      },
+      "type": "array",
+      "title": "Variants"
+     },
+     "comparisons": {
+      "items": {
+       "$ref": "#/components/schemas/SocietyPanelComparison"
+      },
+      "type": "array",
+      "title": "Comparisons"
+     },
+     "caveats": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Caveats"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "n_agents",
+     "rounds",
+     "seed",
+     "scaled_subscribers",
+     "model",
+     "tokens_in",
+     "tokens_out",
+     "calls_new",
+     "calls_cached",
+     "calibrated",
+     "calibration_note_fa",
+     "variants",
+     "comparisons",
+     "caveats"
+    ],
+    "title": "SocietyPanel"
+   },
+   "SocietyPanelAgent": {
+    "properties": {
+     "agent_id": {
+      "type": "integer",
+      "title": "Agent Id"
+     },
+     "persona_fa": {
+      "type": "string",
+      "title": "Persona Fa"
+     },
+     "decision": {
+      "type": "string",
+      "enum": [
+       "buy",
+       "stay",
+       "unsure"
+      ],
+      "title": "Decision"
+     },
+     "first_decision": {
+      "type": "string",
+      "enum": [
+       "buy",
+       "stay",
+       "unsure"
+      ],
+      "title": "First Decision"
+     },
+     "objection": {
+      "type": "string",
+      "title": "Objection"
+     },
+     "understood": {
+      "type": "boolean",
+      "title": "Understood"
+     },
+     "tell_others": {
+      "type": "boolean",
+      "title": "Tell Others"
+     },
+     "say_fa": {
+      "type": "string",
+      "title": "Say Fa",
+      "default": ""
+     },
+     "reason_fa": {
+      "type": "string",
+      "title": "Reason Fa",
+      "default": ""
+     },
+     "question_fa": {
+      "type": "string",
+      "title": "Question Fa",
+      "default": ""
+     },
+     "logit_p_offer_bp": {
+      "type": "integer",
+      "title": "Logit P Offer Bp"
+     },
+     "heard_from": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Heard From"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "agent_id",
+     "persona_fa",
+     "decision",
+     "first_decision",
+     "objection",
+     "understood",
+     "tell_others",
+     "logit_p_offer_bp"
+    ],
+    "title": "SocietyPanelAgent"
+   },
+   "SocietyPanelComparison": {
+    "properties": {
+     "a_label": {
+      "type": "string",
+      "title": "A Label"
+     },
+     "b_label": {
+      "type": "string",
+      "title": "B Label"
+     },
+     "n_both": {
+      "type": "integer",
+      "title": "N Both"
+     },
+     "n_only_a": {
+      "type": "integer",
+      "title": "N Only A"
+     },
+     "n_only_b": {
+      "type": "integer",
+      "title": "N Only B"
+     },
+     "n_neither": {
+      "type": "integer",
+      "title": "N Neither"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "a_label",
+     "b_label",
+     "n_both",
+     "n_only_a",
+     "n_only_b",
+     "n_neither"
+    ],
+    "title": "SocietyPanelComparison",
+    "description": "Paired on the same agents: who buys under one variant and not the other."
+   },
+   "SocietyPanelGroup": {
+    "properties": {
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "n_agents": {
+      "type": "integer",
+      "title": "N Agents"
+     },
+     "buy_bp": {
+      "type": "integer",
+      "title": "Buy Bp"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "label",
+     "n_agents",
+     "buy_bp"
+    ],
+    "title": "SocietyPanelGroup"
+   },
+   "SocietyPanelRequest": {
+    "properties": {
+     "variants": {
+      "items": {
+       "$ref": "#/components/schemas/SocietyVariant"
+      },
+      "type": "array",
+      "maxItems": 3,
+      "minItems": 1,
+      "title": "Variants"
+     },
+     "n_agents": {
+      "type": "integer",
+      "maximum": 500.0,
+      "minimum": 8.0,
+      "title": "N Agents",
+      "default": 120
+     },
+     "rounds": {
+      "type": "integer",
+      "maximum": 4.0,
+      "minimum": 1.0,
+      "title": "Rounds",
+      "default": 2
+     },
+     "seed": {
+      "type": "integer",
+      "title": "Seed",
+      "default": 42
+     },
+     "gate": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SocietyGate"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "use_memory": {
+      "type": "boolean",
+      "title": "Use Memory",
+      "default": true
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "variants"
+    ],
+    "title": "SocietyPanelRequest"
+   },
+   "SocietyPanelRound": {
+    "properties": {
+     "round": {
+      "type": "integer",
+      "title": "Round"
+     },
+     "buy_bp": {
+      "type": "integer",
+      "title": "Buy Bp"
+     },
+     "unsure_bp": {
+      "type": "integer",
+      "title": "Unsure Bp"
+     },
+     "n_asked": {
+      "type": "integer",
+      "title": "N Asked"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "round",
+     "buy_bp",
+     "unsure_bp",
+     "n_asked"
+    ],
+    "title": "SocietyPanelRound"
+   },
+   "SocietyPanelRun": {
+    "properties": {
+     "panel_id": {
+      "type": "string",
+      "title": "Panel Id"
+     },
+     "state": {
+      "$ref": "#/components/schemas/JobState"
+     },
+     "progress_bp": {
+      "type": "integer",
+      "title": "Progress Bp",
+      "default": 0
+     },
+     "calls_done": {
+      "type": "integer",
+      "title": "Calls Done",
+      "default": 0
+     },
+     "calls_total": {
+      "type": "integer",
+      "title": "Calls Total",
+      "default": 0
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "result": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SocietyPanel"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "panel_id",
+     "state"
+    ],
+    "title": "SocietyPanelRun"
+   },
+   "SocietyPanelSummary": {
+    "properties": {
+     "panel_id": {
+      "type": "string",
+      "title": "Panel Id"
+     },
+     "finished_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Finished At"
+     },
+     "n_agents": {
+      "type": "integer",
+      "title": "N Agents"
+     },
+     "rounds": {
+      "type": "integer",
+      "title": "Rounds"
+     },
+     "model": {
+      "type": "string",
+      "title": "Model"
+     },
+     "calibrated": {
+      "type": "boolean",
+      "title": "Calibrated"
+     },
+     "variants": {
+      "items": {
+       "$ref": "#/components/schemas/SocietyPanelVariantSummary"
+      },
+      "type": "array",
+      "title": "Variants"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "panel_id",
+     "finished_at",
+     "n_agents",
+     "rounds",
+     "model",
+     "calibrated",
+     "variants"
+    ],
+    "title": "SocietyPanelSummary",
+    "description": "One finished panel, without the agents: for lists (e.g. the advisory card on the rehearsal page)."
+   },
+   "SocietyPanelVariant": {
+    "properties": {
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "offer": {
+      "$ref": "#/components/schemas/SocietyOffer"
+     },
+     "pitch_fa": {
+      "type": "string",
+      "title": "Pitch Fa",
+      "default": ""
+     },
+     "n_answered": {
+      "type": "integer",
+      "title": "N Answered"
+     },
+     "n_failed": {
+      "type": "integer",
+      "title": "N Failed"
+     },
+     "adoption": {
+      "$ref": "#/components/schemas/SocietyInterval"
+     },
+     "adoption_with_unsure_bp": {
+      "type": "integer",
+      "title": "Adoption With Unsure Bp"
+     },
+     "calibrated_adoption": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SocietyInterval"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "confused": {
+      "$ref": "#/components/schemas/SocietyInterval"
+     },
+     "revenue_delta_irr_per_agent": {
+      "type": "integer",
+      "title": "Revenue Delta Irr Per Agent"
+     },
+     "revenue_delta_low_irr_per_agent": {
+      "type": "integer",
+      "title": "Revenue Delta Low Irr Per Agent"
+     },
+     "revenue_delta_high_irr_per_agent": {
+      "type": "integer",
+      "title": "Revenue Delta High Irr Per Agent"
+     },
+     "revenue_delta_irr_scaled": {
+      "type": "integer",
+      "title": "Revenue Delta Irr Scaled"
+     },
+     "revenue_delta_low_irr_scaled": {
+      "type": "integer",
+      "title": "Revenue Delta Low Irr Scaled"
+     },
+     "revenue_delta_high_irr_scaled": {
+      "type": "integer",
+      "title": "Revenue Delta High Irr Scaled"
+     },
+     "logit_adoption_bp": {
+      "type": "integer",
+      "title": "Logit Adoption Bp"
+     },
+     "agreement_bp": {
+      "type": "integer",
+      "title": "Agreement Bp"
+     },
+     "rounds": {
+      "items": {
+       "$ref": "#/components/schemas/SocietyPanelRound"
+      },
+      "type": "array",
+      "title": "Rounds"
+     },
+     "switched_to_buy": {
+      "type": "integer",
+      "title": "Switched To Buy"
+     },
+     "switched_from_buy": {
+      "type": "integer",
+      "title": "Switched From Buy"
+     },
+     "by_age": {
+      "items": {
+       "$ref": "#/components/schemas/SocietyPanelGroup"
+      },
+      "type": "array",
+      "title": "By Age"
+     },
+     "by_area": {
+      "items": {
+       "$ref": "#/components/schemas/SocietyPanelGroup"
+      },
+      "type": "array",
+      "title": "By Area"
+     },
+     "by_decile_band": {
+      "items": {
+       "$ref": "#/components/schemas/SocietyPanelGroup"
+      },
+      "type": "array",
+      "title": "By Decile Band"
+     },
+     "objections": {
+      "items": {
+       "$ref": "#/components/schemas/SocietyObjection"
+      },
+      "type": "array",
+      "title": "Objections"
+     },
+     "agents": {
+      "items": {
+       "$ref": "#/components/schemas/SocietyPanelAgent"
+      },
+      "type": "array",
+      "title": "Agents"
+     },
+     "verdict": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SocietyVerdict"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "label",
+     "offer",
+     "n_answered",
+     "n_failed",
+     "adoption",
+     "adoption_with_unsure_bp",
+     "confused",
+     "revenue_delta_irr_per_agent",
+     "revenue_delta_low_irr_per_agent",
+     "revenue_delta_high_irr_per_agent",
+     "revenue_delta_irr_scaled",
+     "revenue_delta_low_irr_scaled",
+     "revenue_delta_high_irr_scaled",
+     "logit_adoption_bp",
+     "agreement_bp",
+     "rounds",
+     "switched_to_buy",
+     "switched_from_buy",
+     "by_age",
+     "by_area",
+     "by_decile_band",
+     "objections",
+     "agents"
+    ],
+    "title": "SocietyPanelVariant"
+   },
+   "SocietyPanelVariantSummary": {
+    "properties": {
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "offer": {
+      "$ref": "#/components/schemas/SocietyOffer"
+     },
+     "n_answered": {
+      "type": "integer",
+      "title": "N Answered"
+     },
+     "adoption": {
+      "$ref": "#/components/schemas/SocietyInterval"
+     },
+     "calibrated_adoption": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SocietyInterval"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "verdict": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "go",
+         "stop",
+         "unclear"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Verdict"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "label",
+     "offer",
+     "n_answered",
+     "adoption"
+    ],
+    "title": "SocietyPanelVariantSummary"
+   },
    "SocietyParam": {
     "properties": {
      "param": {
@@ -4001,6 +5232,44 @@
      "cumulative_adoption_bp"
     ],
     "title": "SocietyPoint"
+   },
+   "SocietyRange": {
+    "properties": {
+     "adoption_min_bp": {
+      "type": "integer",
+      "title": "Adoption Min Bp"
+     },
+     "adoption_max_bp": {
+      "type": "integer",
+      "title": "Adoption Max Bp"
+     },
+     "revenue_min_irr_scaled": {
+      "type": "integer",
+      "title": "Revenue Min Irr Scaled"
+     },
+     "revenue_max_irr_scaled": {
+      "type": "integer",
+      "title": "Revenue Max Irr Scaled"
+     },
+     "rows": {
+      "items": {
+       "$ref": "#/components/schemas/SocietySensitivity"
+      },
+      "type": "array",
+      "title": "Rows"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "adoption_min_bp",
+     "adoption_max_bp",
+     "revenue_min_irr_scaled",
+     "revenue_max_irr_scaled",
+     "rows"
+    ],
+    "title": "SocietyRange",
+    "description": "Spread of the headline numbers when each assumed parameter is halved and doubled on its own. Not a confidence interval."
    },
    "SocietyRun": {
     "properties": {
@@ -4156,6 +5425,16 @@
       },
       "type": "array",
       "title": "Agents"
+     },
+     "sensitivity": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SocietyRange"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "additionalProperties": false,
@@ -4173,6 +5452,50 @@
      "agents"
     ],
     "title": "SocietyScenario"
+   },
+   "SocietySensitivity": {
+    "properties": {
+     "param": {
+      "type": "string",
+      "title": "Param"
+     },
+     "low_factor": {
+      "type": "number",
+      "title": "Low Factor"
+     },
+     "high_factor": {
+      "type": "number",
+      "title": "High Factor"
+     },
+     "adoption_at_low_bp": {
+      "type": "integer",
+      "title": "Adoption At Low Bp"
+     },
+     "adoption_at_high_bp": {
+      "type": "integer",
+      "title": "Adoption At High Bp"
+     },
+     "revenue_at_low_irr_scaled": {
+      "type": "integer",
+      "title": "Revenue At Low Irr Scaled"
+     },
+     "revenue_at_high_irr_scaled": {
+      "type": "integer",
+      "title": "Revenue At High Irr Scaled"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "param",
+     "low_factor",
+     "high_factor",
+     "adoption_at_low_bp",
+     "adoption_at_high_bp",
+     "revenue_at_low_irr_scaled",
+     "revenue_at_high_irr_scaled"
+    ],
+    "title": "SocietySensitivity"
    },
    "SocietyShare": {
     "properties": {
@@ -4197,6 +5520,69 @@
      "adoption_bp"
     ],
     "title": "SocietyShare"
+   },
+   "SocietyVariant": {
+    "properties": {
+     "label": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Label"
+     },
+     "offer": {
+      "$ref": "#/components/schemas/SocietyOffer"
+     },
+     "pitch_fa": {
+      "type": "string",
+      "maxLength": 600,
+      "title": "Pitch Fa",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "label",
+     "offer"
+    ],
+    "title": "SocietyVariant"
+   },
+   "SocietyVerdict": {
+    "properties": {
+     "verdict": {
+      "type": "string",
+      "enum": [
+       "go",
+       "stop",
+       "unclear"
+      ],
+      "title": "Verdict"
+     },
+     "advisory": {
+      "type": "boolean",
+      "title": "Advisory",
+      "default": true
+     },
+     "calibrated": {
+      "type": "boolean",
+      "title": "Calibrated"
+     },
+     "checks": {
+      "items": {
+       "$ref": "#/components/schemas/SocietyGateCheck"
+      },
+      "type": "array",
+      "title": "Checks"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "verdict",
+     "calibrated",
+     "checks"
+    ],
+    "title": "SocietyVerdict"
    },
    "SocietyVoice": {
     "properties": {

@@ -563,6 +563,26 @@ class SocietyPoint(Model):
     cumulative_adoption_bp: int
 
 
+class SocietySensitivity(Model):
+    param: str  # a parameter marked `assumption` in society_params.csv
+    low_factor: float
+    high_factor: float
+    adoption_at_low_bp: int  # adoption with this one parameter × low_factor, everything else unchanged
+    adoption_at_high_bp: int
+    revenue_at_low_irr_scaled: int
+    revenue_at_high_irr_scaled: int
+
+
+class SocietyRange(Model):
+    """Spread of the headline numbers when each assumed parameter is halved and doubled on its own. Not a confidence interval."""
+
+    adoption_min_bp: int
+    adoption_max_bp: int
+    revenue_min_irr_scaled: int
+    revenue_max_irr_scaled: int
+    rows: list[SocietySensitivity]
+
+
 class SocietyScenario(Model):
     price_irr: int
     adoption_bp: int  # expected share of the simulated subscribers who move to the offer
@@ -574,6 +594,7 @@ class SocietyScenario(Model):
     shifts: list[SocietyPackageShift]
     diffusion: list[SocietyPoint]
     agents: list[SocietyAgent]
+    sensitivity: SocietyRange | None = None
 
 
 class SocietyRun(Model):
@@ -611,6 +632,207 @@ class SocietyVoices(Model):
     tokens_out: int
     cost_irr: int | None = None
     agreement_bp: int  # share of voices whose decision agrees with the logit model
+
+
+# ---------------------------------------------------------------- AI society panel (phase A, uncalibrated)
+# The agents are played by the language model and CHOOSE (buy / stay / unsure); deterministic code counts the choices,
+# puts a statistical interval on the share, applies the calibration table when one exists, computes money from the
+# catalogue and gives an advisory verdict against thresholds a human typed. The model never computes an amount.
+
+class SocietyVariant(Model):
+    label: str = Field(min_length=1, max_length=40)
+    offer: SocietyOffer
+    pitch_fa: str = Field(default="", max_length=600)  # the text the customer would see (SMS, app banner); optional
+
+
+class SocietyGate(Model):
+    """Thresholds typed by a human. A check without a threshold is not run; without any threshold there is no verdict."""
+
+    min_adoption_bp: int | None = Field(default=None, ge=0, le=10000)
+    max_confused_bp: int | None = Field(default=None, ge=0, le=10000)
+    min_revenue_delta_irr_per_agent: int | None = None
+
+
+class SocietyPanelRequest(Model):
+    variants: list[SocietyVariant] = Field(min_length=1, max_length=3)  # all run on the same agents and network
+    n_agents: int = Field(default=120, ge=8, le=500)
+    rounds: int = Field(default=2, ge=1, le=4)  # round 1 alone, later rounds after hearing contacts
+    seed: int = 42
+    gate: SocietyGate | None = None
+    use_memory: bool = True  # remind each agent of the offers a human marked as launched (none until one is)
+
+
+class SocietyInterval(Model):
+    value_bp: int
+    low_bp: int  # Wilson 95% interval for a share of the answering agents (sampling only, not model bias)
+    high_bp: int
+
+
+class SocietyPanelRound(Model):
+    round: int
+    buy_bp: int
+    unsure_bp: int
+    n_asked: int  # agents who were asked again this round (the others heard nothing new and keep their answer)
+
+
+class SocietyPanelGroup(Model):
+    label: str
+    n_agents: int
+    buy_bp: int
+
+
+class SocietyObjection(Model):
+    objection: str
+    label_fa: str
+    n: int
+
+
+class SocietyPanelAgent(Model):
+    agent_id: int
+    persona_fa: str
+    decision: Literal["buy", "stay", "unsure"]
+    first_decision: Literal["buy", "stay", "unsure"]
+    objection: str
+    understood: bool
+    tell_others: bool
+    say_fa: str = ""
+    reason_fa: str = ""
+    question_fa: str = ""
+    logit_p_offer_bp: int  # what the deterministic choice model gave this agent, for comparison
+    heard_from: list[int] = Field(default_factory=list)
+
+
+class SocietyGateCheck(Model):
+    check: Literal["min_adoption", "max_confused", "min_revenue"]
+    label_fa: str
+    threshold: int
+    value: int
+    low: int
+    high: int
+    outcome: Literal["pass", "fail", "unclear"]  # unclear = the threshold is inside the interval
+
+
+class SocietyVerdict(Model):
+    verdict: Literal["go", "stop", "unclear"]
+    advisory: bool = True  # phase A: never blocks a launch
+    calibrated: bool
+    checks: list[SocietyGateCheck]
+
+
+class SocietyPanelVariant(Model):
+    label: str
+    offer: SocietyOffer
+    pitch_fa: str = ""
+    n_answered: int
+    n_failed: int
+    adoption: SocietyInterval  # raw share of answering agents who chose the offer in the last round
+    adoption_with_unsure_bp: int  # the same if every «unsure» bought
+    calibrated_adoption: SocietyInterval | None = None  # null until data/society_calibration.csv has a measured factor
+    confused: SocietyInterval  # share who said they did not understand the terms
+    # buyers pay the offer's monthly cost instead of their current package's; 95% interval of the mean over agents;
+    # multiplied by the calibration factor when `SocietyPanel.calibrated` is true, raw otherwise
+    revenue_delta_irr_per_agent: int
+    revenue_delta_low_irr_per_agent: int
+    revenue_delta_high_irr_per_agent: int
+    revenue_delta_irr_scaled: int
+    revenue_delta_low_irr_scaled: int
+    revenue_delta_high_irr_scaled: int
+    logit_adoption_bp: int  # the deterministic model's mean probability for the same agents
+    agreement_bp: int
+    rounds: list[SocietyPanelRound]
+    switched_to_buy: int  # agents who did not buy alone and bought after hearing contacts
+    switched_from_buy: int
+    by_age: list[SocietyPanelGroup]
+    by_area: list[SocietyPanelGroup]
+    by_decile_band: list[SocietyPanelGroup]
+    objections: list[SocietyObjection]
+    agents: list[SocietyPanelAgent]
+    verdict: SocietyVerdict | None = None
+
+
+class SocietyPanelComparison(Model):
+    """Paired on the same agents: who buys under one variant and not the other."""
+
+    a_label: str
+    b_label: str
+    n_both: int
+    n_only_a: int
+    n_only_b: int
+    n_neither: int
+
+
+class SocietyPanel(Model):
+    n_agents: int
+    rounds: int
+    seed: int
+    scaled_subscribers: int
+    model: str
+    tokens_in: int
+    tokens_out: int
+    cost_irr: int | None = None  # new model calls of this run only
+    calls_new: int
+    calls_cached: int
+    calls_failed: int = 0  # agents left out of the count for this many unanswered calls; asking again retries only these
+    last_error: str = ""
+    calibrated: bool
+    calibration_note_fa: str
+    remembered_launches: list[str] = Field(default_factory=list)  # names of the launched offers the agents were reminded of
+    variants: list[SocietyPanelVariant]
+    comparisons: list[SocietyPanelComparison]
+    caveats: list[str]
+
+
+class SocietyPanelRun(Model):
+    panel_id: str
+    state: JobState
+    progress_bp: int = 0
+    calls_done: int = 0
+    calls_total: int = 0
+    error: str | None = None
+    result: SocietyPanel | None = None
+
+
+class SocietyPanelVariantSummary(Model):
+    label: str
+    offer: SocietyOffer
+    n_answered: int
+    adoption: SocietyInterval
+    calibrated_adoption: SocietyInterval | None = None
+    verdict: Literal["go", "stop", "unclear"] | None = None  # null = no threshold was given, so nothing was judged
+
+
+class SocietyPanelSummary(Model):
+    """One finished panel, without the agents: for lists (e.g. the advisory card on the rehearsal page)."""
+
+    panel_id: str
+    finished_at: datetime
+    n_agents: int
+    rounds: int
+    model: str
+    calibrated: bool
+    variants: list[SocietyPanelVariantSummary]
+
+
+class SocietyLaunchRequest(Model):
+    variant_label: str = Field(min_length=1, max_length=40)
+    actor: str = Field(pattern=r"^human:[\w.\-/]+$")  # only a person decides that an offer was launched
+
+
+class SocietyLaunch(Model):
+    launch_id: int
+    panel_id: str
+    variant_label: str
+    offer: SocietyOffer
+    n_agents: int  # agents who remember their own decision; the others only know the offer was launched
+    n_bought: int
+    actor: str
+    created_at: datetime
+
+
+class SocietyMemory(Model):
+    seed: int
+    operator: str
+    launches: list[SocietyLaunch]
 
 Cond.model_rebuild()
 
